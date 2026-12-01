@@ -28,9 +28,12 @@ from app.application.catalog.visibility import CatalogVisibility, visibility_for
 from app.application.plans.entitlements import require_entitlement
 from app.application.plans.ports import Entitlements
 from app.application.ports.clock import Clock
-from app.application.ports.pagination import MAX_LIMIT
+from app.application.ports.pagination import MAX_LIMIT, PageRequest
 from app.application.ports.uow import UnitOfWork, UnitOfWorkFactory
 from app.application.sales.ports import CustomerQuery, CustomerRepository
+from app.application.sales.search import SaleCriteria
+from app.application.sales.use_cases.read_sales import ListSales
+from app.application.sales.views import SaleView
 from app.application.security.access import Access, OwnScope
 from app.application.security.actor import Actor
 from app.application.security.permissions import Permission
@@ -62,6 +65,7 @@ class OfflineSnapshot:
     expense_categories: tuple[ExpenseCategory, ...] = ()
     locations: tuple[Location, ...] = ()
     payment_modes: tuple[PaymentMode, ...] = ()
+    sales: tuple[SaleView, ...] = ()
 
 
 def active_articles(uow: UnitOfWork) -> tuple[Article, ...]:
@@ -112,6 +116,12 @@ class ReadOfflineSnapshot:
             categories = ExpenseCategoryRepository.within(uow).list_all() if spends else []
             articles = active_articles(uow) if sells else ()
             customers = self._customers(uow, actor) if sells else []
+        sales = ()
+        if sells:
+            listing = ListSales(self._uow_factory, self._policy, self._clock).execute(
+                actor, SaleCriteria(), PageRequest(limit=MAX_LIMIT)
+            )
+            sales = tuple(listing.items)
         return OfflineSnapshot(
             generated_at=snapshot.generated_at,
             since=since,
@@ -122,6 +132,7 @@ class ReadOfflineSnapshot:
             expense_categories=tuple(c for c in categories if c.active),
             locations=tuple(loc for loc in locations if loc.details.active),
             payment_modes=tuple(m for m in modes if m.details.active),
+            sales=sales,
         )
 
     def _customers(self, uow: UnitOfWork, actor: Actor) -> list[Customer]:

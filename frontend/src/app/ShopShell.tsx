@@ -13,6 +13,7 @@ import { SHOP_PICKER_PATH } from "./paths";
 import { ACCOUNT_KEY } from "./RoleHome";
 import type { ActiveShop } from "./shopContext";
 import { useShopLogoState } from "./useShopLogoState";
+import { configuredAppProfile, isCompatibleShopProfile } from "../core/app/appProfile";
 
 /** Hors connexion, profil jamais lu sur cet appareil : rien n'est deviné. */
 export const PROFILE_UNAVAILABLE =
@@ -68,6 +69,14 @@ function ShopFrame({ membership, several }: { membership: ShopMembership; severa
   }
   if (state.status === "unavailable") return frame(<EmptyState message={PROFILE_UNAVAILABLE} />);
   const { modules, profile } = state;
+  if (!isCompatibleShopProfile(profile.code)) {
+    const appName = configuredAppProfile?.label ?? "cette application";
+    return frame(
+      <EmptyState
+        message={`Cette boutique utilise le profil « ${profile.label} ». Elle ne peut pas être ouverte dans ${appName}.`}
+      />,
+    );
+  }
   const active: ActiveShop = { shopId, shopName: membership.shopName, role, profile };
   const items = navItems(profile, shopId);
   return (

@@ -19,6 +19,7 @@ const SNAPSHOT: OfflineSnapshot = {
   expense_categories: [],
   locations: [],
   payment_modes: [],
+  sales: [],
 };
 
 function storage() {

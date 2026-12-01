@@ -14,7 +14,7 @@ import { BUSINESS_TIME_ZONE } from "../../shared/format";
 import { NetworkError } from "../api/errors";
 import { uuidV7 } from "../api/uuidv7";
 import type { ExpensesGateway } from "../gateways/expensesContract";
-import type { SalesGateway } from "../gateways/salesContract";
+import type { SaleFilters, SalePage, SalesGateway } from "../gateways/salesContract";
 import type { AppServices } from "../services/createServices";
 import type { OfflineCapture } from "./capture";
 import type { Connectivity } from "./connectivity";
@@ -61,6 +61,35 @@ async function apiOrQueue<T>(
 }
 
 export function withOfflineSales(gateway: SalesGateway, deps: OfflineDeps): SalesGateway {
+  const offlinePage = async (shopId: string, filters: SaleFilters): Promise<SalePage> => {
+    const sales = (await deps.offline.cachedSales?.(shopId)) ?? [];
+    const matches = sales.filter((sale) => {
+      if (filters.from !== undefined && sale.sold_on < filters.from) return false;
+      if (filters.to !== undefined && sale.sold_on > filters.to) return false;
+      if (filters.seller_id !== undefined && sale.seller_id !== filters.seller_id) return false;
+      if (filters.payment_mode_id !== undefined && !sale.payments.some((p) => p.mode_id === filters.payment_mode_id)) return false;
+      if (filters.kind !== undefined && sale.kind !== filters.kind) return false;
+      if (filters.q !== undefined && filters.q.trim() !== "") {
+        const q = filters.q.trim().toLowerCase();
+        const text = [sale.number, sale.provisional_number, ...sale.lines.flatMap((line) => line.details.map((d) => d.chassis_number ?? ""))]
+          .filter(Boolean).join(" ").toLowerCase();
+        if (!text.includes(q)) return false;
+      }
+      return true;
+    });
+    const valid = matches.filter((sale) => sale.status !== "cancelled");
+    return {
+      items: matches,
+      next_cursor: null,
+      first_day: filters.from ?? null,
+      last_day: filters.to ?? null,
+      totals: {
+        count: valid.length,
+        total: valid.reduce((sum, sale) => sum + sale.total, 0),
+        paid: valid.reduce((sum, sale) => sum + sale.paid, 0),
+      },
+    };
+  };
   const queueSale: SalesGateway["recordSale"] = async (shopId, command, capturedAt) => {
     const id = command.id ?? uuidV7();
     const snapshot = await deps.offline.snapshot(shopId);
@@ -73,16 +102,30 @@ export function withOfflineSales(gateway: SalesGateway, deps: OfflineDeps): Sale
       capturedAt,
       payload: { ...command, id },
     });
-    return provisionalSale(command, snapshot, {
+    const provisional = provisionalSale(command, snapshot, {
       id,
       number,
       capturedAt,
       deviceId: deps.deviceId(),
       today: deps.today(capturedAt),
     });
+    await deps.offline.cacheSales?.(shopId, [provisional]);
+    return provisional;
+  };
+  const listSales: SalesGateway["listSales"] = async (shopId, filters, cursor) => {
+    if (deps.offline.enabled(shopId) && !deps.connectivity.online) return offlinePage(shopId, filters);
+    try {
+      const page = await gateway.listSales(shopId, filters, cursor);
+      if (deps.offline.enabled(shopId)) await deps.offline.cacheSales?.(shopId, page.items);
+      return page;
+    } catch (error) {
+      if (!(error instanceof NetworkError) || !deps.offline.enabled(shopId)) throw error;
+      return offlinePage(shopId, filters);
+    }
   };
   return {
     ...gateway,
+    listSales,
     recordSale: (shopId, command, capturedAt) =>
       apiOrQueue(
         deps,

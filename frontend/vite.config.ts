@@ -1,7 +1,8 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { APP_PROFILE_CODES, appProfileFromCode } from "./config/app-profile";
 import { readTokenFromFile } from "./config/tokens";
 import { appVersion } from "./config/version";
 
@@ -10,23 +11,39 @@ const PRIMARY = readTokenFromFile("--color-primary");
 const BACKGROUND = readTokenFromFile("--color-bg");
 
 /** Remplace %THEME_COLOR% dans index.html ; échoue si le marqueur a disparu. */
-function themeColorHtml(): Plugin {
+function appIdentityHtml(title: string, description: string): Plugin {
   return {
-    name: "theme-color-html",
+    name: "app-identity-html",
     transformIndexHtml(html) {
       if (!html.includes("%THEME_COLOR%")) {
         throw new Error("index.html : marqueur %THEME_COLOR% introuvable");
       }
-      return html.replaceAll("%THEME_COLOR%", PRIMARY);
+      if (!html.includes("%APP_TITLE%") || !html.includes("%APP_DESCRIPTION%")) {
+        throw new Error("index.html : marqueurs d'identité introuvables");
+      }
+      return html
+        .replaceAll("%THEME_COLOR%", PRIMARY)
+        .replaceAll("%APP_TITLE%", title)
+        .replaceAll("%APP_DESCRIPTION%", description);
     },
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const modeProfile = APP_PROFILE_CODES.includes(mode as (typeof APP_PROFILE_CODES)[number])
+    ? mode
+    : undefined;
+  const profile = appProfileFromCode(env["VITE_APP_PROFILE"] ?? modeProfile);
+  const appName = profile?.label ?? "Gestion de boutique";
+  const appShortName = profile?.shortLabel ?? "Boutique";
+  const themeColor = profile?.themeColor ?? PRIMARY;
+
+  return {
   plugins: [
     react(),
     tailwindcss(),
-    themeColorHtml(),
+    appIdentityHtml(appName, profile?.description ?? "Gestion de boutique : stock, ventes, crédits et dépenses."),
     VitePWA({
       // Service worker écrit à la main (src/sw.ts) : précache seulement pour T03.
       strategies: "injectManifest",
@@ -40,16 +57,16 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ["icons/icon.svg"],
       manifest: {
-        name: "Gestion de boutique",
-        short_name: "Boutique",
-        description: "Stock, ventes, crédits et dépenses de la boutique.",
+        name: appName,
+        short_name: appShortName,
+        description: profile?.description ?? "Stock, ventes, crédits et dépenses de la boutique.",
         lang: "fr",
         dir: "ltr",
         start_url: "/",
         scope: "/",
         display: "standalone",
         orientation: "portrait",
-        theme_color: PRIMARY,
+        theme_color: themeColor,
         background_color: BACKGROUND,
         // Icônes PROVISOIRES générées par scripts/generate-icons.mjs (à remplacer par le logo).
         icons: [
@@ -79,4 +96,5 @@ export default defineConfig({
   build: {
     sourcemap: false,
   },
+  };
 });

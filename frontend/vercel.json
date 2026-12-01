@@ -1,9 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "installCommand": "npm ci",
-  "buildCommand": "VITE_API_BASE=/api npm run build",
-  "outputDirectory": "dist",
   "cleanUrls": false,
   "trailingSlash": false,
   "rewrites": [
@@ -12,7 +9,7 @@
       "destination": "http://169.58.70.37:8088/api/:path*"
     },
     {
-      "source": "/((?!api/|assets/).*)",
+      "source": "/((?!api/|assets/|icons/|manifest.webmanifest|sw.js).*)",
       "destination": "/index.html"
     }
   ],

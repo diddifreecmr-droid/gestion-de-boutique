@@ -1,8 +1,8 @@
 /**
- * Session (specs § 7.2, § 8.1) : jeton d'accès **en mémoire seulement**, rafraîchissement
- * **single-flight** puis rejeu, fin de session propre vers l'écran de connexion.
+ * Session (specs § 7.2, § 8.1) : jeton d'accès conservé localement pour la reprise hors ligne,
+ * rafraîchissement **single-flight** puis rejeu, fin de session propre vers l'écran de connexion.
  */
-import { ApiError } from "../api/errors";
+import { ApiError, NetworkError } from "../api/errors";
 import type { AuthApi } from "../api/auth";
 import type { ChangePinRequest, TokenResponse } from "../api/types";
 import { createStore, type Store } from "../state/store";
@@ -29,6 +29,12 @@ export interface Credentials {
 interface AccessToken {
   value: string;
   expiresAt: number;
+}
+
+const STORED_SESSION = "boutique-session-v1";
+interface StoredSession {
+  token: AccessToken;
+  me: ReturnType<typeof parseMe>;
 }
 
 export class Session {
@@ -105,6 +111,7 @@ export class Session {
       await this.refreshOnce();
       await this.loadMe();
     } catch (error) {
+      if (error instanceof NetworkError && this.restoreCached()) return;
       if (endsSession(error) || (isServerVerdict(error) && error.status === 403)) {
         this.signOut(endNotice(error, true));
       } else if (error instanceof SessionEndedError) {
@@ -120,6 +127,7 @@ export class Session {
 
   private async loadMe(): Promise<void> {
     const me = parseMe(await this.authorized((token) => this.api.me(token)));
+    this.persist(me);
     this.state.set({ status: "signedIn", me });
   }
 
@@ -133,6 +141,38 @@ export class Session {
       throw new Error("Réponse de session invalide : jeton ou expiration illisible");
     }
     this.token = { value: response.access_token, expiresAt };
+    this.persistToken();
+  }
+
+  private persistToken(): void {
+    const current = this.token;
+    if (current === null) return;
+    try {
+      const existing = JSON.parse(localStorage.getItem(STORED_SESSION) ?? "null") as Partial<StoredSession> | null;
+      localStorage.setItem(STORED_SESSION, JSON.stringify({ token: current, me: existing?.me ?? null }));
+    } catch {
+      // Le stockage peut être indisponible (mode privé, quotas) : la session en mémoire continue.
+    }
+  }
+
+  private persist(me: ReturnType<typeof parseMe>): void {
+    try {
+      if (this.token !== null) localStorage.setItem(STORED_SESSION, JSON.stringify({ token: this.token, me }));
+    } catch {
+      // Voir persistToken : l'absence de cache ne doit jamais bloquer une connexion.
+    }
+  }
+
+  private restoreCached(): boolean {
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORED_SESSION) ?? "null") as StoredSession | null;
+      if (stored?.token?.value === undefined || stored.me === undefined || stored.token.expiresAt <= this.now()) return false;
+      this.token = stored.token;
+      this.state.set({ status: "signedIn", me: stored.me });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private async validToken(): Promise<string> {
@@ -178,6 +218,11 @@ export class Session {
 
   private signOut(notice: string | null): void {
     this.token = null;
+    try {
+      localStorage.removeItem(STORED_SESSION);
+    } catch {
+      // Ignore storage failures during logout.
+    }
     this.state.set({ status: "signedOut", notice });
   }
 }

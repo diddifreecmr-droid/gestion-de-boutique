@@ -15,6 +15,7 @@ from app.application.sync.inputs import MAX_OPERATIONS
 from app.interface.http.schemas.customers import CustomerResponse
 from app.interface.http.schemas.expenses import ExpenseCategoryResponse
 from app.interface.http.schemas.places import LocationResponse, PaymentModeResponse
+from app.interface.http.schemas.sales import SaleResponse
 
 
 class _Strict(BaseModel):
@@ -83,3 +84,4 @@ class OfflineSnapshotResponse(BaseModel):
     expense_categories: list[ExpenseCategoryResponse]
     locations: list[LocationResponse]
     payment_modes: list[PaymentModeResponse]
+    sales: list[SaleResponse]

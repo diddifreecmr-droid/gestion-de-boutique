@@ -31,7 +31,7 @@ describe("base IndexedDB versionnée (specs § 7.3, OFF-10)", () => {
       ["op-2", "pending", null],
     ]);
     expect(await outbox.nextSequence("A", "dev", "V")).toBe(2);
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(3);
     db.close();
   });
 
@@ -49,7 +49,7 @@ describe("base IndexedDB versionnée (specs § 7.3, OFF-10)", () => {
     await outbox.remove("2");
     expect(await outbox.snapshot("A")).toBeNull();
     const snapshot = { generated_at: "", since: null, full: true, min_price_enabled: false,
-      articles: [], customers: [], expense_categories: [], locations: [], payment_modes: [] }; // prettier-ignore
+      articles: [], customers: [], expense_categories: [], locations: [], payment_modes: [], sales: [] }; // prettier-ignore
     await outbox.saveSnapshot("A", snapshot, new Date());
     expect(await outbox.snapshot("A")).toEqual(snapshot);
     expect(await outbox.discardAll()).toBe(2);

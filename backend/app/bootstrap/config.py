@@ -67,6 +67,9 @@ class Settings(StorageVariables):
     ENVIRONMENT: Environment
     API_PREFIX: str = Field(default="/api/v1", pattern=r"^(/[a-z0-9][a-z0-9_-]*)+$")
     LOG_LEVEL: LogLevel = "INFO"
+    # Le mode dev est offline-first localement ; la production reste explicite jusqu'au
+    # déploiement Portainer finalisé. Une surcharge d'offre par boutique reste prioritaire.
+    OFFLINE_CAPTURE_ENABLED: bool | None = None
     # Absent : `memory` si ENVIRONMENT=test, `postgres` sinon (voir `persistence_backend`).
     PERSISTENCE_BACKEND: PersistenceBackend | None = None
     # Secret : l'URL porte le mot de passe, jamais affiché (repr, journaux).
@@ -120,6 +123,12 @@ class Settings(StorageVariables):
     @property
     def storage_backend(self) -> StorageBackend:
         return self.storage_backend_for(self.ENVIRONMENT is Environment.TEST)
+
+    @property
+    def offline_capture_enabled(self) -> bool:
+        if self.OFFLINE_CAPTURE_ENABLED is not None:
+            return self.OFFLINE_CAPTURE_ENABLED
+        return self.ENVIRONMENT is Environment.DEV
 
     @model_validator(mode="after")
     def _require_database(self) -> Self:

@@ -16,11 +16,9 @@ from app.application.security.errors import PlatformAdminRequired
 from app.application.security.policy import Policy
 from app.application.security.roles import Role
 from app.domain.plans.entitlements import Entitlement
-from app.domain.shared.errors import FeatureDisabled
 from app.domain.shared.ids import DeviceId, ShopId, UserId
 from app.infrastructure.persistence.memory.clock import FixedClock
 from app.infrastructure.persistence.memory.entitlements import InMemoryEntitlementOverrides
-from app.interface.http.errors import status_for
 from tests.application.identity.support import T0
 
 SHOP = ShopId.new()
@@ -36,25 +34,21 @@ def world() -> tuple[PlanEntitlements, SetEntitlementOverride]:
     return entitlements, SetEntitlementOverride(overrides, Policy(clock.now), clock)
 
 
-def test_free_plan_refuses_offline_capture_with_feature_disabled() -> None:
+def test_free_plan_allows_offline_capture_during_the_current_phase() -> None:
     entitlements, _ = world()
-    assert entitlements.is_enabled(SHOP, OFFLINE) is False
-    with pytest.raises(FeatureDisabled) as caught:
-        require_entitlement(entitlements, SHOP, OFFLINE)
-    assert caught.value.code == "FEATURE_DISABLED"
-    assert caught.value.details == {"entitlement": "offline_capture"}
-    assert status_for(caught.value) == 403
+    assert entitlements.is_enabled(SHOP, OFFLINE) is True
+    require_entitlement(entitlements, SHOP, OFFLINE)
 
 
 def test_admin_override_enables_then_resets_without_redeploy() -> None:
     entitlements, set_override = world()
     set_override.execute(ADMIN, SHOP, OFFLINE, True)
     require_entitlement(entitlements, SHOP, OFFLINE)  # ouvert : aucune erreur
-    assert entitlements.is_enabled(ShopId.new(), OFFLINE) is False
+    assert entitlements.is_enabled(ShopId.new(), OFFLINE) is True
     set_override.execute(ADMIN, SHOP, OFFLINE, False)
     assert entitlements.is_enabled(SHOP, OFFLINE) is False
     set_override.execute(ADMIN, SHOP, OFFLINE, None)
-    assert entitlements.is_enabled(SHOP, OFFLINE) is False
+    assert entitlements.is_enabled(SHOP, OFFLINE) is True
 
 
 def test_only_the_platform_admin_sets_overrides() -> None:

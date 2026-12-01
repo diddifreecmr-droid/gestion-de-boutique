@@ -39,6 +39,7 @@ Thumbs.db
 
 # Documents confidentiels (gardés en local uniquement)
 Cahier des charges*.md
+docs/comptes-crees.local.md
 
 # Graphify (graphe local du code)
 graphify-out/

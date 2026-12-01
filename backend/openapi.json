@@ -16811,6 +16811,13 @@
             },
             "type": "array",
             "title": "Payment Modes"
+          },
+          "sales": {
+            "items": {
+              "$ref": "#/components/schemas/SaleResponse"
+            },
+            "type": "array",
+            "title": "Sales"
           }
         },
         "type": "object",
@@ -16823,7 +16830,8 @@
           "customers",
           "expense_categories",
           "locations",
-          "payment_modes"
+          "payment_modes",
+          "sales"
         ],
         "title": "OfflineSnapshotResponse"
       },

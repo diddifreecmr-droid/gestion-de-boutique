@@ -5,9 +5,8 @@
 - `GET /offline-snapshot?since=` → instantané pour la saisie hors ligne (`Cache-Control:
   no-store`, comme toute réponse de l'API, specs § 7.3).
 
-Les deux exigent le droit d'offre `offline_capture` : **403 `FEATURE_DISABLED` en V1** pour
-toute boutique (offre gratuite) ; seule une surcharge de l'administrateur plateforme l'ouvre
-(`PATCH /platform/shops/{id}` `{"entitlements": {"offline_capture": true}}`, recette ERR-FEA-04).
+Les deux exigent le droit d'offre `offline_capture`. Il est ouvert par défaut pendant la phase
+gratuite actuelle ; l'administrateur plateforme peut encore le fermer ou le rouvrir par boutique.
 """
 
 from typing import Annotated

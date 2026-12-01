@@ -26,9 +26,13 @@ from app.interface.http.routes.journal import JournalComponents
 from app.interface.http.security import AuthGuard
 
 
-def shop_entitlements(core: Core) -> Entitlements:
+def shop_entitlements(core: Core, *, offline_capture_default: bool = False) -> Entitlements:
     """Droits d'offre d'une boutique : offre du compte + surcharges de l'administrateur."""
-    return PlanEntitlements(AccountShopPlans(core.catalog), core.overrides)
+    return PlanEntitlements(
+        AccountShopPlans(core.catalog),
+        core.overrides,
+        offline_capture_default=offline_capture_default,
+    )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -58,7 +62,7 @@ def build_journal(
     return JournalModule(
         uow_factory=uow_factory,
         alerts=core.alerts,
-        entitlements=shop_entitlements(core),
+        entitlements=shop_entitlements(core, offline_capture_default=settings.offline_capture_enabled),
         overrides=core.overrides,
         http=http,
     )

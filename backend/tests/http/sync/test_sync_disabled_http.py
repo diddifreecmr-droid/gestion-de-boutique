@@ -7,6 +7,7 @@ from tests.http.sync.conftest import Desk
 
 
 def test_v1_shop_refuses_sync_and_snapshot_for_every_role(desk: Desk) -> None:
+    desk.enable(False)
     who = [desk.shop.owner, *desk.shop.staff.values()]
     for session in who:
         refused = desk.sync(session, desk.op(session, 1, desk.sale_payload()))
@@ -21,8 +22,11 @@ def test_v1_shop_refuses_sync_and_snapshot_for_every_role(desk: Desk) -> None:
 
 
 def test_admin_override_opens_one_shop_only_then_closes_it(desk: Desk) -> None:
+    desk.enable(False)
     other = desk.api.open_motos(desk.api.admin(), owner_phone="690000099")
     other_owner = desk.api.login("690000099", other["temporary_pin"])
+    desk.api.call("PATCH", f"/platform/shops/{other['shop']['shop_id']}", desk.api.admin(),
+                  json={"entitlements": {"offline_capture": False}})
     other_path = f"/shops/{other['shop']['shop_id']}/sync"
     desk.enable()
     seller = desk.staff("seller")
@@ -32,6 +36,6 @@ def test_admin_override_opens_one_shop_only_then_closes_it(desk: Desk) -> None:
     closed = desk.api.call("POST", other_path, other_owner, json=body)
     assert closed.json()["error"]["code"] == "FEATURE_DISABLED"
     desk.enable(None)  # retrait de la surcharge : l'offre gratuite décide de nouveau
-    assert desk.sync(seller).status_code == 403
+    assert desk.sync(seller).status_code == 200
     desk.enable(False)
     assert desk.call("GET", "/offline-snapshot", seller).status_code == 403

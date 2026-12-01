@@ -20,6 +20,12 @@ export const SCHEMA_V2 = {
   counters: "key",
   snapshots: "shopId",
 };
+export const SCHEMA_V3 = {
+  operations: "++seq, shopId, &opId, status, [shopId+status]",
+  counters: "key",
+  snapshots: "shopId",
+  sales: "&key, shopId, sold_on",
+};
 
 export interface Counter {
   /** `<boutique>|<appareil>|<préfixe>` : compteur provisoire par boutique et appareil. */
@@ -33,10 +39,19 @@ export interface StoredSnapshot {
   savedAt: string;
 }
 
+export interface StoredSale {
+  key: string;
+  shopId: string;
+  sale: import("../gateways/salesContract").SaleResult;
+  sold_on: string;
+  savedAt: string;
+}
+
 export type OfflineDb = Dexie & {
   operations: EntityTable<QueuedOperation, "seq">;
   counters: EntityTable<Counter, "key">;
   snapshots: EntityTable<StoredSnapshot, "shopId">;
+  sales: EntityTable<StoredSale, "key">;
 };
 
 export function openOfflineDb(name: string = DB_NAME): OfflineDb {
@@ -53,5 +68,6 @@ export function openOfflineDb(name: string = DB_NAME): OfflineDb {
           operation.error ??= null;
         }),
     );
+  db.version(3).stores(SCHEMA_V3);
   return db;
 }

@@ -11,6 +11,7 @@ from app.domain.catalog.prices import MINIMUM_KINDS, PriceKind
 from app.interface.http.presenters.expenses import category_response
 from app.interface.http.presenters.receipts import customer_response
 from app.interface.http.presenters.shops import location_response, payment_mode_response
+from app.interface.http.presenters.sales import sale_response
 from app.interface.http.schemas.sync import (
     OfflineSnapshotResponse,
     SnapshotArticleResponse,
@@ -79,4 +80,5 @@ def snapshot_response(snapshot: OfflineSnapshot) -> OfflineSnapshotResponse:
         expense_categories=[category_response(c) for c in snapshot.expense_categories],
         locations=[location_response(loc) for loc in snapshot.locations],
         payment_modes=[payment_mode_response(m) for m in snapshot.payment_modes],
+        sales=[sale_response(sale) for sale in snapshot.sales],
     )

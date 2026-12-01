@@ -21,13 +21,13 @@ def _offline(world: World, shop: ShopId) -> tuple[bool, bool | None]:
 def test_entitlements_follow_the_plan_then_the_override() -> None:
     world = World()
     shop = world.open_motos().shop_id
-    assert _offline(world, shop) == (False, None)  # offre gratuite : aucun droit premium
+    assert _offline(world, shop) == (True, None)  # offline ouvert pendant la phase gratuite
     on = AdministerShopCommand(entitlements={Entitlement.OFFLINE_CAPTURE: True})
     world.http.platform.administer(world.admin, shop, on)
     assert _offline(world, shop) == (True, True)
     cleared = AdministerShopCommand(entitlements={Entitlement.OFFLINE_CAPTURE: None})
     world.http.platform.administer(world.admin, shop, cleared)
-    assert _offline(world, shop) == (False, None)  # l'offre décide de nouveau
+    assert _offline(world, shop) == (True, None)  # l'offre décide de nouveau
 
 
 def test_delegation_end_is_shown_only_while_it_runs() -> None:

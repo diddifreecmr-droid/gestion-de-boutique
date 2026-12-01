@@ -1,6 +1,6 @@
 /**
- * Génère les icônes PWA PROVISOIRES (carré primaire + pavé clair) à partir des tokens.
- * À remplacer par le vrai logo. Usage : `npm run icons` (fichiers versionnés dans public/icons).
+ * Génère les icônes PWA de Gestion de boutique à partir des tokens.
+ * Le pictogramme reste volontairement géométrique pour rester lisible à 48 px.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
@@ -36,15 +36,27 @@ function chunk(type, data) {
   return Buffer.concat([length, body, crc]);
 }
 
-/** PNG RVB : fond `bg`, pavé central `fg` (60 % du côté, zone sûre « maskable »). */
+/** PNG RVB : fond `bg`, devanture blanche et accent textile ambre. */
 function png(size, bg, fg) {
-  const inner = Math.round(size * 0.3);
+  const amber = [245, 158, 11];
+  const scale = size / 192;
   const rows = [];
   for (let y = 0; y < size; y++) {
     const row = Buffer.alloc(1 + size * 3);
     for (let x = 0; x < size; x++) {
-      const inside = x >= inner && x < size - inner && y >= inner && y < size - inner;
-      const [r, g, b] = inside ? fg : bg;
+      const px = x / scale;
+      const py = y / scale;
+      let color = bg;
+      const storefront = px >= 38 && px <= 154 && py >= 84 && py <= 158;
+      const roof = px >= 30 && px <= 162 && py >= 42 && py <= 86;
+      const stripe = roof && py >= 56 && py < 86 && Math.floor((px - 30) / 22) % 2 === 0;
+      const door = px >= 82 && px <= 111 && py >= 112 && py <= 158;
+      const window = storefront && py >= 102 && py < 128 && !door;
+      if (storefront || roof) color = fg;
+      if (stripe) color = amber;
+      if (door) color = bg;
+      if (window) color = amber;
+      const [r, g, b] = color;
       row.set([r, g, b], 1 + x * 3);
     }
     rows.push(row);
@@ -61,7 +73,9 @@ function png(size, bg, fg) {
   ]);
 }
 
-const primary = readTokenFromFile("--color-primary");
+const primaryToken = readTokenFromFile("--color-primary");
+const primary = primaryToken.match(/^#[0-9a-f]{6}$/i)?.[0] ?? primaryToken.match(/,\s*(#[0-9a-f]{6})\)$/i)?.[1];
+if (primary === undefined) throw new Error(`Couleur primaire non résolue : ${primaryToken}`);
 const onPrimary = readTokenFromFile("--color-on-primary");
 mkdirSync(OUT, { recursive: true });
 for (const size of [192, 512]) {
@@ -72,8 +86,10 @@ for (const size of [192, 512]) {
 }
 writeFileSync(
   new URL("icon.svg", OUT),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>Icône provisoire</title>` +
-    `<rect width="100" height="100" fill="${primary}"/>` +
-    `<rect x="30" y="30" width="40" height="40" fill="${onPrimary}"/></svg>\n`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><title>Gestion de boutique</title>` +
+    `<rect width="192" height="192" fill="${primary}"/>` +
+    `<path fill="${onPrimary}" d="M30 54h132l-12-30H42L30 54Zm8 10v98h116V64H38Zm16 18h32v28H54V82Zm52 0h32v28h-32V82Zm-12 76v-34h24v34H94Z"/>` +
+    `<path fill="#F59E0B" d="M30 54h132v12H30zM30 54h22v32H30zm44 0h22v32H74zm44 0h22v32h-22z"/>` +
+    `</svg>\n`,
 );
-console.log(`Icônes provisoires générées (${primary} / ${onPrimary}) dans public/icons/`);
+console.log(`Icônes PWA générées (${primary} / ${onPrimary}) dans public/icons/`);

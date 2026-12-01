@@ -1,8 +1,8 @@
-import { useEffect, useSyncExternalStore } from "react";
-import { CloudUpload, AlertTriangle } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { CloudUpload, AlertTriangle, RefreshCw } from "lucide-react";
 import { useParams } from "react-router";
 import { useServices } from "../core/services/servicesContext";
-import { Banner } from "../shared/ui";
+import { Banner, Button } from "../shared/ui";
 
 function plural(count: number): string {
   return count === 1
@@ -23,6 +23,7 @@ export function OfflineQueueBanner() {
     offline.rights.isEnabled(shopId),
   );
   const state = useSyncExternalStore(offline.state.subscribe, offline.state.get);
+  const [syncing, setSyncing] = useState(false);
   useEffect(
     () => (enabled ? offline.watch(shopId, window) : undefined),
     [enabled, offline, shopId],
@@ -30,9 +31,23 @@ export function OfflineQueueBanner() {
   if (!enabled) return null;
   const pending = state.pending[shopId] ?? 0;
   const rejected = state.rejected[shopId] ?? [];
+  const synchronize = () => {
+    setSyncing(true);
+    void offline.syncNow(shopId).catch(() => undefined).finally(() => setSyncing(false));
+  };
   return (
     <>
-      {pending > 0 && <Banner title={plural(pending)} icon={CloudUpload} />}
+      {(pending > 0 || rejected.length > 0) && (
+        <Banner
+          title={pending > 0 ? plural(pending) : "Saisies hors connexion à vérifier"}
+          icon={CloudUpload}
+          action={
+            <Button variant="secondary" icon={RefreshCw} loading={syncing} onClick={synchronize}>
+              Synchroniser
+            </Button>
+          }
+        />
+      )}
       {rejected.map((entry) => (
         <Banner key={entry.number} title={`Saisie ${entry.number} refusée`} icon={AlertTriangle}>
           {entry.message}

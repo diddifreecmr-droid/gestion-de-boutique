@@ -113,8 +113,7 @@ class ProfileResponse(_Strict):
     logo: ShopLogoResponse | None
     """Logo de la boutique (specs § 15.1) ; `null` : logo générique aux initiales."""
     entitlements: dict[str, bool]
-    """Droits d'offre de la boutique (TR-26) : `{"offline_capture": false}` en V1. Le frontend
-    n'utilise la file d'envoi hors connexion que si `offline_capture` est vrai (T23)."""
+    """Droits d'offre de la boutique ; le mode dev local ouvre l'offline-first explicitement."""
 
 
 class SettingsResponse(_Strict):

@@ -14,9 +14,9 @@
   --color-text-muted: #4A5568;
   --color-border: #D5DAE1;
   --color-border-strong: #8A94A6;
-  --color-primary: #0B5D7A;
-  --color-primary-hover: #084A62;
-  --color-primary-soft: #E3F1F6;
+  --color-primary: var(--app-profile-primary, #0B5D7A);
+  --color-primary-hover: var(--app-profile-primary-hover, #084A62);
+  --color-primary-soft: var(--app-profile-primary-soft, #E3F1F6);
   --color-on-primary: #FFFFFF;
   --color-success: #1E7A3C;
   --color-success-text: #17602F;
@@ -69,6 +69,18 @@
   --logo-lg: 8rem; /* filigrane (128 px) */
   --opacity-watermark: 0.06; /* filigrane : à peine visible, contraste du texte inchangé */
 }
+
+:root[data-app-profile="apparel"] {
+  --app-profile-primary: #6D3FA0;
+  --app-profile-primary-hover: #58317F;
+  --app-profile-primary-soft: #F0E8F8;
+}
+:root[data-app-profile="textile"] {
+  --app-profile-primary: #A34A2D;
+  --app-profile-primary-hover: #843B24;
+  --app-profile-primary-soft: #F8E9E3;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;

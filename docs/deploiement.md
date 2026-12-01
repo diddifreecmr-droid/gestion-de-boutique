@@ -114,6 +114,19 @@ Une seule fois, après le premier démarrage :
 
 La commande refuse un numéro déjà inscrit et un mot de passe faible (rien n'est écrit).
 
+Pour l'environnement de démonstration, après un rebuild/redéploiement de l'image API, une seule
+commande crée l'administrateur s'il manque puis amorce les trois boutiques. Le mot de passe est
+fourni uniquement par l'environnement Portainer :
+
+```sh
+SEED_ADMIN_PHONE=699000000 \
+SEED_ADMIN_NAME='Administrateur plateforme' \
+SEED_ADMIN_PASSWORD='mot-de-passe-temporaire' \
+python -m app.bootstrap.seed_prod
+```
+
+Le script est idempotent : un administrateur ou une boutique déjà présent(e) est conservé(e).
+
 ## 6. Frontend sur Vercel
 
 Le fichier `frontend/vercel.json` contient tout le réglage :

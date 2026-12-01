@@ -3532,6 +3532,8 @@ export interface components {
       locations: components["schemas"]["LocationResponse"][];
       /** Payment Modes */
       payment_modes: components["schemas"]["PaymentModeResponse"][];
+      /** Sales */
+      sales: components["schemas"]["SaleResponse"][];
     };
     /** OpenShopRequest */
     OpenShopRequest: {

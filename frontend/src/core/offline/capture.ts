@@ -11,6 +11,7 @@
 import { NetworkError } from "../api/errors";
 import { createStore, type Store } from "../state/store";
 import type { DocPrefix, OfflineSnapshot, OperationType } from "./contract";
+import type { SaleResult } from "../gateways/salesContract";
 import { PREFIX_OF } from "./contract";
 import type * as Engine from "./engine";
 import { provisionalNumber } from "./provisional";
@@ -58,6 +59,8 @@ export interface OfflineCapture {
   queue: (entry: QueuedEntry) => Promise<string>;
   /** Instantané gardé sur l'appareil (`null` s'il n'a jamais été lu). */
   snapshot: (shopId: string) => Promise<OfflineSnapshot | null>;
+  cacheSales?: (shopId: string, sales: SaleResult[]) => Promise<void>;
+  cachedSales?: (shopId: string) => Promise<SaleResult[]>;
   /** Envoie la file puis relit l'instantané ; sans réseau, la file attend (rien n'est perdu). */
   syncNow: (shopId: string) => Promise<void>;
   /** Saisies en attente sur l'appareil, toutes boutiques (0 sans droit, sans rien charger). */
@@ -136,12 +139,22 @@ export function createOfflineCapture(deps: CaptureDeps): OfflineCapture {
       requireEnabled(shopId);
       return (await open()).outbox.snapshot(shopId);
     },
+    cacheSales: async (shopId, sales) => {
+      requireEnabled(shopId);
+      await (await open()).outbox.cacheSales(shopId, sales, now());
+    },
+    cachedSales: async (shopId) => {
+      requireEnabled(shopId);
+      return (await open()).outbox.cachedSales(shopId);
+    },
     syncNow: async (shopId) => {
       requireEnabled(shopId);
       const { module, outbox } = await open();
       try {
         const report = await module.sendQueue(outbox, deps.send, shopId, deps.deviceId());
-        await outbox.saveSnapshot(shopId, await deps.fetchSnapshot(shopId), now());
+        const snapshot = await deps.fetchSnapshot(shopId);
+        await outbox.saveSnapshot(shopId, snapshot, now());
+        if (snapshot.sales?.length) await outbox.cacheSales(shopId, snapshot.sales, now());
         patch({ arrived: [...state.get().arrived, ...report.arrived], failure: null });
       } catch (error) {
         // Sans réseau : cas prévu, la file reste intacte et repartira à l'événement `online`.

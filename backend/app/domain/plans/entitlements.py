@@ -23,7 +23,7 @@ class PlanCode(StrEnum):
 
 
 PLAN_ENTITLEMENTS: Mapping[PlanCode, frozenset[Entitlement]] = MappingProxyType(
-    {PlanCode.FREE: frozenset()}
+    {PlanCode.FREE: frozenset({Entitlement.OFFLINE_CAPTURE})}
 )
 """Droits ouverts par chaque offre ; une offre absente de la table est une erreur."""
 

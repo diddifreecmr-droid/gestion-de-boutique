@@ -5,6 +5,7 @@
  */
 import type { DocPrefix, OfflineSnapshot, QueuedOperation } from "./contract";
 import type { OfflineDb } from "./db";
+import type { SaleResult } from "../gateways/salesContract";
 
 export type NewOperation = Omit<QueuedOperation, "seq" | "status" | "error">;
 
@@ -68,5 +69,26 @@ export class Outbox {
 
   async snapshot(shopId: string): Promise<OfflineSnapshot | null> {
     return (await this.db.snapshots.get(shopId))?.body ?? null;
+  }
+
+  async cacheSales(shopId: string, sales: SaleResult[], now: Date): Promise<void> {
+    await this.db.transaction("rw", this.db.sales, async () => {
+      await this.db.sales.bulkPut(
+        sales.map((sale) => ({
+          key: `${shopId}|${sale.id}`,
+          shopId,
+          sale,
+          sold_on: sale.sold_on,
+          savedAt: now.toISOString(),
+        })),
+      );
+    });
+  }
+
+  async cachedSales(shopId: string): Promise<SaleResult[]> {
+    const rows = await this.db.sales.where({ shopId }).toArray();
+    return rows
+      .sort((a, b) => b.sale.sold_at.localeCompare(a.sale.sold_at))
+      .map((row) => row.sale);
   }
 }

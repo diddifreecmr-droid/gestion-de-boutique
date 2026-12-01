@@ -35,14 +35,23 @@ class FixedShopPlans(ShopPlans):
 
 
 class PlanEntitlements(Entitlements):
-    def __init__(self, plans: ShopPlans, overrides: EntitlementOverrides) -> None:
+    def __init__(
+        self,
+        plans: ShopPlans,
+        overrides: EntitlementOverrides,
+        *,
+        offline_capture_default: bool = False,
+    ) -> None:
         self._plans = plans
         self._overrides = overrides
+        self._offline_capture_default = offline_capture_default
 
     def is_enabled(self, shop_id: ShopId, entitlement: Entitlement) -> bool:
         override = self._overrides.find(shop_id, entitlement)
         if override is not None:
             return override.enabled
+        if entitlement is Entitlement.OFFLINE_CAPTURE and self._offline_capture_default:
+            return True
         return plan_grants(self._plans.plan_of(shop_id), entitlement)
 
 
