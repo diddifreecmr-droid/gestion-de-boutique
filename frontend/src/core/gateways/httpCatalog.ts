@@ -13,7 +13,7 @@
 import type { AppServices } from "../services/createServices";
 import type { components } from "../api/schema.gen";
 import { stockPolicyOf, toCatalogArticle, unitWord, type StockPolicy } from "./catalogArticle";
-import type { CatalogGateway, SaleLocation } from "./catalogContract";
+import type { CatalogArticle, CatalogGateway, SaleLocation, SaleSetup } from "./catalogContract";
 
 export { saleModeOf, toCatalogArticle, unitWord } from "./catalogArticle";
 
@@ -36,7 +36,26 @@ function pointsOfSale(matrix: StockMatrix): SaleLocation[] {
     .map((column) => ({ id: column.location_id, name: column.name }));
 }
 
-export function createHttpCatalog({ api, session, offline }: AppServices): CatalogGateway {
+const SETUP_CACHE = "boutique.sale-setup-v1";
+const ARTICLES_CACHE = "boutique.sale-articles-v1";
+
+function readCache<T>(key: string): T | null {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null") as T | null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache<T>(key: string, value: T): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Le cache accélère la reprise hors ligne ; il ne doit jamais bloquer une vente en ligne.
+  }
+}
+
+export function createHttpCatalog({ api, session, offline, connectivity }: AppServices): CatalogGateway {
   const shop = (shopId: string) => ({ shop_id: shopId });
   const rules = new Map<string, ShopRules>();
   const profileOf = async (shopId: string): Promise<Profile> => {
@@ -67,13 +86,15 @@ export function createHttpCatalog({ api, session, offline }: AppServices): Catal
   };
   return {
     saleSetup: async (shopId) => {
+      const cached = readCache<Record<string, SaleSetup>>(SETUP_CACHE)?.[shopId];
+      if (!connectivity.online && cached !== undefined) return cached;
       const [profile, modes] = await Promise.all([
         profileOf(shopId),
         session.authorized((token) =>
           api.get(`${SHOP}/payment-modes`, { token, params: shop(shopId) }),
         ),
       ]);
-      return {
+      const setup = {
         locations: await locationsOf(shopId, profile),
         default_location_id: profile.default_location_id,
         min_price_requires_approval: profile.min_price_requires_approval,
@@ -85,8 +106,14 @@ export function createHttpCatalog({ api, session, offline }: AppServices): Catal
         sale_shortcuts: profile.sale_shortcuts,
         piece_label: profile.piece_label,
       };
+      const all = readCache<Record<string, SaleSetup>>(SETUP_CACHE) ?? {};
+      writeCache(SETUP_CACHE, { ...all, [shopId]: setup });
+      return setup;
     },
     searchArticles: async (shopId, { location_id, query, limit }) => {
+      const cacheKey = `${shopId}:${location_id}:${query.trim().toLowerCase()}:${String(limit)}`;
+      const cached = readCache<Record<string, { items: CatalogArticle[] }>>(ARTICLES_CACHE)?.[cacheKey];
+      if (!connectivity.online && cached !== undefined) return cached;
       const q = query.trim() === "" ? null : query.trim();
       const { unit, policy } = await rulesOf(shopId);
       const [articles, matrix] = await Promise.all([
@@ -104,11 +131,14 @@ export function createHttpCatalog({ api, session, offline }: AppServices): Catal
             ),
       ]);
       const rows = new Map((matrix?.items ?? []).map((row) => [row.article_id, row]));
-      return {
+      const result = {
         items: articles.items.map((article) =>
           toCatalogArticle(article, rows.get(article.id), location_id, unit, policy),
         ),
       };
+      const all = readCache<Record<string, { items: CatalogArticle[] }>>(ARTICLES_CACHE) ?? {};
+      writeCache(ARTICLES_CACHE, { ...all, [cacheKey]: result });
+      return result;
     },
   };
 }
