@@ -6,13 +6,32 @@
  */
 import { capturedAtHeader } from "../api/capturedAt";
 import type { AppServices } from "../services/createServices";
-import type { SalesGateway } from "./salesContract";
+import type { SaleMember, SalesGateway } from "./salesContract";
 
 const SHOP = "/api/v1/shops/{shop_id}";
 const SALE = "/api/v1/shops/{shop_id}/sales/{sale_id}";
 const PRICE = "/api/v1/shops/{shop_id}/price-requests/{request_id}";
+const MEMBERS_CACHE = "boutique.sale-members-v1";
 
-export function createHttpSales({ api, session }: AppServices): SalesGateway {
+function readMembers(shopId: string): SaleMember[] | null {
+  try {
+    const all = JSON.parse(localStorage.getItem(MEMBERS_CACHE) ?? "null") as Record<string, SaleMember[]> | null;
+    return all?.[shopId] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function writeMembers(shopId: string, members: SaleMember[]): void {
+  try {
+    const all = JSON.parse(localStorage.getItem(MEMBERS_CACHE) ?? "null") as Record<string, SaleMember[]> | null;
+    localStorage.setItem(MEMBERS_CACHE, JSON.stringify({ ...(all ?? {}), [shopId]: members }));
+  } catch {
+    // Cache opportuniste : le réseau reste la source de vérité.
+  }
+}
+
+export function createHttpSales({ api, session, connectivity }: AppServices): SalesGateway {
   const shop = (shopId: string) => ({ shop_id: shopId });
   const one = (shopId: string, id: string) => ({ shop_id: shopId, sale_id: id });
   const request = (shopId: string, id: string) => ({ shop_id: shopId, request_id: id });
@@ -83,7 +102,14 @@ export function createHttpSales({ api, session }: AppServices): SalesGateway {
         ? served
         : { ...served, header: { ...served.header, logo_url: api.href(logo) } };
     },
-    members: (shopId) =>
-      session.authorized((token) => api.get(`${SHOP}/members`, { token, params: shop(shopId) })),
+    members: async (shopId) => {
+      const cached = readMembers(shopId);
+      if (!connectivity.online && cached !== null) return cached;
+      const members = await session.authorized((token) =>
+        api.get(`${SHOP}/members`, { token, params: shop(shopId) }),
+      );
+      writeMembers(shopId, members);
+      return members;
+    },
   };
 }
