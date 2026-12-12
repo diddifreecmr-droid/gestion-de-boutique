@@ -17,6 +17,7 @@ perte ou annulation. Le reste dû final = somme des restes des créances En cour
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
+from app.domain.receivables.installment import Installment
 from app.domain.receivables.receivable import Receivable
 from app.domain.receivables.values import ReceivableOrigin
 from app.domain.shared.money import Money
@@ -36,6 +37,8 @@ class StatementLine:
     number: str | None = None
     cancelled: bool = False
     balance_after: Money = field(default_factory=Money.zero)
+    installment: Installment | None = None
+    """Le versement d'une ligne `installment` (encaisseur, note « Commande » ; textile v2)."""
 
 
 def _raw_lines(r: Receivable) -> list[tuple[int, StatementLine]]:
@@ -71,9 +74,10 @@ def _raw_lines(r: Receivable) -> list[tuple[int, StatementLine]]:
         out.append(line(0, "opening", r.opened_on, r.recorded_at, r.initial_amount))
     for item in r.installments:
         received, number = item.capture.received_at, str(item.number)
-        out.append(
-            line(2, "installment", item.paid_on, received, item.amount, number, not item.valid)
+        rank, entry = line(
+            2, "installment", item.paid_on, received, item.amount, number, not item.valid
         )
+        out.append((rank, replace(entry, installment=item)))
     if r.write_off is not None:
         out.append(line(3, "write_off", r.write_off.on, r.write_off.at, Money.zero()))
     if r.sale_cancellation is not None:

@@ -5,11 +5,15 @@
 - Le dû client servi aux Ventes (`ReceivableCustomerDebt`) est câblé par `bootstrap/sales.py`.
 - `dispatch_reminders` : tâche planifiée idempotente (TR-19), à appeler par le futur worker
   pour chaque boutique (`execute(shop_id, today)`).
+- Textile v2 (T11/T12) : versement client réparti ; les noms des encaisseurs viennent des
+  comptes plateforme (`CollectorNames`), comme le nom du vendeur sur un reçu.
 """
 
 from dataclasses import dataclass
 
+from app.application.receivables.collectors import CollectorNames
 from app.application.receivables.reminders import DispatchDueReminders
+from app.application.receivables.use_cases.customer_payment import RecordCustomerPayment
 from app.application.receivables.use_cases.follow_up import (
     AddGuarantor,
     ChangeReceivable,
@@ -39,19 +43,21 @@ class ReceivablesModule:
 def build_receivables(identity: IdentityModule) -> ReceivablesModule:
     uows, clock = identity.core.shop_uow_factory, identity.clock
     policy = Policy(clock=clock.now)
+    names = CollectorNames(identity.core.platform_uow_factory)
     http = ReceivablesComponents(
-        list=ListReceivables(uows, policy, clock),
-        get=GetReceivable(uows, policy, clock),
+        list=ListReceivables(uows, policy, clock, names),
+        get=GetReceivable(uows, policy, clock, names),
         record_legacy=RecordLegacyReceivable(uows, policy, clock),
         change=ChangeReceivable(uows, policy, clock),
         record_installment=RecordInstallment(uows, policy, clock),
+        record_customer_payment=RecordCustomerPayment(uows, policy, clock, names),
         cancel_installment=CancelInstallment(uows, policy, clock),
         receipt=GetInstallmentReceipt(uows, policy),
         write_off=WriteOffReceivable(uows, policy, clock),
         schedule_reminder=ScheduleReminder(uows, policy, clock),
         change_reminder=ChangeReminder(uows, policy, clock),
         add_guarantor=AddGuarantor(uows, policy, clock),
-        statement=CustomerStatement(uows, policy),
+        statement=CustomerStatement(uows, policy, names),
         guard=identity.auth.guard,
     )
     return ReceivablesModule(http=http, dispatch_reminders=DispatchDueReminders(uows, clock))

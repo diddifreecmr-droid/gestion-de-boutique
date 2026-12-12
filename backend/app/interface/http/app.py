@@ -21,6 +21,7 @@ from app.interface.http.routes.expenses import build_expenses_router
 from app.interface.http.routes.fabrics import build_fabric_router
 from app.interface.http.routes.import_components import ImportsComponents
 from app.interface.http.routes.imports import build_imports_router
+from app.interface.http.routes.customer_payments import build_customer_payments_router
 from app.interface.http.routes.installments import build_installments_router
 from app.interface.http.routes.inventories import build_inventories_router
 from app.interface.http.routes.journal import JournalComponents, build_journal_router
@@ -103,6 +104,7 @@ def create_app(
     if receivables is not None:
         shop.include(build_receivables_router(receivables), Module.RECEIVABLES)
         shop.include(build_installments_router(receivables), Module.RECEIVABLES)
+        shop.include(build_customer_payments_router(receivables), Module.RECEIVABLES)
     if reporting is not None:
         shop.include(build_reporting_router(reporting), Module.DASHBOARD, {"/home": Module.CORE})
     if sync is not None:

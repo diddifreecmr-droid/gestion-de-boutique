@@ -23,6 +23,7 @@ from app.application.receivables.access import (
     view_of,
     visible_receivable,
 )
+from app.application.receivables.collectors import CollectorNames
 from app.application.receivables.ports import ReceivableRepository
 from app.application.security.actor import Actor
 from app.application.security.permissions import Permission
@@ -92,10 +93,17 @@ def summary_of(receivables: list[Receivable], today: date) -> ReceivableSummary:
 
 
 class ListReceivables:
-    def __init__(self, uow_factory: UnitOfWorkFactory, policy: Policy, clock: Clock) -> None:
+    def __init__(
+        self,
+        uow_factory: UnitOfWorkFactory,
+        policy: Policy,
+        clock: Clock,
+        names: CollectorNames | None = None,
+    ) -> None:
         self._uow_factory = uow_factory
         self._policy = policy
         self._clock = clock
+        self._names = names
 
     def execute(self, actor: Actor, criteria: ReceivableCriteria) -> ReceivableListing:
         responsible = responsible_scope(self._policy, actor, Permission.RECEIVABLE_READ)
@@ -104,18 +112,27 @@ class ListReceivables:
             found = ReceivableRepository.within(uow).list_all(responsible=responsible)
             kept = [r for r in found if criteria.matches(r, today)]
             kept.sort(key=lambda r: (-r.remaining.amount, r.opened_on, r.id.value))
-            items = [view_of(uow, actor, r, today) for r in kept]
+            names = {} if self._names is None else self._names.of(kept)
+            items = [view_of(uow, actor, r, today, names) for r in kept]
         return ReceivableListing(summary_of(found, today), items)
 
 
 class GetReceivable:
-    def __init__(self, uow_factory: UnitOfWorkFactory, policy: Policy, clock: Clock) -> None:
+    def __init__(
+        self,
+        uow_factory: UnitOfWorkFactory,
+        policy: Policy,
+        clock: Clock,
+        names: CollectorNames | None = None,
+    ) -> None:
         self._uow_factory = uow_factory
         self._policy = policy
         self._clock = clock
+        self._names = names
 
     def execute(self, actor: Actor, receivable_id: ReceivableId) -> ReceivableView:
         responsible = responsible_scope(self._policy, actor, Permission.RECEIVABLE_READ)
         with self._uow_factory(actor_shop(actor)) as uow:
             receivable = visible_receivable(uow, receivable_id, responsible)
-            return view_of(uow, actor, receivable, self._clock.today())
+            names = {} if self._names is None else self._names.of((receivable,))
+            return view_of(uow, actor, receivable, self._clock.today(), names)

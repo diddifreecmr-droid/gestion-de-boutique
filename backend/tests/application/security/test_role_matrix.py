@@ -77,6 +77,7 @@ EXPECTED: Mapping[str, str] = {
     "CUSTOMER_MANAGE": "TSNN",
     # Enregistrer un versement / Annuler un versement, passer une créance en perte
     "INSTALLMENT_CREATE": "TSNN",
+    "RECEIVABLE_COLLECT": "TTNN",  # textile v2 : tout vendeur encaisse tout crédit
     "INSTALLMENT_CANCEL": "TNNN",
     "RECEIVABLE_WRITE_OFF": "TNNN",
     # Enregistrer une dépense journalière — Q-11 ; UC-DEP-02

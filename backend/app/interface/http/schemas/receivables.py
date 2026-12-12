@@ -1,5 +1,10 @@
 """Réponses du module Créances (specs § 6.3) : montants entiers FCFA, dates ISO, statuts en
-codes stables (`open`, `settled`, `cancelled`, `written_off` ; `normal`, `recovery`…)."""
+codes stables (`open`, `settled`, `cancelled`, `written_off` ; `normal`, `recovery`…).
+
+Textile v2 (T11/T12) : chaque versement porte en plus `collected_by` (nom de l'encaisseur),
+`order_note` (note « Commande ») et `sale_number` (vente de la créance) ; le relevé de même.
+`CustomerPaymentResponse` : résultat d'un versement réparti.
+"""
 
 from datetime import date, datetime
 
@@ -27,6 +32,11 @@ class InstallmentResponse(BaseModel):
     cancelled_at: datetime | None
     cancelled_by: str | None
     cancel_reason: str | None
+    collected_by: str | None = None
+    """Nom de l'encaisseur (compte plateforme) ; absent si non résolu."""
+    order_note: str | None = None
+    sale_number: str | None = None
+    customer_payment_id: str | None = None
 
 
 class ReminderResponse(BaseModel):
@@ -128,9 +138,34 @@ class StatementLineResponse(BaseModel):
     amount: int
     cancelled: bool
     balance_after: int
+    sale_number: str | None = None
+    collected_by: str | None = None
+    """Encaisseur d'une ligne `installment` (nom)."""
+    order_note: str | None = None
 
 
 class StatementResponse(BaseModel):
     customer: CustomerRef
     total_due: int
     lines: list[StatementLineResponse]
+
+
+class CustomerPaymentAllocationResponse(BaseModel):
+    receivable_id: str
+    sale_number: str | None
+    installment_id: str
+    number: str
+    amount: int
+    remaining: int
+    """Reste de cette créance après la part imputée."""
+
+
+class CustomerPaymentResponse(BaseModel):
+    payment_id: str
+    amount: int
+    allocations: list[CustomerPaymentAllocationResponse]
+    remaining_total: int
+    """Reste dû du client (créances En cours) après ce versement."""
+    collected_by: str
+    """Nom de l'encaisseur."""
+    order_note: str | None

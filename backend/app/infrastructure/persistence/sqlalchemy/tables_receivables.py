@@ -6,6 +6,9 @@
   pièces jointes = liste JSON d'identifiants (le module des pièces jointes viendra plus tard).
 - `installment` : numéro `R-…` unique par boutique (`installment_number`) ; `receivable_reminder`,
   `guarantor` : enfants **réécrits** avec la créance (verrou optimiste de la ligne mère).
+- Textile v2 (T11/T12, migration 0026) : `customer_payment` regroupe les parts d'un versement
+  client réparti ; chaque part est une ligne `installment` qui porte `customer_payment_id` et
+  la note « Commande » (`order_note`, recopiée du regroupement pour la fiche du client).
 - Aucune clé étrangère (intégrité garantie par l'application, comme pour le socle).
 """
 
@@ -70,6 +73,8 @@ installment = sa.Table(
     sa.Column("cancelled_at", _TS, nullable=True),
     sa.Column("cancelled_by", sa.Uuid, nullable=True),
     sa.Column("cancel_reason", sa.String(500), nullable=True),
+    sa.Column("order_note", sa.String(120), nullable=True),
+    sa.Column("customer_payment_id", sa.Uuid, nullable=True),
     sa.UniqueConstraint("shop_id", "number", name="installment_number"),
     sa.Index("installment_receivable_idx", "shop_id", "receivable_id"),
     sa.Index("installment_shop_paid_on_idx", "shop_id", "paid_on"),
@@ -110,4 +115,23 @@ guarantor = sa.Table(
     sa.Column("added_by", sa.Uuid, nullable=False),
     sa.Column("added_at", _TS, nullable=False),
     sa.Index("guarantor_receivable_idx", "shop_id", "receivable_id"),
+)
+
+customer_payment = sa.Table(
+    "customer_payment",
+    metadata,
+    sa.Column("id", sa.Uuid, primary_key=True),
+    sa.Column("shop_id", sa.Uuid, nullable=False),
+    sa.Column("version", sa.BigInteger, nullable=False),
+    sa.Column("customer_id", sa.Uuid, nullable=False),
+    sa.Column("amount", sa.BigInteger, nullable=False),
+    sa.Column("mode_id", sa.Uuid, nullable=False),
+    sa.Column("paid_on", sa.Date, nullable=False),
+    sa.Column("reference", sa.String(64), nullable=True),
+    sa.Column("order_note", sa.String(120), nullable=True),
+    sa.Column("collected_by", sa.Uuid, nullable=False),
+    sa.Column("created_at", _TS, nullable=False),
+    sa.Index("customer_payment_shop_customer_idx", "shop_id", "customer_id"),
+    sa.CheckConstraint("version >= 1", name="version_positive"),
+    sa.CheckConstraint("amount > 0", name="amount_positive"),
 )

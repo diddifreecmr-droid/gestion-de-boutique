@@ -6,6 +6,8 @@
 - `responsible` restreint **la requête** aux créances dont l'utilisateur est le vendeur
   responsable (portée « Siens », Q-21).
 - Ordre des listes : date d'ouverture puis identifiant (la plus ancienne d'abord, UC-CRE-03).
+- `CustomerPaymentRepository` (textile v2, T11/T12) : regroupements des versements répartis
+  d'un client ; chaque part reste un versement de sa créance.
 """
 
 from abc import abstractmethod
@@ -14,7 +16,8 @@ from datetime import date
 
 from app.application.ports.aggregate import UniqueKey
 from app.application.shops.ports import ShopRecordRepository
-from app.domain.receivables.ids import InstallmentId, ReceivableId, ReminderId
+from app.domain.receivables.customer_payment import CustomerPayment
+from app.domain.receivables.ids import CustomerPaymentId, InstallmentId, ReceivableId, ReminderId
 from app.domain.receivables.receivable import Receivable
 from app.domain.sales.ids import CustomerId
 from app.domain.shared.ids import UserId
@@ -57,3 +60,9 @@ class ReceivableRepository(ShopRecordRepository[ReceivableId, Receivable]):
     def with_due_reminders(self, today: date) -> list[Receivable]:
         """Créances non annulées ayant un rappel non fait, daté au plus `today`, pas encore
         alerté pour sa date (TR-19)."""
+
+
+class CustomerPaymentRepository(ShopRecordRepository[CustomerPaymentId, CustomerPayment]):
+    @abstractmethod
+    def for_customer(self, customer_id: CustomerId) -> list[CustomerPayment]:
+        """Versements répartis du client, du plus ancien au plus récent (date, enregistrement)."""

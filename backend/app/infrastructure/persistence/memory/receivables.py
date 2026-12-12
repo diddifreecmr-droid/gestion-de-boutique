@@ -9,10 +9,12 @@ from datetime import date
 
 from app.application.receivables.ports import (
     INSTALLMENT_NUMBER,
+    CustomerPaymentRepository,
     ReceivableRepository,
     oldest_first,
 )
-from app.domain.receivables.ids import InstallmentId, ReceivableId, ReminderId
+from app.domain.receivables.customer_payment import CustomerPayment
+from app.domain.receivables.ids import CustomerPaymentId, InstallmentId, ReceivableId, ReminderId
 from app.domain.receivables.receivable import Receivable
 from app.domain.receivables.values import ReceivableStatus
 from app.domain.sales.ids import CustomerId
@@ -66,4 +68,14 @@ class MemoryReceivableRepository(_Listing[ReceivableId, Receivable], ReceivableR
         ]
 
 
-MEMORY_RECEIVABLES_REPOSITORIES = (MemoryReceivableRepository,)
+class MemoryCustomerPaymentRepository(
+    _Listing[CustomerPaymentId, CustomerPayment], CustomerPaymentRepository
+):
+    table = "customer_payments"
+
+    def for_customer(self, customer_id: CustomerId) -> list[CustomerPayment]:
+        found = self._sorted(key=lambda p: (p.paid_on, p.created_at, p.id.value))
+        return [p for p in found if p.customer_id == customer_id]
+
+
+MEMORY_RECEIVABLES_REPOSITORIES = (MemoryReceivableRepository, MemoryCustomerPaymentRepository)

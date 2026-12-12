@@ -28,6 +28,9 @@ from app.domain.shared.ids import ShopId, UserId
 from app.domain.shared.money import Money
 from app.infrastructure.persistence.sqlalchemy import tables_receivables as t
 from app.infrastructure.persistence.sqlalchemy.columns import from_db, to_db
+from app.infrastructure.persistence.sqlalchemy.customer_payments import (
+    SqlCustomerPaymentRepository,
+)
 from app.infrastructure.persistence.sqlalchemy.receivables_rows import (
     read_children,
     write_children,
@@ -161,4 +164,4 @@ class SqlReceivableRepository(SqlListing[ReceivableId, Receivable], ReceivableRe
         return self._ordered(sa.and_(c.id.in_(due), c.status != ReceivableStatus.CANCELLED.value))
 
 
-SQL_RECEIVABLES_REPOSITORIES = (SqlReceivableRepository,)
+SQL_RECEIVABLES_REPOSITORIES = (SqlReceivableRepository, SqlCustomerPaymentRepository)

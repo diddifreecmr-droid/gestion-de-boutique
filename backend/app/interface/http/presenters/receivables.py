@@ -2,24 +2,36 @@
 
 Les pièces d'identité des garants ne sont posées que si `show_id_docs` (propriétaire, vendeur
 responsable : UC-CRE-07) ; sinon les clés sont **absentes** (`response_model_exclude_unset`).
+Textile v2 : `collected_by` (nom), `order_note` et `sale_number` sur chaque versement.
 """
 
+from collections.abc import Mapping
+
 from app.application.receivables.access import ReceivableView
+from app.application.receivables.statement_lines import StatementLine
 from app.application.receivables.use_cases.installment_receipt import InstallmentReceipt
 from app.application.receivables.use_cases.read_receivables import ReceivableListing
 from app.application.receivables.use_cases.statement import Statement
 from app.domain.receivables.follow_up import Guarantor
 from app.domain.receivables.installment import Installment
 from app.domain.sales.customer import Customer
+from app.domain.shared.ids import UserId
 from app.interface.http.schemas import receivables as s
+
+NO_NAMES: Mapping[UserId, str] = {}
 
 
 def customer_ref(customer: Customer) -> s.CustomerRef:
     return s.CustomerRef(id=str(customer.id), name=customer.name, phone=customer.phone_key)
 
 
-def installment_response(item: Installment) -> s.InstallmentResponse:
-    cancel = item.cancellation
+def installment_response(
+    item: Installment,
+    *,
+    collectors: Mapping[UserId, str] = NO_NAMES,
+    sale_number: str | None = None,
+) -> s.InstallmentResponse:
+    cancel, payment = item.cancellation, item.customer_payment_id
     return s.InstallmentResponse(
         id=str(item.id),
         number=str(item.number),
@@ -35,6 +47,10 @@ def installment_response(item: Installment) -> s.InstallmentResponse:
         cancelled_at=None if cancel is None else cancel.at,
         cancelled_by=None if cancel is None else str(cancel.by),
         cancel_reason=None if cancel is None else cancel.reason,
+        collected_by=collectors.get(item.capture.created_by),
+        order_note=item.order_note,
+        sale_number=sale_number,
+        customer_payment_id=None if payment is None else str(payment),
     )
 
 
@@ -85,7 +101,10 @@ def receivable_response(view: ReceivableView) -> s.ReceivableResponse:
         else s.WriteOffResponse(on=off.on, reason=off.reason, by=str(off.by)),
         cancelled_on=None if cancel is None else cancel.on,
         manageable=view.manageable,
-        installments=[installment_response(i) for i in r.installments],
+        installments=[
+            installment_response(i, collectors=view.collectors, sale_number=r.sale_number)
+            for i in r.installments
+        ],
         reminders=[
             s.ReminderResponse(
                 id=str(m.id),
@@ -134,20 +153,27 @@ def receipt_response(receipt: InstallmentReceipt) -> s.InstallmentReceiptRespons
     )
 
 
+def statement_line_response(
+    line: StatementLine, names: Mapping[UserId, str]
+) -> s.StatementLineResponse:
+    item = line.installment
+    return s.StatementLineResponse(
+        kind=line.kind,
+        on=line.on,
+        receivable_id=str(line.receivable.id),
+        number=line.number,
+        amount=line.amount.amount,
+        cancelled=line.cancelled,
+        balance_after=line.balance_after.amount,
+        sale_number=line.receivable.sale_number,
+        collected_by=None if item is None else names.get(item.capture.created_by),
+        order_note=None if item is None else item.order_note,
+    )
+
+
 def statement_response(statement: Statement) -> s.StatementResponse:
     return s.StatementResponse(
         customer=customer_ref(statement.customer),
         total_due=statement.total_due.amount,
-        lines=[
-            s.StatementLineResponse(
-                kind=line.kind,
-                on=line.on,
-                receivable_id=str(line.receivable.id),
-                number=line.number,
-                amount=line.amount.amount,
-                cancelled=line.cancelled,
-                balance_after=line.balance_after.amount,
-            )
-            for line in statement.lines
-        ],
+        lines=[statement_line_response(line, statement.collectors) for line in statement.lines],
     )

@@ -49,6 +49,18 @@ class InstallmentRequest(_Strict):
     reference: str | None = SHORT
 
 
+class CustomerPaymentRequest(_Strict):
+    """T11/T12 : versement réparti sur les crédits du client, du plus ancien au plus récent."""
+
+    amount: int
+    mode_id: str = REF
+    paid_on: date | None = None
+    """Absent : aujourd'hui (Douala)."""
+    reference: str | None = SHORT
+    order_note: str | None = Field(default=None, max_length=120)
+    """Note « Commande » libre (ex. « V-000124 », « robe de mariage »)."""
+
+
 class ReasonRequest(_Strict):
     reason: str | None = TEXT
 

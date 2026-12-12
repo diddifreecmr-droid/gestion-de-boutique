@@ -6,10 +6,12 @@ ne changent pas le dû et n'y figurent pas. Le vendeur ne lit que le compte de s
 (sinon 404) et, dedans, que ses créances (portée « Siennes »).
 """
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 
 from app.application.ports.uow import UnitOfWorkFactory
 from app.application.receivables.access import responsible_scope
+from app.application.receivables.collectors import CollectorNames
 from app.application.receivables.ports import ReceivableRepository
 from app.application.receivables.statement_lines import StatementLine, statement_lines
 from app.application.sales.resolver import require_visible
@@ -19,6 +21,7 @@ from app.application.security.policy import Policy
 from app.application.shops.context import actor_shop
 from app.domain.sales.customer import Customer
 from app.domain.sales.ids import CustomerId
+from app.domain.shared.ids import UserId
 from app.domain.shared.money import Money
 
 
@@ -27,12 +30,17 @@ class Statement:
     customer: Customer
     lines: list[StatementLine]
     total_due: Money
+    collectors: Mapping[UserId, str] = field(default_factory=dict)
+    """Nom des encaisseurs par identifiant (textile v2 : « qui a encaissé »)."""
 
 
 class CustomerStatement:
-    def __init__(self, uow_factory: UnitOfWorkFactory, policy: Policy) -> None:
+    def __init__(
+        self, uow_factory: UnitOfWorkFactory, policy: Policy, names: CollectorNames | None = None
+    ) -> None:
         self._uow_factory = uow_factory
         self._policy = policy
+        self._names = names
 
     def execute(self, actor: Actor, customer_id: CustomerId) -> Statement:
         self._policy.require(actor, Permission.CUSTOMER_READ)
@@ -43,4 +51,5 @@ class CustomerStatement:
                 customer_id, responsible=responsible
             )
         due = Money.total(r.remaining for r in found if r.counts_as_due)
-        return Statement(customer, statement_lines(found), due)
+        names = {} if self._names is None else self._names.of(found)
+        return Statement(customer, statement_lines(found), due, names)

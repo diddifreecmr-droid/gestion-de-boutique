@@ -86,6 +86,7 @@ TRADE_ROUTES: Mapping[str, Body | None] = {
     "POST /receivables/{receivable_id}/guarantors": lambda s: {"name": "Issa", "phone": phone()},
     "POST /receivables/{receivable_id}/installments": _pay,
     "POST /customers/{customer_id}/installments": _pay,
+    "POST /customers/{customer_id}/payments": lambda s: {**_pay(s), "order_note": "V-000001"},
     "POST /installments/{installment_id}/cancel": lambda s: {"reason": "chèque sans provision"},
     "GET /installments/{installment_id}/receipt": None,
     "GET /customers/{customer_id}/statement": None,

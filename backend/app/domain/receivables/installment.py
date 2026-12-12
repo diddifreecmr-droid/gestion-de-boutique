@@ -7,6 +7,9 @@
 - Statut Valide / Annulé (motif, propriétaire) ; un versement annulé reste visible, barré,
   et sort du total versé. `to_refund` : la vente liée a été annulée avec remboursement
   demandé (SCN-06 étape 5).
+- Textile v2 (T11/T12) : `order_note` (note « Commande » libre du vendeur) et
+  `customer_payment_id` (versement client réparti dont ce versement est une part) ; absents
+  pour un versement saisi créance par créance.
 """
 
 from dataclasses import dataclass, replace
@@ -15,7 +18,7 @@ from enum import StrEnum
 
 from app.domain.audit.values import EntityRef
 from app.domain.purchasing.values import Cancellation, Capture
-from app.domain.receivables.ids import InstallmentId
+from app.domain.receivables.ids import CustomerPaymentId, InstallmentId
 from app.domain.receivables.values import require_day
 from app.domain.shared.doc_number import DocNumber, DocType
 from app.domain.shared.errors import InvalidAmount, InvalidStateTransition
@@ -24,6 +27,7 @@ from app.domain.shops.ids import PaymentModeId
 from app.domain.shops.values import clean_optional
 
 REFERENCE_MAX_LENGTH = 64
+ORDER_NOTE_MAX_LENGTH = 120
 
 
 class InstallmentNature(StrEnum):
@@ -48,6 +52,8 @@ class Installment:
     reference: str | None = None
     cancellation: Cancellation | None = None
     to_refund: bool = False
+    order_note: str | None = None
+    customer_payment_id: CustomerPaymentId | None = None
 
     def __post_init__(self) -> None:
         if self.number.doc_type is not DocType.RECEIPT:
@@ -63,6 +69,12 @@ class Installment:
         object.__setattr__(self, "nature", InstallmentNature(self.nature))
         ref = clean_optional(self.reference, "reference", max_length=REFERENCE_MAX_LENGTH)
         object.__setattr__(self, "reference", ref)
+        note = clean_optional(self.order_note, "order_note", max_length=ORDER_NOTE_MAX_LENGTH)
+        object.__setattr__(self, "order_note", note)
+        payment = self.customer_payment_id
+        if payment is not None and not isinstance(payment, CustomerPaymentId):
+            msg = "Installment.customer_payment_id doit être un CustomerPaymentId"
+            raise TypeError(msg)
 
     @property
     def status(self) -> InstallmentStatus:

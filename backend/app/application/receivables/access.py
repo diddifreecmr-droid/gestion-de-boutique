@@ -11,7 +11,8 @@ autre vendeur → 404 (pas de fuite d'existence). Les pièces d'identité des ga
 montrées qu'au propriétaire et au vendeur responsable (UC-CRE-07, SEC-N06).
 """
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import date
 
 from app.application.ports.repository import not_found
@@ -58,6 +59,8 @@ class ReceivableView:
     """Pièces d'identité des garants visibles (propriétaire, vendeur responsable)."""
     manageable: bool
     """Annuler un versement, passer en perte, changer le responsable (propriétaire)."""
+    collectors: Mapping[UserId, str] = field(default_factory=dict)
+    """Nom des encaisseurs par identifiant (textile v2 : « qui a encaissé ») ; vide si non lu."""
 
     @property
     def seniority(self) -> int:
@@ -68,7 +71,13 @@ class ReceivableView:
         return seniority_band(self.seniority)
 
 
-def view_of(uow: UnitOfWork, actor: Actor, receivable: Receivable, today: date) -> ReceivableView:
+def view_of(
+    uow: UnitOfWork,
+    actor: Actor,
+    receivable: Receivable,
+    today: date,
+    collectors: Mapping[UserId, str] | None = None,
+) -> ReceivableView:
     customer = CustomerRepository.within(uow).get(receivable.customer_id)
     owner = actor.role is Role.OWNER
     return ReceivableView(
@@ -77,4 +86,5 @@ def view_of(uow: UnitOfWork, actor: Actor, receivable: Receivable, today: date) 
         today=today,
         show_id_docs=owner or receivable.responsible_seller_id == actor.user_id,
         manageable=owner,
+        collectors={} if collectors is None else collectors,
     )

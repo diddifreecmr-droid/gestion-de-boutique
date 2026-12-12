@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from app.application.receivables.use_cases.customer_payment import RecordCustomerPayment
 from app.application.receivables.use_cases.follow_up import (
     AddGuarantor,
     ChangeReceivable,
@@ -27,6 +28,7 @@ class ReceivablesComponents:
     record_legacy: RecordLegacyReceivable
     change: ChangeReceivable
     record_installment: RecordInstallment
+    record_customer_payment: RecordCustomerPayment
     cancel_installment: CancelInstallment
     receipt: GetInstallmentReceipt
     write_off: WriteOffReceivable

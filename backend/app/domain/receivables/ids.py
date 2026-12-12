@@ -33,6 +33,12 @@ class GuarantorId(EntityId):
     __slots__ = ()
 
 
+class CustomerPaymentId(EntityId):
+    """Versement client réparti sur ses crédits (textile v2, T11/T12)."""
+
+    __slots__ = ()
+
+
 def receivable_id_for_sale(sale_id: SaleId) -> ReceivableId:
     """Identifiant de la créance née de `sale_id` (même UUID, type distinct)."""
     return ReceivableId(sale_id.value)

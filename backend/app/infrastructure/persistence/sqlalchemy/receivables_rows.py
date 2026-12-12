@@ -13,7 +13,7 @@ from app.application.receivables.ports import INSTALLMENT_NUMBER
 from app.domain.catalog.ids import AttachmentId
 from app.domain.purchasing.values import Cancellation, Capture
 from app.domain.receivables.follow_up import Guarantor, Reminder, ReminderStatus
-from app.domain.receivables.ids import GuarantorId, InstallmentId, ReminderId
+from app.domain.receivables.ids import CustomerPaymentId, GuarantorId, InstallmentId, ReminderId
 from app.domain.receivables.installment import Installment, InstallmentNature
 from app.domain.receivables.receivable import Receivable
 from app.domain.sales.customer import IdDocumentType
@@ -42,7 +42,7 @@ def _rows(
 
 
 def _installment(row: sa.RowMapping) -> Installment:
-    cancelled = row["cancelled_at"]
+    cancelled, payment = row["cancelled_at"], row["customer_payment_id"]
     return Installment(
         id=InstallmentId(row["id"]),
         number=DocNumber.parse(row["number"]),
@@ -61,6 +61,8 @@ def _installment(row: sa.RowMapping) -> Installment:
         if cancelled is None
         else Cancellation(from_db(cancelled), UserId(row["cancelled_by"]), row["cancel_reason"]),
         to_refund=bool(row["to_refund"]),
+        order_note=row["order_note"],
+        customer_payment_id=None if payment is None else CustomerPaymentId(payment),
     )
 
 
@@ -103,7 +105,7 @@ def read_children(transaction: SqlTransaction, shop_id: UUID, receivable_id: UUI
 
 
 def _installment_values(item: Installment) -> dict[str, Any]:
-    cancel, capture = item.cancellation, item.capture
+    cancel, capture, payment = item.cancellation, item.capture, item.customer_payment_id
     return {
         "id": item.id.value,
         "number": str(item.number),
@@ -121,6 +123,8 @@ def _installment_values(item: Installment) -> dict[str, Any]:
         "cancelled_at": None if cancel is None else to_db(cancel.at),
         "cancelled_by": None if cancel is None else cancel.by.value,
         "cancel_reason": None if cancel is None else cancel.reason,
+        "order_note": item.order_note,
+        "customer_payment_id": None if payment is None else payment.value,
     }
 
 

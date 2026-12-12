@@ -110,8 +110,8 @@ _MATRIX: dict[Permission, Mapping[Role, Access]] = {
     # UC-VEN-11 / UC-CRE-05 « Gérer les clients » : Vendeur (ses clients), Propriétaire.
     P.CUSTOMER_READ: _r(T, S, N, N),
     P.CUSTOMER_MANAGE: _r(T, S, N, N),
-    # « Enregistrer un versement » : Tout | Pour ses clients | — | —
-    P.INSTALLMENT_CREATE: _r(T, S, N, N),
+    P.INSTALLMENT_CREATE: _r(T, S, N, N),  # « Enregistrer un versement » : Tout | Siens | — | —
+    P.RECEIVABLE_COLLECT: _r(T, T, N, N),  # textile v2 T11 : tout vendeur encaisse tout client
     # « Annuler un versement, passer une créance en perte » : Tout | — | — | —
     P.INSTALLMENT_CANCEL: _r(T, N, N, N),
     P.RECEIVABLE_WRITE_OFF: _r(T, N, N, N),

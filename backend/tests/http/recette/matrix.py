@@ -94,6 +94,11 @@ ROWS: Mapping[str, tuple[Cell, ...]] = {
         "GET /audit/users/{user_id}")),
     "M28": (Cell("GET /profile", "YYYY"), Cell("GET /alerts", "YYYY")),
     "M30": (Cell("POST /sync", "ffff"), Cell("GET /offline-snapshot", "ffff")),
+    # Textile v2 T11/T12 (parcours Créances) : tout vendeur encaisse le crédit de n'importe
+    # quel client, même celui d'un autre vendeur (V2) ; comptable et chauffeur refusés.
+    "T11": (Cell("POST /customers/{customer_id}/payments", "YY--"),
+            Cell("POST /customers/{customer_id}/payments", "YY--",
+                 {"customer_id": "customer_seller2"})),
 }  # fmt: skip
 
 # Préparation propre à une ligne (avant toute requête).
