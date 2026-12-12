@@ -154,7 +154,7 @@ export function createOfflineCapture(deps: CaptureDeps): OfflineCapture {
         const report = await module.sendQueue(outbox, deps.send, shopId, deps.deviceId());
         const snapshot = await deps.fetchSnapshot(shopId);
         await outbox.saveSnapshot(shopId, snapshot, now());
-        if (snapshot.sales?.length) await outbox.cacheSales(shopId, snapshot.sales, now());
+        if (snapshot.sales.length > 0) await outbox.cacheSales(shopId, snapshot.sales, now());
         patch({ arrived: [...state.get().arrived, ...report.arrived], failure: null });
       } catch (error) {
         // Sans réseau : cas prévu, la file reste intacte et repartira à l'événement `online`.

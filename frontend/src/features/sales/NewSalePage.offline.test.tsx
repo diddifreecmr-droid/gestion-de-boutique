@@ -46,7 +46,7 @@ const SNAPSHOT = {
       sold_by_piece: false, base_price: 780_000, base_price_piece: null, min_price: 720_000,
       min_price_piece: null },
   ],
-  customers: [], expense_categories: [], locations: [], payment_modes: [],
+  customers: [], expense_categories: [], locations: [], payment_modes: [], sales: [],
 }; // prettier-ignore
 
 describe("droit inactif (V1) : comportement inchangé", () => {

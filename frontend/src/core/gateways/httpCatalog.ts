@@ -39,15 +39,15 @@ function pointsOfSale(matrix: StockMatrix): SaleLocation[] {
 const SETUP_CACHE = "boutique.sale-setup-v1";
 const ARTICLES_CACHE = "boutique.sale-articles-v1";
 
-function readCache<T>(key: string): T | null {
+function readCache(key: string): unknown {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "null") as T | null;
+    return JSON.parse(localStorage.getItem(key) ?? "null") as unknown;
   } catch {
     return null;
   }
 }
 
-function writeCache<T>(key: string, value: T): void {
+function writeCache(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -55,7 +55,12 @@ function writeCache<T>(key: string, value: T): void {
   }
 }
 
-export function createHttpCatalog({ api, session, offline, connectivity }: AppServices): CatalogGateway {
+export function createHttpCatalog({
+  api,
+  session,
+  offline,
+  connectivity,
+}: AppServices): CatalogGateway {
   const shop = (shopId: string) => ({ shop_id: shopId });
   const rules = new Map<string, ShopRules>();
   const profileOf = async (shopId: string): Promise<Profile> => {
@@ -86,7 +91,7 @@ export function createHttpCatalog({ api, session, offline, connectivity }: AppSe
   };
   return {
     saleSetup: async (shopId) => {
-      const cached = readCache<Record<string, SaleSetup>>(SETUP_CACHE)?.[shopId];
+      const cached = (readCache(SETUP_CACHE) as Record<string, SaleSetup> | null)?.[shopId];
       if (!connectivity.online && cached !== undefined) return cached;
       const [profile, modes] = await Promise.all([
         profileOf(shopId),
@@ -106,13 +111,15 @@ export function createHttpCatalog({ api, session, offline, connectivity }: AppSe
         sale_shortcuts: profile.sale_shortcuts,
         piece_label: profile.piece_label,
       };
-      const all = readCache<Record<string, SaleSetup>>(SETUP_CACHE) ?? {};
+      const all = (readCache(SETUP_CACHE) as Record<string, SaleSetup> | null) ?? {};
       writeCache(SETUP_CACHE, { ...all, [shopId]: setup });
       return setup;
     },
     searchArticles: async (shopId, { location_id, query, limit }) => {
       const cacheKey = `${shopId}:${location_id}:${query.trim().toLowerCase()}:${String(limit)}`;
-      const cached = readCache<Record<string, { items: CatalogArticle[] }>>(ARTICLES_CACHE)?.[cacheKey];
+      const cached = (
+        readCache(ARTICLES_CACHE) as Record<string, { items: CatalogArticle[] }> | null
+      )?.[cacheKey];
       if (!connectivity.online && cached !== undefined) return cached;
       const q = query.trim() === "" ? null : query.trim();
       const { unit, policy } = await rulesOf(shopId);
@@ -136,7 +143,8 @@ export function createHttpCatalog({ api, session, offline, connectivity }: AppSe
           toCatalogArticle(article, rows.get(article.id), location_id, unit, policy),
         ),
       };
-      const all = readCache<Record<string, { items: CatalogArticle[] }>>(ARTICLES_CACHE) ?? {};
+      const all =
+        (readCache(ARTICLES_CACHE) as Record<string, { items: CatalogArticle[] }> | null) ?? {};
       writeCache(ARTICLES_CACHE, { ...all, [cacheKey]: result });
       return result;
     },

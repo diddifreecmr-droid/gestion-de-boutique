@@ -4,6 +4,8 @@ import { afterEach } from "vitest";
 
 afterEach(() => {
   cleanup();
-  // Profils gardés des boutiques (src/core/profile/savedProfiles.ts) : propres à chaque test.
-  if (typeof window !== "undefined") window.localStorage.removeItem("boutique.shop-profile");
+  // Stockage de l'appareil propre à chaque test : profils gardés, session gardée pour la reprise
+  // hors ligne, caches de vente. Sans cela, un test connecté laisse une session qu'un test
+  // suivant « restaure » au lieu de voir l'erreur réseau attendue.
+  if (typeof window !== "undefined") window.localStorage.clear();
 });

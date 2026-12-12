@@ -15,6 +15,13 @@ import {
   SessionEndedError,
   type SessionState,
 } from "./sessionState";
+import {
+  clearStoredSession,
+  readCachedSession,
+  storeSession,
+  storeToken,
+  type AccessToken,
+} from "./storedSession";
 
 /** Le jeton est rafraîchi avant son expiration quand il lui reste moins de 30 s. */
 export const REFRESH_MARGIN_MS = 30_000;
@@ -24,17 +31,6 @@ export interface Credentials {
   secret: string;
   /** Code à 6 chiffres (membre) ou mot de passe (administrateur plateforme). */
   kind: "pin" | "password";
-}
-
-interface AccessToken {
-  value: string;
-  expiresAt: number;
-}
-
-const STORED_SESSION = "boutique-session-v1";
-interface StoredSession {
-  token: AccessToken;
-  me: ReturnType<typeof parseMe>;
 }
 
 export class Session {
@@ -127,7 +123,7 @@ export class Session {
 
   private async loadMe(): Promise<void> {
     const me = parseMe(await this.authorized((token) => this.api.me(token)));
-    this.persist(me);
+    if (this.token !== null) storeSession(this.token, me);
     this.state.set({ status: "signedIn", me });
   }
 
@@ -141,38 +137,16 @@ export class Session {
       throw new Error("Réponse de session invalide : jeton ou expiration illisible");
     }
     this.token = { value: response.access_token, expiresAt };
-    this.persistToken();
+    storeToken(this.token);
   }
 
-  private persistToken(): void {
-    const current = this.token;
-    if (current === null) return;
-    try {
-      const existing = JSON.parse(localStorage.getItem(STORED_SESSION) ?? "null") as Partial<StoredSession> | null;
-      localStorage.setItem(STORED_SESSION, JSON.stringify({ token: current, me: existing?.me ?? null }));
-    } catch {
-      // Le stockage peut être indisponible (mode privé, quotas) : la session en mémoire continue.
-    }
-  }
-
-  private persist(me: ReturnType<typeof parseMe>): void {
-    try {
-      if (this.token !== null) localStorage.setItem(STORED_SESSION, JSON.stringify({ token: this.token, me }));
-    } catch {
-      // Voir persistToken : l'absence de cache ne doit jamais bloquer une connexion.
-    }
-  }
-
+  /** Hors ligne au chargement : la session gardée sur l'appareil, si elle est encore valide. */
   private restoreCached(): boolean {
-    try {
-      const stored = JSON.parse(localStorage.getItem(STORED_SESSION) ?? "null") as StoredSession | null;
-      if (stored?.token?.value === undefined || stored.me === undefined || stored.token.expiresAt <= this.now()) return false;
-      this.token = stored.token;
-      this.state.set({ status: "signedIn", me: stored.me });
-      return true;
-    } catch {
-      return false;
-    }
+    const cached = readCachedSession(this.now());
+    if (cached === null) return false;
+    this.token = cached.token;
+    this.state.set({ status: "signedIn", me: cached.me });
+    return true;
   }
 
   private async validToken(): Promise<string> {
@@ -218,11 +192,7 @@ export class Session {
 
   private signOut(notice: string | null): void {
     this.token = null;
-    try {
-      localStorage.removeItem(STORED_SESSION);
-    } catch {
-      // Ignore storage failures during logout.
-    }
+    clearStoredSession();
     this.state.set({ status: "signedOut", notice });
   }
 }

@@ -33,7 +33,12 @@ export function OfflineQueueBanner() {
   const rejected = state.rejected[shopId] ?? [];
   const synchronize = () => {
     setSyncing(true);
-    void offline.syncNow(shopId).catch(() => undefined).finally(() => setSyncing(false));
+    void offline
+      .syncNow(shopId)
+      .catch(() => undefined)
+      .finally(() => {
+        setSyncing(false);
+      });
   };
   return (
     <>
