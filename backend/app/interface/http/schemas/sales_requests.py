@@ -109,6 +109,12 @@ class CancelSaleRequest(_Strict):
     """Vente à crédit : les versements déjà notés deviennent « à rembourser » (T17)."""
 
 
+class CancelFlagRequest(_Strict):
+    """B3 : signaler une vente annulée (motif facultatif) ; corps `{}` accepté."""
+
+    reason: str | None = Field(default=None, max_length=500)
+
+
 class ErrorReportRequest(_Strict):
     id: str | None = ID
     description: str = Field(max_length=500)

@@ -30,6 +30,7 @@ from app.infrastructure.persistence.sqlalchemy.sales_documents import (
     SqlErrorReportRepository,
     SqlReceiptPrintRepository,
 )
+from app.infrastructure.persistence.sqlalchemy.sales_flag_rows import read_flag, write_flag
 from app.infrastructure.persistence.sqlalchemy.sales_rows import read_children, write_children
 from app.infrastructure.persistence.sqlalchemy.shops import SqlListing
 
@@ -102,16 +103,19 @@ class SqlSaleRepository(SqlListing[SaleId, Sale], SaleRepository):
             else Cancellation(
                 from_db(cancelled), UserId(row["cancelled_by"]), row["cancel_reason"]
             ),
+            cancel_flag=read_flag(self._transaction, self.shop_id.value, row["id"]),
             version=int(row["version"]),
         )
 
     def _insert(self, aggregate: Sale) -> None:
         super()._insert(aggregate)
         write_children(self._transaction, aggregate, replace=False)
+        write_flag(self._transaction, aggregate, replace=False)
 
     def _save(self, aggregate: Sale, *, expected_version: int) -> None:
         super()._save(aggregate, expected_version=expected_version)
         write_children(self._transaction, aggregate, replace=True)
+        write_flag(self._transaction, aggregate, replace=True)
 
     # ------------------------------------------------------------------ lectures
     def _recent(self, *conditions: Any, seller: UserId | None) -> list[Sale]:

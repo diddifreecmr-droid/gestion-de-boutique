@@ -46,7 +46,11 @@ class MemoryMarginQueries(MemoryShopStore, MarginQueries):
         for row in self._transaction.rows("sales"):
             sale = cast(Sale, copy.deepcopy(row.payload))
             day = sale.content.sold_on
-            if sale.cancellation is None and first_day <= day <= last_day:
+            if (
+                sale.cancellation is None
+                and sale.cancel_flag is None
+                and first_day <= day <= last_day
+            ):
                 for line in sale.content.lines:
                     groups[(day, line.article_id)].append(line)
         articles = {

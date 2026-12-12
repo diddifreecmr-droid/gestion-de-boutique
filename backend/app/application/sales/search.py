@@ -36,6 +36,8 @@ class SaleCriteria:
     payment_family: PaymentModeFamily | None = None
     """Un paiement au moins d'un mode de cette famille (B1) ; résolu par `with_modes`."""
     family_mode_ids: frozenset[PaymentModeId] | None = None
+    flagged: bool | None = None
+    """Vrai : ventes signalées annulées seulement (B3) ; faux : les autres ; `None` : toutes."""
 
     def with_modes(self, modes: Iterable[PaymentMode]) -> "SaleCriteria":
         """Critères dont la famille est traduite en modes de la boutique (actifs ou non)."""
@@ -68,6 +70,7 @@ class SaleCriteria:
                 or any(p.mode_id == self.payment_mode_id for p in content.payments)
             )
             and (family is None or any(p.mode_id in family for p in content.payments))
+            and (self.flagged is None or (sale.cancel_flag is not None) is self.flagged)
         )
 
 

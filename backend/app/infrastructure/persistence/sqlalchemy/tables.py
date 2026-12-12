@@ -26,6 +26,9 @@ from app.infrastructure.persistence.sqlalchemy import (
 )
 from app.infrastructure.persistence.sqlalchemy import tables_sales as tables_sales
 from app.infrastructure.persistence.sqlalchemy import (
+    tables_sales_flags as tables_sales_flags,
+)
+from app.infrastructure.persistence.sqlalchemy import (
     tables_sales_returns as tables_sales_returns,
 )
 from app.infrastructure.persistence.sqlalchemy import tables_shops as tables_shops

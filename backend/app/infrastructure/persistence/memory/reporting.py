@@ -1,9 +1,7 @@
-"""Adaptateur mémoire du port de requête `DashboardQueries` (T19, TR-21).
-
-Lit les agrégats des autres modules (ventes, retours, créances, dépenses, signalements, demandes
-de prix) dans la transaction, sans les suivre (lecture seule). Même sémantique que l'adaptateur
-SQL (`tests/contracts/test_reporting_contract.py`) : journée de rattachement de chaque somme
-décrite dans `application/reporting/ports.py`.
+"""Adaptateur mémoire du port `DashboardQueries` (T19, TR-21) : lit les agrégats des autres modules
+dans la transaction, sans les suivre. Même sémantique que l'adaptateur SQL
+(`tests/contracts/test_reporting_contract.py`, journées décrites dans `reporting/ports.py`) ;
+B3 : les ventes signalées annulées (`cancel_flag`) sont hors de toutes les sommes de vente.
 """
 
 import copy
@@ -82,9 +80,19 @@ class MemoryDashboardQueries(MemoryShopStore, DashboardQueries):
         # Lignes écrites par les dépôts mémoire des modules (charge utile = l'agrégat).
         return [cast(T, copy.deepcopy(row.payload)) for row in self._transaction.rows(table)]
 
-    def _sales(self, seller: UserId | None) -> list[Sale]:
-        sales = self._all("sales", Sale)
+    def _sales(self, seller: UserId | None, *, flagged: bool = False) -> list[Sale]:
+        sales = [s for s in self._all("sales", Sale) if (s.cancel_flag is not None) is flagged]
         return [s for s in sales if seller is None or s.seller_id == seller]
+
+    def flagged_by_day(
+        self, first_day: date, last_day: date, *, seller: UserId | None = None
+    ) -> list[SalesDay]:
+        mine = self._sales(seller, flagged=True)
+        dated = [s for s in mine if first_day <= s.content.sold_on <= last_day]
+        groups = _grouped(dated, lambda s: s.content.sold_on).items()
+        return [
+            SalesDay(day=d, count=len(g), total=sum(s.total.amount for s in g)) for d, g in groups
+        ]
 
     def sales_by_day(
         self, first_day: date, last_day: date, *, seller: UserId | None = None

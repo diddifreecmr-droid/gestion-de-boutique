@@ -11,6 +11,8 @@ demandes de prix). Indicateurs définis dans `indicators.py` seulement.
 - Une seule lecture des sommes couvre la période **et** la précédente (comparaison).
 - Les états (créances, stock, alertes) sont ceux de **maintenant**, quelle que soit la période.
 - Jamais servi hors ligne (RG-T25) : l'API ne met rien en cache (`no-store`, § 7.3).
+- B3 (textile v2) : les ventes **signalées annulées** sont hors de tous les chiffres (le port les
+  exclut) ; le bloc `cancel_flags` compte celles datées de la période (nombre, montant).
 - Modules éteints (specs § 15.1) : sans `expenses`, `summary.expenses` vaut `None` et aucune
   dépense n'est lue (résultat simple = marge) ; sans `receivables`, le bloc `receivables` vaut
   `None` ; sans `transfers`, `transfers_in_transit` vaut `None` ; sans `transport`, `trucks` et
@@ -24,7 +26,7 @@ from app.application.ports.clock import Clock
 from app.application.ports.uow import UnitOfWorkFactory
 from app.application.reporting.indicators import total_of
 from app.application.reporting.periods import Period, PeriodKind, resolve_period
-from app.application.reporting.ports import DashboardQueries, PendingAlerts
+from app.application.reporting.ports import DashboardQueries, PendingAlerts, SalesDay
 from app.application.reporting.reading import figures_by_day
 from app.application.reporting.stock_figures import StockFigures, stock_figures
 from app.application.reporting.views import (
@@ -54,6 +56,18 @@ class ReceivablesBlock:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class CancelFlagsBlock:
+    """Ventes signalées annulées datées de la période (B3)."""
+
+    count: int
+    amount: int
+
+
+def cancel_flags_of(days: list[SalesDay]) -> CancelFlagsBlock:
+    return CancelFlagsBlock(count=sum(d.count for d in days), amount=sum(d.total for d in days))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class DashboardReport:
     period: Period
     previous: Period
@@ -62,6 +76,7 @@ class DashboardReport:
     receivables: ReceivablesBlock | None
     stock: StockFigures
     alerts: PendingAlerts
+    cancel_flags: CancelFlagsBlock
     transfers_in_transit: NotAvailable | None = LOT_2
     trucks: NotAvailable | None = LOT_2
     transport_expenses: NotAvailable | None = LOT_2
@@ -95,6 +110,7 @@ class ReadDashboard:
                 position = queries.receivables_position()
                 reminders = queries.reminders_due(today)
             alerts = queries.pending_alerts(now)
+            flagged = queries.flagged_by_day(period.first_day, period.last_day)
             stock = stock_figures(uow)
         current = [d for d in days if d.day >= period.first_day]
         before = total_of(d for d in days if d.day < period.first_day)
@@ -116,6 +132,7 @@ class ReadDashboard:
             ),
             stock=stock,
             alerts=alerts,
+            cancel_flags=cancel_flags_of(flagged),
             transfers_in_transit=LOT_2 if Module.TRANSFERS in modules else None,
             trucks=transport,
             transport_expenses=transport,

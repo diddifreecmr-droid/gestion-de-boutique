@@ -23,7 +23,12 @@ from app.infrastructure.persistence.sqlalchemy import tables_receivables as rc
 from app.infrastructure.persistence.sqlalchemy import tables_sales as t
 from app.infrastructure.persistence.sqlalchemy import tables_sales_returns as r
 from app.infrastructure.persistence.sqlalchemy.columns import from_db, to_db
-from app.infrastructure.persistence.sqlalchemy.reporting_sales import S, cancelled_window, total
+from app.infrastructure.persistence.sqlalchemy.reporting_sales import (
+    S,
+    cancelled_window,
+    total,
+    unflagged,
+)
 from app.infrastructure.persistence.sqlalchemy.transaction import SqlTransaction
 
 P = t.sale_payment.c
@@ -73,14 +78,14 @@ def money_flows(tx: SqlTransaction, shop_id: ShopId, first: date, last: date) ->
     paid = (
         sa.select(S.sold_on, P.nature, P.mode_id, amount, n)
         .select_from(_PAYMENTS)
-        .where(S.shop_id == shop, S.sold_on >= first, S.sold_on <= last)
+        .where(S.shop_id == shop, S.sold_on >= first, S.sold_on <= last, unflagged())
         .group_by(S.sold_on, P.nature, P.mode_id)
     )
     for row in tx.fetch_all(paid):
         key = (row["sold_on"], _NATURES[row["nature"]], row["mode_id"])
         _add(sums, key, int(row["amount"]), int(row["n"]))
     undone = sa.select(S.cancelled_at, P.mode_id, P.amount).select_from(_PAYMENTS)
-    undone = undone.where(S.shop_id == shop, *cancelled_window(first, last))
+    undone = undone.where(S.shop_id == shop, *cancelled_window(first, last), unflagged())
     _bucket(sums, tx.fetch_all(undone), FlowKind.SALE_CANCELLED, "mode_id", "cancelled_at")
     i = rc.installment.c
     received = (

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from app.application.sales.use_cases.cancel_sale import CancelSale
 from app.application.sales.use_cases.error_reports import AnswerErrorReport, ReportSaleError
+from app.application.sales.use_cases.flag_cancel import FlagSaleCancel
 from app.application.sales.use_cases.get_receipt import GetReceipt
 from app.application.sales.use_cases.manage_customers import ManageCustomers
 from app.application.sales.use_cases.modify_sale import ModifySale
@@ -27,6 +28,7 @@ class SalesComponents:
     list: ListSales
     modify: ModifySale
     cancel: CancelSale
+    flag_cancel: FlagSaleCancel
     report: ReportSaleError
     answer: AnswerErrorReport
     receipt: GetReceipt

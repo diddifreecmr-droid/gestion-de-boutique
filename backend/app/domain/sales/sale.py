@@ -1,13 +1,10 @@
 """Agrégat `Sale` : vente `V-000001` (UC-VEN-01, 02, 07, 08 ; CDC § 20.4).
 
 - Numéro définitif attribué à la création (RG-T05), jamais changé ; numéro provisoire gardé
-  s'il y en a un (RG-T06, saisie hors connexion, T23).
-- Lieu de vente, vendeur, type (Comptant / Crédit) et articles / quantités : fixés à la
-  création. Le contenu modifiable (`SaleContent`) suit les règles de `rules.py`.
-- Totaux calculés : total, payé (paiements de la vente), reste à payer (total - payé). Les
-  versements sur créance sont tenus par T17 : ils ne modifient pas la vente.
-- Statut Valide / Annulée : une vente annulée reste visible, ne se modifie plus et sort de
-  tous les totaux (RG-T03, H11).
+  s'il y en a un (RG-T06, T23). Lieu, vendeur, type et articles fixés à la création ; le
+  contenu modifiable (`SaleContent`) suit `rules.py`. Totaux : total, payé, reste (T17 à part).
+- Statut Valide / Annulée : une vente annulée reste visible, ne se modifie plus et sort de tous
+  les totaux (RG-T03, H11) ; le signalement du vendeur (`cancel_flag.py`, B3) fait de même.
 """
 
 from dataclasses import dataclass, field
@@ -24,7 +21,14 @@ from app.domain.sales.receivable_events import (
     CreditSaleRecorded,
 )
 from app.domain.sales.rules import check_content, check_same_lines, paid_of, sale_total
-from app.domain.sales.values import CreditTerms, SaleContent, SaleKind, SaleStatus, sale_instant
+from app.domain.sales.values import (
+    CancelFlag,
+    CreditTerms,
+    SaleContent,
+    SaleKind,
+    SaleStatus,
+    sale_instant,
+)
 from app.domain.shared.doc_number import DocNumber, DocType, ProvisionalDocNumber
 from app.domain.shared.errors import InvalidStateTransition
 from app.domain.shared.events import EventCollector
@@ -47,6 +51,7 @@ class Sale:
     provisional_number: ProvisionalDocNumber | None = None
     stock_to_verify: bool = False
     cancellation: Cancellation | None = None
+    cancel_flag: CancelFlag | None = None  # signalement du vendeur (B3) : hors chiffres
     version: int = 0
     events: EventCollector = field(default_factory=EventCollector, repr=False)
 

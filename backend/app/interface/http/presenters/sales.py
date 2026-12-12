@@ -75,6 +75,7 @@ def report_response(report: ErrorReport) -> s.ErrorReportResponse:
 def sale_response(view: SaleView) -> s.SaleResponse:
     sale = view.sale
     content, capture, cancel, credit = sale.content, sale.capture, sale.cancellation, sale.credit
+    flag = sale.cancel_flag
     nature = PaymentNature.CASH if sale.kind is SaleKind.CASH else PaymentNature.DEPOSIT
     open_credit = sale.kind is SaleKind.CREDIT and sale.status is SaleStatus.VALID
     return s.SaleResponse(
@@ -118,6 +119,11 @@ def sale_response(view: SaleView) -> s.SaleResponse:
         if cancel is None
         else s.SaleCancellationResponse(
             cancelled_at=cancel.at, cancelled_by=str(cancel.by), reason=cancel.reason
+        ),
+        cancel_flag=None
+        if flag is None
+        else s.SaleCancelFlagResponse(
+            flagged_by=str(flag.by), flagged_at=flag.at, reason=flag.reason
         ),
         created_by=str(capture.created_by),
         device_id=str(capture.device_id),

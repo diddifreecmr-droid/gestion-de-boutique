@@ -104,6 +104,9 @@ def dashboard_response(report: DashboardReport) -> s.DashboardResponse:
             error_reports=report.alerts.error_reports,
             price_requests=report.alerts.price_requests,
         ),
+        cancel_flags=s.CancelFlagsBlock(
+            count=report.cancel_flags.count, amount=report.cancel_flags.amount
+        ),
     )
 
 

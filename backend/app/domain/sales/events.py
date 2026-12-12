@@ -81,6 +81,14 @@ class SaleCancelled(SalesAuditedEvent):
 
 
 @dataclass(frozen=True, kw_only=True)
+class SaleCancelFlagged(SalesAuditedEvent):
+    """Signalement d'annulation par le vendeur (B3) : ni stock ni créance, mais sensible."""
+
+    action = AuditAction.UPDATE
+    sensitive = True
+
+
+@dataclass(frozen=True, kw_only=True)
 class ErrorReported(SalesAuditedEvent):
     """Signalement d'un vendeur (UC-VEN-06) ; déclenche l'alerte « Erreur signalée »."""
 

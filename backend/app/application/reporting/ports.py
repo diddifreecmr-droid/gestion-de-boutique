@@ -19,6 +19,11 @@ faite**, une journée passée ne bouge jamais) :
 `seller` restreint la requête aux ventes de ce vendeur (portée « Siens », accueil vendeur) ;
 `responsible` aux créances dont il est le vendeur responsable (Q-21). Les états (créances,
 alertes en attente) sont lus **maintenant** : ils ne sont pas historisés au Lot 1.
+
+B3 (textile v2) : une vente **signalée annulée** (`cancel_flag`) est hors de `sales_by_day`,
+`cancelled_by_day`, `returns_by_day` et des mouvements `SALE_*` de `money_flows`, quelle que soit
+la date du signalement (elle compte comme annulée) ; `flagged_by_day` les compte à part, par
+`sold_on` (nombre et montant seulement). Sa créance reste dans `receivables_position`.
 """
 
 from abc import abstractmethod
@@ -137,6 +142,12 @@ class DashboardQueries(ShopBoundPort):
         self, first_day: date, last_day: date, *, seller: UserId | None = None
     ) -> list[SalesDay]:
         """Ventes annulées pendant la période, regroupées par journée d'annulation."""
+
+    @abstractmethod
+    def flagged_by_day(
+        self, first_day: date, last_day: date, *, seller: UserId | None = None
+    ) -> list[SalesDay]:
+        """Ventes signalées annulées datées de la période (`count`, `total` ; marges à zéro)."""
 
     @abstractmethod
     def returns_by_day(

@@ -67,6 +67,14 @@ class SaleCancellationResponse(BaseModel):
     reason: str
 
 
+class SaleCancelFlagResponse(BaseModel):
+    """Signalement d'annulation du vendeur (B3) : la vente reste `valid`, hors chiffres."""
+
+    flagged_by: str
+    flagged_at: datetime
+    reason: str | None
+
+
 class ErrorReportResponse(BaseModel):
     id: str
     sale_id: str
@@ -101,6 +109,7 @@ class SaleResponse(BaseModel):
     note: str | None
     stock_to_verify: bool
     cancellation: SaleCancellationResponse | None
+    cancel_flag: SaleCancelFlagResponse | None
     created_by: str
     device_id: str
     captured_at: datetime

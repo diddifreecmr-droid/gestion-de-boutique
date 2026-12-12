@@ -61,6 +61,7 @@ TRADE_ROUTES: Mapping[str, Body | None] = {
     "GET /sales/{sale_id}": None,
     "PATCH /sales/{sale_id}": versioned("/sales/{sale_id}", reason="note", note="vu"),
     "POST /sales/{sale_id}/cancel": lambda s: {"reason": "client a renoncé"},
+    "POST /sales/{sale_id}/cancel-flag": lambda s: {"reason": "client parti"},
     "POST /sales/{sale_id}/error-reports": lambda s: {"description": "mauvais prix"},
     "POST /error-reports/{report_id}/reply": lambda s: {"reply": "corrigé"},
     "GET /sales/{sale_id}/receipt": None,

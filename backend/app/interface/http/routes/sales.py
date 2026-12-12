@@ -6,6 +6,8 @@
 - `POST /sales` : 201, ou 200 si l'`id` client existe déjà ; `X-Captured-At` facultatif.
 - `GET/PATCH /sales/{id}` (modification : `version` + `reason`, propriétaire),
   `POST /sales/{id}/cancel {reason, refund_payments}` (propriétaire),
+  `POST /sales/{id}/cancel-flag {reason?}` (B3 : vendeur sur **ses** ventes, sinon 403 ;
+  propriétaire partout ; ni stock ni créance touchés, vente hors chiffres ; `?flagged=true`),
   `POST /sales/{id}/error-reports` (vendeur sur ses ventes ; 201, ou 200 au rejeu de l'`id`),
   `POST /error-reports/{id}/reply` (propriétaire), `GET /sales/{id}/receipt` (DTO de reçu).
 
@@ -22,6 +24,7 @@ from app.application.ports.pagination import MAX_LIMIT, PageRequest
 from app.application.sales.search import SaleCriteria
 from app.application.sales.use_cases.cancel_sale import CancelSaleCommand
 from app.application.sales.use_cases.error_reports import AnswerCommand, ReportCommand
+from app.application.sales.use_cases.flag_cancel import FlagCancelCommand
 from app.application.sales.use_cases.modify_sale import ModifySaleCommand
 from app.application.sales.use_cases.record_sale import RecordSaleCommand
 from app.application.security.actor import Actor
@@ -58,6 +61,7 @@ def build_sales_router(sales: SalesComponents, api_prefix: str) -> APIRouter:
         payment_mode_id: IdQuery = None,
         kind: SaleKind | None = None,
         payment_family: PaymentModeFamily | None = None,
+        flagged: bool | None = None,
         text: Annotated[str | None, Query(alias="q", max_length=64)] = None,
         cursor: Annotated[str | None, Query(max_length=256)] = None,
         limit: Annotated[int | None, Query(ge=1, le=MAX_LIMIT)] = None,
@@ -71,6 +75,7 @@ def build_sales_router(sales: SalesComponents, api_prefix: str) -> APIRouter:
             kind=kind,
             text=text,
             payment_family=payment_family,
+            flagged=flagged,
         )
         return page_response(sales.list.execute(actor, criteria, PageRequest.parse(cursor, limit)))
 
@@ -113,6 +118,11 @@ def build_sales_router(sales: SalesComponents, api_prefix: str) -> APIRouter:
             refund_payments=body.refund_payments,
         )
         return sale_response(sales.cancel.execute(actor, command))
+
+    @router.post("/shops/{shop_id}/sales/{sale_id}/cancel-flag", **sparse)
+    def flag_cancel(actor: Member, sale_id: str, body: q.CancelFlagRequest) -> SaleResponse:
+        command = FlagCancelCommand(sale_id=SaleId.parse(sale_id), reason=body.reason)
+        return sale_response(sales.flag_cancel.execute(actor, command))
 
     @router.post(
         "/shops/{shop_id}/sales/{sale_id}/error-reports", status_code=status.HTTP_201_CREATED

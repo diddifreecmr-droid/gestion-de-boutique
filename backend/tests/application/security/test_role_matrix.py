@@ -60,6 +60,7 @@ EXPECTED: Mapping[str, str] = {
     # Modifier ou annuler une vente, faire un retour — Q-32
     "SALE_UPDATE": "TNNN",
     "SALE_CANCEL": "TNNN",
+    "SALE_CANCEL_FLAG": "TSNN",
     "SALE_RETURN": "TNNN",
     # Échange UC-PAP-01 — QC-4 : vendeur, ses ventes, si réglage (cas d'utilisation)
     "SALE_EXCHANGE": "TSNN",

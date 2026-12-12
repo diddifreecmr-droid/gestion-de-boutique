@@ -1,15 +1,12 @@
 """Traduction littérale de la matrice des droits du CDC § 4.2 (specs § 8.2).
 
-Chaque bloc reprend, en commentaire, le libellé exact d'une ligne du CDC puis ses cellules
-(Propriétaire | Vendeur | Comptable | Chauffeur). Les colonnes du code suivent cet ordre :
-`_r(propriétaire, vendeur, comptable, chauffeur)`. Une ligne « gérer » est découpée en une
-permission de lecture et une ou plusieurs d'écriture (« Lecture » → `READ` sur la lecture,
-`NONE` sur l'écriture). Les permissions issues d'un cas d'utilisation sans ligne propre sont
-rattachées à la ligne la plus proche et la source est citée.
+Chaque bloc reprend, en commentaire, le libellé du CDC puis ses cellules (Propriétaire |
+Vendeur | Comptable | Chauffeur), dans l'ordre de `_r(...)`. Une ligne « gérer » est découpée
+en lecture et écriture(s) (« Lecture » → `READ` sur la lecture, `NONE` sur l'écriture). Une
+permission sans ligne propre est rattachée à la ligne la plus proche, source citée.
 
-Ambiguïtés (plan de recette § 6) : on retient l'interprétation **la plus restrictive** cohérente
-avec le CDC ; elles sont marquées `[Q-xx]`. Les règles temporelles (« le jour même »,
-« 7 jours ») relèvent des cas d'utilisation, pas de la matrice.
+Ambiguïtés (plan de recette § 6) : interprétation **la plus restrictive** cohérente avec le CDC,
+marquées `[Q-xx]`. Les règles temporelles relèvent des cas d'utilisation, pas de la matrice.
 """
 
 from collections.abc import Mapping
@@ -86,6 +83,7 @@ _MATRIX: dict[Permission, Mapping[Role, Access]] = {
     # « Modifier ou annuler une vente, faire un retour » : Tout | Signaler une erreur | — | —
     P.SALE_UPDATE: _r(T, N, N, N),
     P.SALE_CANCEL: _r(T, N, N, N),
+    P.SALE_CANCEL_FLAG: _r(T, S, N, N),  # textile v2 B3 : signaler, vendeur sur ses ventes
     P.SALE_RETURN: _r(T, N, N, N),
     # UC-PAP-01 « Échange » [QC-4] : Propriétaire Tout (délai dépassable, journal sensible) ;
     # Vendeur Siens **si** le réglage `employee_exchange_allowed` est vrai et dans le délai

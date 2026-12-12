@@ -5,6 +5,8 @@ Chaque requête est bornée par la boutique et par la période sur une colonne i
 (shop_id, cancelled_at)`, `sale_return (shop_id, returned_on)`. Les lignes se joignent par leur
 clé primaire `(sale_id, position)`. Les sommes par **jour d'annulation** (instant UTC → journée de
 Douala) sont faites en Python : SQL portable (PostgreSQL et SQLite), peu de lignes concernées.
+B3 : une vente **signalée annulée** (ligne `sale_cancel_flag`) est hors de toutes ces sommes
+(`unflagged`, dans `sale_scope`) ; `flagged_by_day` les compte à part (nombre et montant).
 """
 
 from collections import defaultdict
@@ -17,11 +19,12 @@ from app.application.reporting.ports import ReturnsDay, SalesDay
 from app.domain.shared.business_day import business_date, period_bounds_utc
 from app.domain.shared.ids import ShopId, UserId
 from app.infrastructure.persistence.sqlalchemy import tables_sales as t
+from app.infrastructure.persistence.sqlalchemy import tables_sales_flags as tf
 from app.infrastructure.persistence.sqlalchemy import tables_sales_returns as r
 from app.infrastructure.persistence.sqlalchemy.columns import from_db, to_db
 from app.infrastructure.persistence.sqlalchemy.transaction import SqlTransaction
 
-S, L = t.sale.c, t.sale_line.c
+S, L, F = t.sale.c, t.sale_line.c, tf.sale_cancel_flag.c
 _LINES = t.sale.join(t.sale_line, sa.and_(L.sale_id == S.id, L.shop_id == S.shop_id))
 
 
@@ -33,9 +36,30 @@ def total(column: sa.ColumnElement[Any]) -> sa.ColumnElement[Any]:
     return sa.func.coalesce(sa.func.sum(column), 0)
 
 
-def sale_scope(shop_id: ShopId, seller: UserId | None) -> list[sa.ColumnElement[bool]]:
-    scope = [S.shop_id == shop_id.value]
+def _flag_rows() -> sa.Select[Any]:
+    return sa.select(F.sale_id).where(F.sale_id == S.id, F.shop_id == S.shop_id)
+
+
+def unflagged() -> sa.ColumnElement[bool]:
+    """La vente ne porte aucun signalement d'annulation (B3)."""
+    return sa.not_(_flag_rows().exists())
+
+
+def sale_scope(
+    shop_id: ShopId, seller: UserId | None, *, flagged: bool = False
+) -> list[sa.ColumnElement[bool]]:
+    """Boutique, vendeur éventuel et, par défaut, ventes **non signalées** seulement."""
+    scope = [S.shop_id == shop_id.value, _flag_rows().exists() if flagged else unflagged()]
     return scope if seller is None else [*scope, S.seller_id == seller.value]
+
+
+def flagged_by_day(
+    tx: SqlTransaction, shop_id: ShopId, first: date, last: date, seller: UserId | None
+) -> list[SalesDay]:
+    where = [*sale_scope(shop_id, seller, flagged=True), S.sold_on >= first, S.sold_on <= last]
+    heads = sa.select(S.sold_on, sa.func.count().label("n"), total(S.total).label("total"))
+    rows = tx.fetch_all(heads.where(*where).group_by(S.sold_on).order_by(S.sold_on))
+    return [SalesDay(day=r["sold_on"], count=int(r["n"]), total=int(r["total"])) for r in rows]
 
 
 def cancelled_window(first_day: date, last_day: date) -> list[sa.ColumnElement[bool]]:
@@ -103,9 +127,8 @@ def returns_by_day(
         total(c.margin_wac).label("margin_wac"),
         null_count(c.margin).label("without_cost"),
     ).where(c.shop_id == shop_id.value, c.returned_on >= first, c.returned_on <= last)
-    if seller is not None:
-        sold_by = sa.select(S.id).where(*sale_scope(shop_id, seller), S.id == c.sale_id)
-        statement = statement.where(sold_by.exists())
+    sold_by = sa.select(S.id).where(*sale_scope(shop_id, seller), S.id == c.sale_id)
+    statement = statement.where(sold_by.exists())  # vente du vendeur, et non signalée (B3)
     rows = tx.fetch_all(statement.group_by(c.returned_on).order_by(c.returned_on))
     return [
         ReturnsDay(

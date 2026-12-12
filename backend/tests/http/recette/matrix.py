@@ -94,6 +94,10 @@ ROWS: Mapping[str, tuple[Cell, ...]] = {
         "GET /audit/users/{user_id}")),
     "M28": (Cell("GET /profile", "YYYY"), Cell("GET /alerts", "YYYY")),
     "M30": (Cell("POST /sync", "ffff"), Cell("GET /offline-snapshot", "ffff")),
+    # B3 (textile v2, hors tableau de la recette) : signaler une vente annulée — vendeur sur
+    # ses ventes (celle d'un autre vendeur : 403 journalisé), propriétaire partout.
+    "M31": (Cell("POST /sales/{sale_id}/cancel-flag", "YY--"),
+            Cell("POST /sales/{sale_id}/cancel-flag", "Y---", V2)),
     # Textile v2 T11/T12 (parcours Créances) : tout vendeur encaisse le crédit de n'importe
     # quel client, même celui d'un autre vendeur (V2) ; comptable et chauffeur refusés.
     "T11": (Cell("POST /customers/{customer_id}/payments", "YY--"),

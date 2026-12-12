@@ -20,6 +20,7 @@ from app.application.sales.ranking import LedgerSalesRanking
 from app.application.sales.use_cases.cancel_sale import CancelSale
 from app.application.sales.use_cases.error_reports import AnswerErrorReport, ReportSaleError
 from app.application.sales.use_cases.expire_price_requests import ExpirePriceRequests
+from app.application.sales.use_cases.flag_cancel import FlagSaleCancel
 from app.application.sales.use_cases.get_receipt import GetReceipt
 from app.application.sales.use_cases.manage_customers import ManageCustomers
 from app.application.sales.use_cases.modify_sale import ModifySale
@@ -65,6 +66,7 @@ def build_sales(
         list=ListSales(uows, policy, clock),
         modify=ModifySale(uows, policy, clock),
         cancel=CancelSale(uows, policy, ledger, clock),
+        flag_cancel=FlagSaleCancel(uows, policy, clock),
         report=ReportSaleError(uows, policy, clock),
         answer=AnswerErrorReport(uows, policy, clock),
         receipt=GetReceipt(

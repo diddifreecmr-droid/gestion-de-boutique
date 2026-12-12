@@ -61,6 +61,11 @@ class SqlDashboardQueries(SqlShopStore, DashboardQueries):
     ) -> list[ReturnsDay]:
         return sales.returns_by_day(self._transaction, self.shop_id, first_day, last_day, seller)
 
+    def flagged_by_day(
+        self, first_day: date, last_day: date, *, seller: UserId | None = None
+    ) -> list[SalesDay]:
+        return sales.flagged_by_day(self._transaction, self.shop_id, first_day, last_day, seller)
+
     def money_flows(self, first_day: date, last_day: date) -> list[MoneyFlow]:
         return money.money_flows(self._transaction, self.shop_id, first_day, last_day)
 

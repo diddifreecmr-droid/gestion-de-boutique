@@ -17,7 +17,7 @@ from app.domain.catalog.ids import ArticleId
 from app.domain.shared.quantity import StockUnit
 from app.infrastructure.persistence.sqlalchemy import tables_catalog as c
 from app.infrastructure.persistence.sqlalchemy import tables_sales as t
-from app.infrastructure.persistence.sqlalchemy.reporting_sales import null_count, total
+from app.infrastructure.persistence.sqlalchemy.reporting_sales import null_count, total, unflagged
 from app.infrastructure.persistence.sqlalchemy.shop_store import SqlShopStore
 
 S, L, A = t.sale.c, t.sale_line.c, c.article.c
@@ -47,7 +47,7 @@ class SqlMarginQueries(SqlShopStore, MarginQueries):
             )
             .select_from(_LINES)
             .where(S.shop_id == self.shop_id.value, S.sold_on >= first_day)
-            .where(S.sold_on <= last_day, S.cancelled_at.is_(None))
+            .where(S.sold_on <= last_day, S.cancelled_at.is_(None), unflagged())  # B3
             .group_by(S.sold_on, L.article_id)
         )
         rows = self._transaction.fetch_all(statement)

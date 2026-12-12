@@ -19,6 +19,7 @@ from app.domain.sales.lines import SaleLine
 from app.domain.sales.payments import MAX_PAYMENTS, SalePayment
 from app.domain.shared.business_day import business_date, day_bounds_utc, require_aware
 from app.domain.shared.errors import ValidationFailed
+from app.domain.shared.ids import UserId
 from app.domain.shops.values import clean_optional
 
 MAX_LINES = 50
@@ -100,3 +101,16 @@ def sale_instant(sold_on: date, received_at: datetime) -> datetime:
     if business_date(received) == sold_on:
         return received
     return day_bounds_utc(sold_on)[0]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CancelFlag:
+    """Signalement d'annulation du vendeur (B3) : « signalée annulée le … par … », motif
+    facultatif. La vente reste `valid` (stock et créance intacts) mais sort des chiffres."""
+
+    at: datetime
+    by: UserId
+    reason: str | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "at", require_aware(self.at))

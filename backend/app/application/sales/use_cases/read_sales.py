@@ -9,6 +9,9 @@
   (normalisé) ; **sans période donnée, elle porte sur toutes les dates**.
 - **Totaux (Q-09)** : ventes datées de la période moins ventes **annulées pendant** la période
   (une annulation compte le jour où elle est faite ; une journée passée ne change jamais).
+- **Signalées annulées (B3)** : une vente qui porte un `cancel_flag` ne compte **nulle part**
+  dans les totaux (ni dans les ventes datées, ni dans les annulations déduites), quelle que
+  soit la date du signalement ; elle reste listée. `flagged=True` ne liste que ces ventes.
 """
 
 from dataclasses import dataclass
@@ -58,6 +61,8 @@ def seller_scope(policy: Policy, actor: Actor, wanted: UserId | None = None) -> 
 
 
 def totals_of(sold: list[Sale], cancelled: list[Sale]) -> SaleTotals:
+    sold = [s for s in sold if s.cancel_flag is None]
+    cancelled = [s for s in cancelled if s.cancel_flag is None]
     return SaleTotals(
         count=len(sold) - len(cancelled),
         total=Money.total(s.total for s in sold) - Money.total(s.total for s in cancelled),

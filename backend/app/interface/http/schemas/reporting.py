@@ -94,6 +94,13 @@ class AlertsBlock(_Out):
     price_requests: int
 
 
+class CancelFlagsBlock(_Out):
+    """Ventes signalées annulées datées de la période (B3) : exclues des autres chiffres."""
+
+    count: int
+    amount: int
+
+
 class TrucksBlock(_Out):
     trucks: NotAvailable
     transport_expenses: NotAvailable
@@ -108,6 +115,7 @@ class DashboardResponse(_Out):
     stock: StockBlock
     trucks: TrucksBlock | None
     alerts: AlertsBlock
+    cancel_flags: CancelFlagsBlock
 
 
 class DetailLineOut(_Out):
