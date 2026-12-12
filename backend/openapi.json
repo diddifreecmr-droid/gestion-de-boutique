@@ -5871,6 +5871,94 @@
         "x-module": "purchases"
       }
     },
+    "/api/v1/shops/{shop_id}/suppliers/{supplier_id}/payments": {
+      "post": {
+        "tags": [
+          "purchases"
+        ],
+        "summary": "Pay Supplier",
+        "operationId": "pay_supplier_api_v1_shops__shop_id__suppliers__supplier_id__payments_post",
+        "parameters": [
+          {
+            "name": "supplier_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Supplier Id"
+            }
+          },
+          {
+            "name": "shop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shop Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "title": "X-Device-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierPaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierPaymentResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-module": "purchases"
+      }
+    },
     "/api/v1/shops/{shop_id}/purchases": {
       "get": {
         "tags": [
@@ -11304,6 +11392,47 @@
           "price_requests"
         ],
         "title": "AlertsBlock"
+      },
+      "AllocationResponse": {
+        "properties": {
+          "purchase_id": {
+            "type": "string",
+            "title": "Purchase Id"
+          },
+          "purchase_number": {
+            "type": "string",
+            "title": "Purchase Number"
+          },
+          "invoice_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Ref"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "purchase_id",
+          "purchase_number",
+          "invoice_ref",
+          "amount",
+          "remaining"
+        ],
+        "title": "AllocationResponse"
       },
       "ArticleCreateRequest": {
         "properties": {
@@ -22572,11 +22701,93 @@
         ],
         "title": "Summary"
       },
+      "SupplierAccountResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "balance": {
+            "type": "integer",
+            "title": "Balance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "city",
+          "country",
+          "note",
+          "active",
+          "version",
+          "balance"
+        ],
+        "title": "SupplierAccountResponse"
+      },
       "SupplierListResponse": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/SupplierResponse"
+              "$ref": "#/components/schemas/SupplierAccountResponse"
             },
             "type": "array",
             "title": "Items"
@@ -22673,6 +22884,251 @@
           "version"
         ],
         "title": "SupplierPatch"
+      },
+      "SupplierPaymentLineResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "paid_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Paid On"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "mode_id": {
+            "type": "string",
+            "title": "Mode Id"
+          },
+          "mode_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode Name"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "purchase_id": {
+            "type": "string",
+            "title": "Purchase Id"
+          },
+          "purchase_number": {
+            "type": "string",
+            "title": "Purchase Number"
+          },
+          "invoice_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Ref"
+          },
+          "settlement_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settlement Id"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "paid_on",
+          "amount",
+          "mode_id",
+          "mode_name",
+          "reference",
+          "purchase_id",
+          "purchase_number",
+          "invoice_ref",
+          "settlement_id",
+          "recorded_at"
+        ],
+        "title": "SupplierPaymentLineResponse"
+      },
+      "SupplierPaymentRequest": {
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "mode_id": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Mode Id"
+          },
+          "paid_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid On"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "mode_id"
+        ],
+        "title": "SupplierPaymentRequest"
+      },
+      "SupplierPaymentResultResponse": {
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "title": "Payment Id"
+          },
+          "supplier_id": {
+            "type": "string",
+            "title": "Supplier Id"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "paid_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Paid On"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationResponse"
+            },
+            "type": "array",
+            "title": "Allocations"
+          },
+          "remaining_balance": {
+            "type": "integer",
+            "title": "Remaining Balance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "payment_id",
+          "supplier_id",
+          "amount",
+          "paid_on",
+          "allocations",
+          "remaining_balance"
+        ],
+        "title": "SupplierPaymentResultResponse"
+      },
+      "SupplierPurchaseBalanceResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "invoice_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Ref"
+          },
+          "purchase_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Purchase Date"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "paid_total": {
+            "type": "integer",
+            "title": "Paid Total"
+          },
+          "balance": {
+            "type": "integer",
+            "title": "Balance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "invoice_ref",
+          "purchase_date",
+          "total",
+          "paid_total",
+          "balance"
+        ],
+        "title": "SupplierPurchaseBalanceResponse"
       },
       "SupplierRequest": {
         "properties": {
@@ -22829,7 +23285,7 @@
       "SupplierSheetResponse": {
         "properties": {
           "supplier": {
-            "$ref": "#/components/schemas/SupplierResponse"
+            "$ref": "#/components/schemas/SupplierAccountResponse"
           },
           "first_day": {
             "type": "string",
@@ -22850,6 +23306,24 @@
             },
             "type": "array",
             "title": "Purchases"
+          },
+          "balance": {
+            "type": "integer",
+            "title": "Balance"
+          },
+          "account": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierPurchaseBalanceResponse"
+            },
+            "type": "array",
+            "title": "Account"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierPaymentLineResponse"
+            },
+            "type": "array",
+            "title": "Payments"
           }
         },
         "additionalProperties": false,
@@ -22859,7 +23333,10 @@
           "first_day",
           "last_day",
           "totals",
-          "purchases"
+          "purchases",
+          "balance",
+          "account",
+          "payments"
         ],
         "title": "SupplierSheetResponse"
       },

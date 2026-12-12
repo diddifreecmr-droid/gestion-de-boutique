@@ -953,6 +953,23 @@ export interface paths {
     patch: operations["update_supplier_api_v1_shops__shop_id__suppliers__supplier_id__patch"];
     trace?: never;
   };
+  "/api/v1/shops/{shop_id}/suppliers/{supplier_id}/payments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Pay Supplier */
+    post: operations["pay_supplier_api_v1_shops__shop_id__suppliers__supplier_id__payments_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/shops/{shop_id}/purchases": {
     parameters: {
       query?: never;
@@ -1858,6 +1875,19 @@ export interface components {
       error_reports: number;
       /** Price Requests */
       price_requests: number;
+    };
+    /** AllocationResponse */
+    AllocationResponse: {
+      /** Purchase Id */
+      purchase_id: string;
+      /** Purchase Number */
+      purchase_number: string;
+      /** Invoice Ref */
+      invoice_ref: string | null;
+      /** Amount */
+      amount: number;
+      /** Remaining */
+      remaining: number;
     };
     /** ArticleCreateRequest */
     ArticleCreateRequest: {
@@ -5235,10 +5265,31 @@ export interface components {
       expenses: components["schemas"]["Compared"] | null;
       result: components["schemas"]["Compared"];
     };
+    /** SupplierAccountResponse */
+    SupplierAccountResponse: {
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string | null;
+      /** City */
+      city: string | null;
+      /** Country */
+      country: string | null;
+      /** Note */
+      note: string | null;
+      /** Active */
+      active: boolean;
+      /** Version */
+      version: number;
+      /** Balance */
+      balance: number;
+    };
     /** SupplierListResponse */
     SupplierListResponse: {
       /** Items */
-      items: components["schemas"]["SupplierResponse"][];
+      items: components["schemas"]["SupplierAccountResponse"][];
     };
     /** SupplierPatch */
     SupplierPatch: {
@@ -5256,6 +5307,88 @@ export interface components {
       note?: string | null;
       /** Active */
       active?: boolean | null;
+    };
+    /** SupplierPaymentLineResponse */
+    SupplierPaymentLineResponse: {
+      /** Id */
+      id: string;
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string;
+      /** Amount */
+      amount: number;
+      /** Mode Id */
+      mode_id: string;
+      /** Mode Name */
+      mode_name: string | null;
+      /** Reference */
+      reference: string | null;
+      /** Purchase Id */
+      purchase_id: string;
+      /** Purchase Number */
+      purchase_number: string;
+      /** Invoice Ref */
+      invoice_ref: string | null;
+      /** Settlement Id */
+      settlement_id: string | null;
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+    };
+    /** SupplierPaymentRequest */
+    SupplierPaymentRequest: {
+      /** Amount */
+      amount: number;
+      /** Mode Id */
+      mode_id: string;
+      /** Paid On */
+      paid_on?: string | null;
+      /** Reference */
+      reference?: string | null;
+      /** Note */
+      note?: string | null;
+    };
+    /** SupplierPaymentResultResponse */
+    SupplierPaymentResultResponse: {
+      /** Payment Id */
+      payment_id: string;
+      /** Supplier Id */
+      supplier_id: string;
+      /** Amount */
+      amount: number;
+      /**
+       * Paid On
+       * Format: date
+       */
+      paid_on: string;
+      /** Allocations */
+      allocations: components["schemas"]["AllocationResponse"][];
+      /** Remaining Balance */
+      remaining_balance: number;
+    };
+    /** SupplierPurchaseBalanceResponse */
+    SupplierPurchaseBalanceResponse: {
+      /** Id */
+      id: string;
+      /** Number */
+      number: string;
+      /** Invoice Ref */
+      invoice_ref: string | null;
+      /**
+       * Purchase Date
+       * Format: date
+       */
+      purchase_date: string;
+      /** Total */
+      total: number;
+      /** Paid Total */
+      paid_total: number;
+      /** Balance */
+      balance: number;
     };
     /** SupplierRequest */
     SupplierRequest: {
@@ -5293,7 +5426,7 @@ export interface components {
     };
     /** SupplierSheetResponse */
     SupplierSheetResponse: {
-      supplier: components["schemas"]["SupplierResponse"];
+      supplier: components["schemas"]["SupplierAccountResponse"];
       /**
        * First Day
        * Format: date
@@ -5307,6 +5440,12 @@ export interface components {
       totals: components["schemas"]["PurchaseTotalsResponse"];
       /** Purchases */
       purchases: components["schemas"]["PurchaseResponse"][];
+      /** Balance */
+      balance: number;
+      /** Account */
+      account: components["schemas"]["SupplierPurchaseBalanceResponse"][];
+      /** Payments */
+      payments: components["schemas"]["SupplierPaymentLineResponse"][];
     };
     /** SyncNoticeResponse */
     SyncNoticeResponse: {
@@ -8049,6 +8188,45 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SupplierResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  pay_supplier_api_v1_shops__shop_id__suppliers__supplier_id__payments_post: {
+    parameters: {
+      query?: never;
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        supplier_id: string;
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SupplierPaymentRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierPaymentResultResponse"];
         };
       };
       /** @description Validation Error */
