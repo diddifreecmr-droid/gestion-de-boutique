@@ -34,7 +34,11 @@ class SaleLineRequest(_Strict):
     sale_mode: SaleMode | None = None
     """Absent : « unit », ou « meter » pour un article stocké en mètres."""
     quantity: str = Field(max_length=16)
-    unit_price: int
+    unit_price: int | None = None
+    """Prix vendu par unité ; facultatif si `line_total` est donné (dérivé : total / quantité)."""
+    line_total: int | None = None
+    """Total de ligne saisi tel quel (Textile v2, T3) ; absent : quantité x prix arrondi.
+    Ni l'un ni l'autre, ou les deux discordants → 400."""
     details: list[DetailRequest] = Field(default_factory=list, max_length=100)
 
 
@@ -84,6 +88,8 @@ class LinePatchRequest(_Strict):
     article_id: str | None = ID
     quantity: str | None = Field(default=None, max_length=16)
     unit_price: int | None = None
+    line_total: int | None = None
+    """Nouveau total de ligne saisi tel quel (T3) ; seul, le prix unitaire est dérivé."""
     details: list[DetailRequest] | None = Field(default=None, max_length=100)
 
 

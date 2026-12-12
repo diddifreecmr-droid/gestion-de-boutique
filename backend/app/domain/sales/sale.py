@@ -138,7 +138,7 @@ class Sale:
             return False
         before = (self.total, self.paid, self.content.customer_id)
         self.content = content
-        repriced = any(change.field.endswith("_unit_price") for change in changes)
+        repriced = any(change.field.endswith(("_unit_price", "_line_total")) for change in changes)
         event = ev.SalePriceModified if repriced else ev.SaleModified
         self.events.record(
             event(

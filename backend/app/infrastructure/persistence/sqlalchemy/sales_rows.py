@@ -69,6 +69,7 @@ def read_children(
                 Decimal(str(row["stock_qty"])), StockUnit(row["stock_unit"])
             ),
             unit_price=Money(int(row["unit_price"])),
+            entered_total=Money(int(row["line_total"])) if row["line_total_entered"] else None,
             base_price=_money(row["base_price_snapshot"]),
             frozen_last_cost=_money(row["frozen_last_cost"]),
             frozen_wac=_money(row["frozen_wac"]),
@@ -133,6 +134,7 @@ def _line(position: int, line: SaleLine) -> dict[str, Any]:
         "base_price_snapshot": _amount(line.base_price),
         "unit_price": line.unit_price.amount,
         "line_total": line.line_total.amount,
+        "line_total_entered": line.line_total_entered,
         "frozen_last_cost": _amount(line.frozen_last_cost),
         "frozen_wac": _amount(line.frozen_wac),
         "margin": _amount(line.margin),

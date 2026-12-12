@@ -40,7 +40,7 @@ from app.application.security.policy import Policy
 from app.application.shops.context import actor_shop, performer_of
 from app.application.stock.ledger import StockLedger
 from app.domain.sales.ids import SaleId, SaleReturnId
-from app.domain.sales.lines import round_franc
+from app.domain.sales.line_pricing import line_price
 from app.domain.sales.sale import Sale
 from app.domain.sales.sale_return import Refund, SaleReturn, settlement
 from app.domain.shared.money import Money
@@ -67,11 +67,14 @@ class ReturnCommand:
 
 
 def planned_total(data: SaleInput) -> Money:
-    """Total de la nouvelle vente, calculé comme `SaleLine.line_total` (arrondi T04)."""
-    return Money.total(
-        round_franc(Quantity.of(item.quantity, StockUnit.METER).value * item.unit_price)
-        for item in data.lines
-    )
+    """Total de la nouvelle vente, calculé comme `SaleLine.line_total` (arrondi T04, ou total
+    saisi tel quel, T3)."""
+    totals = []
+    for item in data.lines:
+        quantity = Quantity.of(item.quantity, StockUnit.METER).value
+        price = line_price(quantity, unit_price=item.unit_price, line_total=item.line_total)
+        totals.append(price.total_for(quantity))
+    return Money.total(totals)
 
 
 class RecordReturn:

@@ -9,6 +9,7 @@
   Prix de base de référence : celui de la pièce pour « à la pièce ».
 - Détails vendus : seuls les champs de vente du profil sont admis (`sale_fields` : couleur,
   châssis, moteur pour les motos ; taille, couleur pour le prêt-à-porter).
+- Prix : unitaire ou total de ligne saisi tel quel (`line_pricing.py`, Textile v2 T3).
 """
 
 from decimal import ROUND_HALF_UP
@@ -19,6 +20,7 @@ from app.application.sales.inputs import LineInput
 from app.domain.catalog.article import Article
 from app.domain.catalog.prices import PriceKind
 from app.domain.profiles.profile import ShopProfile
+from app.domain.sales.line_pricing import line_price
 from app.domain.sales.lines import SaleLine, SaleMode, SoldDetail
 from app.domain.shared.errors import InvalidQuantity, ValidationFailed
 from app.domain.shared.money import Money
@@ -85,13 +87,15 @@ def resolve_line(
     quantity = entered(item, mode)
     check_details(item.details, profile)
     kind = PriceKind.BASE_PIECE if mode is SaleMode.PIECE else PriceKind.BASE
+    price = line_price(quantity.value, unit_price=item.unit_price, line_total=item.line_total)
     line = SaleLine(
         article_id=article.id,
         article_name=article.display_name,
         sale_mode=mode,
         quantity=quantity.value,
         stock_quantity=stock_quantity(article, mode, quantity),
-        unit_price=Money.entry(item.unit_price, "lines.unit_price"),
+        unit_price=price.unit_price,
+        entered_total=price.entered_total,
         base_price=article.prices.of(kind),
         frozen_last_cost=article.last_cost,
         frozen_wac=article.wac,

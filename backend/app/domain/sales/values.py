@@ -83,6 +83,8 @@ class SaleContent:
         }
         for index, line in enumerate(self.lines, start=1):
             values[f"line_{index}_unit_price"] = line.unit_price.amount
+            if line.line_total_entered:  # total saisi tel quel (T3) : journalisé aussi
+                values[f"line_{index}_line_total"] = line.line_total.amount
             for rank, detail in enumerate(line.details, start=1):
                 for name, value in detail.filled().items():
                     values[f"line_{index}_detail_{rank}_{name}"] = value

@@ -75,6 +75,7 @@ def sale_input_of(body: q.SaleCreateRequest) -> SaleInput:
                 article_id=ArticleId.parse(line.article_id),
                 quantity=decimal_of(line.quantity),
                 unit_price=line.unit_price,
+                line_total=line.line_total,
                 sale_mode=line.sale_mode,
                 details=details_of(line.details),
             )
@@ -101,6 +102,7 @@ def sale_patch_of(body: q.SalePatch) -> dict[str, Any]:
             patch[name] = tuple(
                 LinePatch(
                     unit_price=line.unit_price,
+                    line_total=line.line_total,
                     details=None if line.details is None else details_of(line.details),
                     article_id=optional(ArticleId, line.article_id),
                     quantity=None if line.quantity is None else decimal_of(line.quantity),

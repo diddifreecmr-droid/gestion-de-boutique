@@ -10,6 +10,8 @@
   franc, demi vers le haut** (`ROUND_HALF_UP`) ; exact pour l'unité et la pièce (quantité
   entière), utile au mètre (2,5 m x 1 001 = 2 502,5 → 2 503). Le coût d'une ligne suit la
   même règle (coût par unité de stock x quantité de stock).
+- **Total saisi** (Textile v2, T3) : `entered_total` est le total tapé par le vendeur, conservé
+  **exactement** ; `unit_price` est alors dérivé pour l'affichage (`line_pricing.py`).
 - **Marges** (RG-T14) : `margin` = total de ligne - dernier coût figé x quantité de stock ;
   `margin_wac` = idem au CMP figé. Pour l'unité : (prix - coût) x quantité. Coût inconnu →
   marge **non calculable** (`None`, RG-T15) ; une marge peut être négative.
@@ -89,6 +91,8 @@ class SaleLine:
     frozen_last_cost: Money | None = None
     frozen_wac: Money | None = None
     details: tuple[SoldDetail, ...] = ()
+    entered_total: Money | None = None
+    """Total de ligne saisi tel quel ; `None` : total calculé (quantité x prix, T04)."""
 
     def __post_init__(self) -> None:
         if not isinstance(self.article_id, ArticleId):
@@ -96,6 +100,8 @@ class SaleLine:
             raise TypeError(msg)
         object.__setattr__(self, "sale_mode", SaleMode(self.sale_mode))
         self.unit_price.require_non_negative("lines.unit_price")
+        if self.entered_total is not None:
+            self.entered_total.require_non_negative("lines.line_total")
         self.stock_quantity.require_positive("lines.quantity")
         details = tuple(self.details)
         allowed = 1 if self.sale_mode is SaleMode.METER else int(self.quantity)
@@ -106,7 +112,13 @@ class SaleLine:
 
     @property
     def line_total(self) -> Money:
+        if self.entered_total is not None:
+            return self.entered_total
         return round_franc(self.quantity * self.unit_price.amount)
+
+    @property
+    def line_total_entered(self) -> bool:
+        return self.entered_total is not None
 
     def _margin(self, cost: Money | None) -> Money | None:
         if cost is None:
@@ -125,9 +137,10 @@ class SaleLine:
     def below_base(self) -> bool:
         return self.base_price is not None and self.unit_price < self.base_price
 
-    def repriced(self, unit_price: Money) -> "SaleLine":
-        """Même ligne à un autre prix, **mêmes coûts figés** (UC-VEN-07)."""
-        return replace(self, unit_price=unit_price)
+    def repriced(self, unit_price: Money, *, entered_total: Money | None = None) -> "SaleLine":
+        """Même ligne à un autre prix, **mêmes coûts figés** (UC-VEN-07) ; sans total saisi,
+        le total redevient calculé."""
+        return replace(self, unit_price=unit_price, entered_total=entered_total)
 
     def with_details(self, details: tuple[SoldDetail, ...]) -> "SaleLine":
         return replace(self, details=details)

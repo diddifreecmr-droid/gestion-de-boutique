@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.application.sales.inputs import CustomerInput, LineInput, PaymentInput, SaleInput
+from app.application.sales.use_cases.record_return import planned_total
 from app.application.sales.use_cases.record_sale import RecordSaleCommand
 from app.application.sales.views import SaleView
 from app.application.security.actor import Actor
@@ -63,7 +64,7 @@ class SalesWorld(PurchasingWorld):
         price_request_id: PriceRequestId | None = None,
     ) -> tuple[SaleView, bool]:
         if payments is None:
-            total = sum(int(line.quantity) * line.unit_price for line in lines)
+            total = planned_total(SaleInput(kind=kind, lines=lines)).amount
             payments = self.pay(actor, ("Espèces", total)) if total else ()
         data = SaleInput(
             kind=kind,

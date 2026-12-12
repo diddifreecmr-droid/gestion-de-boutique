@@ -34,11 +34,11 @@ from app.domain.catalog.ids import ArticleId
 from app.domain.profiles.registry import profile_for
 from app.domain.sales.errors import LineChangeRefused
 from app.domain.sales.ids import SaleId
+from app.domain.sales.line_pricing import line_price
 from app.domain.sales.lines import SaleLine, SoldDetail
 from app.domain.sales.sale import Sale
 from app.domain.sales.values import SaleContent
 from app.domain.shared.business_day import validate_entry_date
-from app.domain.shared.money import Money
 
 PATCHABLE = frozenset({"lines", "payments", "customer", "sold_on", "note"})
 
@@ -46,6 +46,8 @@ PATCHABLE = frozenset({"lines", "payments", "customer", "sold_on", "note"})
 @dataclass(frozen=True, slots=True, kw_only=True)
 class LinePatch:
     unit_price: int | None = None
+    line_total: int | None = None
+    """Total de ligne saisi tel quel (T3) ; seul, le prix unitaire est dérivé."""
     details: tuple[SoldDetail, ...] | None = None
     article_id: ArticleId | None = None
     """Facultatif : s'il est donné, il doit être celui de la ligne (sinon refus)."""
@@ -65,8 +67,11 @@ def patched_line(line: SaleLine, change: LinePatch) -> SaleLine:
         raise LineChangeRefused("lines.article_id")
     if change.quantity is not None and change.quantity != line.quantity:
         raise LineChangeRefused("lines.quantity")
-    if change.unit_price is not None:
-        line = line.repriced(Money.entry(change.unit_price, "lines.unit_price"))
+    if change.unit_price is not None or change.line_total is not None:
+        price = line_price(
+            line.quantity, unit_price=change.unit_price, line_total=change.line_total
+        )
+        line = line.repriced(price.unit_price, entered_total=price.entered_total)
     return line if change.details is None else line.with_details(change.details)
 
 

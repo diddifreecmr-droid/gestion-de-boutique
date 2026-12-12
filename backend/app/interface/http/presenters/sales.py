@@ -51,6 +51,7 @@ def line_response(line: SaleLine, *, show_costs: bool) -> s.SaleLineResponse:
         base_price=_amount(line.base_price),
         unit_price=line.unit_price.amount,
         line_total=line.line_total.amount,
+        line_total_entered=line.line_total_entered,
         details=[detail_response(d) for d in line.details],
         **costs,
     )

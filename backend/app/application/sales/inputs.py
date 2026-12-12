@@ -22,7 +22,10 @@ from app.domain.shops.ids import LocationId, PaymentModeId
 class LineInput:
     article_id: ArticleId
     quantity: Decimal | int | str
-    unit_price: int
+    unit_price: int | None = None
+    """Prix vendu par unité ; facultatif quand `line_total` est donné (dérivé, T3)."""
+    line_total: int | None = None
+    """Total de ligne saisi tel quel (Textile v2) ; absent : quantité x prix arrondi (T04)."""
     sale_mode: SaleMode | None = None
     """Absent : « à l'unité », ou « au mètre » pour un article stocké en mètres."""
     details: tuple[SoldDetail, ...] = ()

@@ -65,6 +65,7 @@ def sale(
         quantity=Decimal(2),
         stock_quantity=Quantity.of("11", StockUnit.METER),
         unit_price=Money(13_000),
+        entered_total=Money(26_000),  # total saisi tel quel (T3) : rechargé comme tel
     )
     payment = SalePayment(
         id=SalePaymentId.new(), mode_id=PaymentModeId.new(), amount=Money(300_000), reference="OM"
