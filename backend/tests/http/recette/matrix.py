@@ -55,7 +55,7 @@ ROWS: Mapping[str, tuple[Cell, ...]] = {
         "GET /stock/value", "GET /articles/{article_id}/movements", "GET /stock/damaged")),
     "M09": tuple(Cell(r, "Y-Y-") for r in (
         "POST /adjustments", "POST /inventories", "PUT /inventories/{inventory_id}/counts",
-        "POST /inventories/{inventory_id}/validate")),
+        "POST /inventories/{inventory_id}/preview", "POST /inventories/{inventory_id}/validate")),
     "M10": tuple(Cell(r, "Y-Y-") for r in (
         "GET /suppliers", "POST /suppliers", "GET /purchases", "POST /purchases",
         "PATCH /purchases/{purchase_id}", "POST /purchases/{purchase_id}/payments")),

@@ -77,6 +77,8 @@ SHOP_ROUTES: Mapping[str, Body | None] = {
     "PUT /inventories/{inventory_id}/counts": lambda s: {
         "version": s.version(f"/inventories/{s.ids['inventory']}"),
         "counts": [{"article_id": s.ids["article"], "counted": "0"}]},
+    "POST /inventories/{inventory_id}/preview": lambda s: {
+        "counts": [{"article_id": s.ids["article"], "quantity": "0"}]},
     "POST /inventories/{inventory_id}/validate": versioned(
         "/inventories/{inventory_id}", global_reason="comptage"),
     "POST /inventories/{inventory_id}/abandon": versioned("/inventories/{inventory_id}"),

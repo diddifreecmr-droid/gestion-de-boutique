@@ -43,6 +43,8 @@ class ValidateRequest(_Strict):
     version: int = Field(ge=1)
     reasons: list[ReasonEntry] = Field(default_factory=list, max_length=5000)
     global_reason: str | None = Field(default=None, max_length=2000)
+    uncounted_as_theoretical: bool = False
+    """T9 (v2) : les lignes non comptées sont comptées au théorique (écart 0) avant validation."""
 
 
 class AbandonRequest(_Strict):

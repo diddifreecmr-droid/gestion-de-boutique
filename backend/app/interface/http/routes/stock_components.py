@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from app.application.stock.use_cases.inventories import GetInventory, StartInventory
 from app.application.stock.use_cases.inventory_counts import AbandonInventory, RecordCounts
+from app.application.stock.use_cases.inventory_preview import PreviewInventory
 from app.application.stock.use_cases.inventory_validate import ValidateInventory
 from app.application.stock.use_cases.record_adjustment import RecordAdjustment
 from app.application.stock.use_cases.stock_history import ReadArticleMovements, ReadDamagedStock
@@ -24,4 +25,5 @@ class StockComponents:
     counts: RecordCounts
     validate_inventory: ValidateInventory
     abandon_inventory: AbandonInventory
+    preview_inventory: PreviewInventory
     guard: AuthGuard

@@ -14,6 +14,7 @@ from app.application.security.policy import Policy
 from app.application.stock.ledger import StockLedger
 from app.application.stock.use_cases.inventories import GetInventory, StartInventory
 from app.application.stock.use_cases.inventory_counts import AbandonInventory, RecordCounts
+from app.application.stock.use_cases.inventory_preview import PreviewInventory
 from app.application.stock.use_cases.inventory_validate import ValidateInventory
 from app.application.stock.use_cases.record_adjustment import RecordAdjustment
 from app.application.stock.use_cases.stock_history import ReadArticleMovements, ReadDamagedStock
@@ -44,6 +45,7 @@ def build_stock(identity: IdentityModule) -> StockModule:
         counts=RecordCounts(uows, policy, clock),
         validate_inventory=ValidateInventory(uows, policy, ledger, clock),
         abandon_inventory=AbandonInventory(uows, policy, clock),
+        preview_inventory=PreviewInventory(uows, policy),
         guard=identity.auth.guard,
     )
     return StockModule(ledger=ledger, http=http)

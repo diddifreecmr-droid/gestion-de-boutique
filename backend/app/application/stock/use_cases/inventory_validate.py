@@ -10,9 +10,14 @@
 
 Toute la validation est **une** transaction, rejouée sur conflit de concurrence (une vente
 pendant la validation change le théorique : le rejeu le relit).
+
+Ajout T9 (Textile v2, facultatif, `uncounted_as_theoretical`) : les lignes **non comptées**
+sont comptées au théorique juste avant la validation (écart 0, aucun ajustement). Par défaut
+(`False`) la règle 1 reste entière : une ligne non comptée bloque (400).
 """
 
 from collections.abc import Mapping
+from datetime import datetime
 
 from app.application.catalog.ports import ArticleRepository
 from app.application.ports.clock import Clock
@@ -26,6 +31,7 @@ from app.application.stock.ports import InventoryRepository, StockLevelRepositor
 from app.application.stock.retry import with_stock_retry
 from app.application.stock.use_cases.inventories import PERMISSION, InventorySheet, inventory_sheet
 from app.application.stock.visibility import stock_visibility
+from app.domain.audit.values import Performer
 from app.domain.catalog.ids import ArticleId
 from app.domain.shared.quantity import Quantity
 from app.domain.stock.adjustment import AdjustmentDirection, AdjustmentDraft, AdjustmentReason
@@ -52,10 +58,13 @@ class ValidateInventory:
         *,
         reasons: Mapping[ArticleId, str] | None = None,
         global_reason: str | None = None,
+        uncounted_as_theoretical: bool = False,
     ) -> InventorySheet:
         self._policy.require(actor, PERMISSION)
         inventory = with_stock_retry(
-            lambda: self._attempt(actor, inventory_id, version, reasons or {}, global_reason)
+            lambda: self._attempt(
+                actor, inventory_id, version, reasons or {}, global_reason, uncounted_as_theoretical
+            )
         )
         with self._uow_factory(actor_shop(actor)) as uow:
             return inventory_sheet(uow, inventory, stock_visibility(self._policy, actor))
@@ -67,6 +76,7 @@ class ValidateInventory:
         version: int,
         reasons: Mapping[ArticleId, str],
         global_reason: str | None,
+        fill_uncounted: bool,
     ) -> Inventory:
         performer, now = performer_of(actor), self._clock.now()
         with self._uow_factory(actor_shop(actor)) as uow:
@@ -80,6 +90,8 @@ class ValidateInventory:
                 level = levels.find_level(article_id, inventory.location_id)
                 theoretical = Quantity.zero(line.unit) if level is None else level.sellable
                 checks[article_id] = LineCheck(theoretical, articles.get(article_id).wac)
+            if fill_uncounted:
+                _count_uncounted_at_theoretical(inventory, checks, performer, now)
             gaps = inventory.validate(
                 checks, reasons=reasons, global_reason=global_reason, performer=performer, now=now
             )
@@ -110,3 +122,13 @@ class ValidateInventory:
                 )
             uow.commit()
         return inventory
+
+
+def _count_uncounted_at_theoretical(
+    inventory: Inventory, checks: Mapping[ArticleId, LineCheck], performer: Performer, now: datetime
+) -> None:
+    """T9 : les lignes sans comptage prennent le théorique (écart 0) ; rien si tout est compté."""
+    uncounted = [aid for aid, line in inventory.lines.items() if line.counted is None]
+    filling = {aid: checks[aid].theoretical for aid in uncounted}
+    if filling:
+        inventory.record_counts(filling, performer=performer, now=now)

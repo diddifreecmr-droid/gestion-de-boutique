@@ -4,7 +4,8 @@ Une boutique remplie ; chaque route d'écriture de `ROUTES` est appelée par le 
 les actions destructrices (annulations, archivage, perte…) en dernier. Pour chaque réponse
 2xx, le journal de la boutique doit compter **au moins une** entrée de plus. Seules
 exceptions, qui ne changent pas l'état métier : marquer une alerte lue, un envoi `/sync` vide
-(une modification sans aucun changement n'est pas journalisée : les corps changent vraiment).
+(une modification sans aucun changement n'est pas journalisée : les corps changent vraiment),
+l'aperçu d'inventaire (T9 : lecture sans état sous `POST`, la session n'est pas touchée).
 L'OpenAPI n'expose aucune route `DELETE` métier.
 """
 
@@ -15,7 +16,8 @@ from tests.http.recette.routes import ROUTES, TEXTILE_ONLY
 from tests.http.recette.test_rights_matrix_http import denied_count
 from tests.http.recette.world import Side, World
 
-NOT_JOURNALED = {"POST /alerts/{alert_id}/read", "POST /sync"}
+NOT_JOURNALED = {"POST /alerts/{alert_id}/read", "POST /sync",
+                 "POST /inventories/{inventory_id}/preview"}  # fmt: skip
 LAST = (
     "POST /sales/{sale_id}/returns", "POST /sales/{sale_id}/cancel",
     "POST /purchases/{purchase_id}/cancel", "POST /expenses/{expense_id}/cancel",

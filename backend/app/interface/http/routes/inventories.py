@@ -1,7 +1,8 @@
 """Routes des inventaires (UC-STK-07 ; specs § 6.3) sous `/shops/{shop_id}/inventories`.
 
 `POST` (201, ou 200 au rejeu d'un `id` connu), `GET /{id}`, `PUT /{id}/counts` (comptage
-partiel, `version`), `POST /{id}/validate` (`version`, motifs), `POST /{id}/abandon`. Toutes
+partiel, `version`), `POST /{id}/validate` (`version`, motifs, `uncounted_as_theoretical`),
+`POST /{id}/abandon`, `POST /{id}/preview` (T9 : ancien → nouveau, sans état). Toutes
 réservées au propriétaire et au comptable (`INVENTORY_MANAGE`).
 """
 
@@ -14,6 +15,7 @@ from app.domain.catalog.ids import ArticleId
 from app.domain.shops.ids import LocationId
 from app.domain.stock.ids import InventoryId
 from app.interface.http.presenters.inventory import inventory_response
+from app.interface.http.presenters.inventory_preview import preview_response
 from app.interface.http.routes.stock_components import StockComponents
 from app.interface.http.schemas.inventory import (
     AbandonRequest,
@@ -21,6 +23,10 @@ from app.interface.http.schemas.inventory import (
     InventoryResponse,
     InventoryStartRequest,
     ValidateRequest,
+)
+from app.interface.http.schemas.inventory_preview import (
+    InventoryPreviewRequest,
+    InventoryPreviewResponse,
 )
 
 BASE = "/shops/{shop_id}/inventories"
@@ -64,8 +70,17 @@ def build_inventories_router(stock: StockComponents) -> APIRouter:
             body.version,
             reasons=reasons,
             global_reason=body.global_reason,
+            uncounted_as_theoretical=body.uncounted_as_theoretical,
         )
         return inventory_response(sheet)
+
+    @router.post(BASE + "/{inventory_id}/preview")
+    def preview_inventory(
+        actor: Member, inventory_id: str, body: InventoryPreviewRequest
+    ) -> InventoryPreviewResponse:
+        counts = {ArticleId.parse(entry.article_id): entry.quantity for entry in body.counts}
+        preview = stock.preview_inventory.execute(actor, InventoryId.parse(inventory_id), counts)
+        return preview_response(preview)
 
     @router.post(BASE + "/{inventory_id}/abandon", **sparse)
     def abandon_inventory(
