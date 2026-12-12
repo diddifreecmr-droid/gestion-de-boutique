@@ -243,7 +243,7 @@ Chaque boutique peut avoir son logo, envoyé par le gérant (Réglages → Régl
 | Tailles | `--logo-sm` 32 px (barre du haut), `--logo-md` 64 px (aperçu des réglages), `--logo-lg` 128 px (filigrane) ; arrondi `--radius-sm` / `--radius-md` / `--radius-lg` |
 | **Logo générique** | sans logo, image illisible ou lien expiré : badge `primary` / `on-primary`, **initiales** (2 premiers mots du nom, capitales, gras) ; texte `body` (sm), `title` (md), `kpi` (lg). Jamais d'image cassée |
 | Accessibilité | dans la barre du haut, le logo est décoratif (`alt=""` / `aria-hidden`) : le nom est écrit à côté. Dans les réglages, l'aperçu est nommé (« Logo de la boutique », « Logo générique (initiales) ») |
-| **Filigrane** | le logo (`--logo-lg`), ou le logo générique **avec le nom** dessous (`title`, gras), centré au fond de l'écran, `fixed` derrière le contenu (`-z-10` dans la coquille `isolate`), opacité `--opacity-watermark` (0,06), `pointer-events: none`, `aria-hidden`. Les cartes, opaques (`surface`), le recouvrent : le contraste du texte est inchangé |
+| **Filigrane** | le logo (`--logo-lg`), ou le logo générique **avec le nom** dessous (`title`, gras), centré au fond de l'écran, `fixed` derrière le contenu (`-z-10` dans la coquille `isolate`), opacité `--opacity-watermark` (**0,12**, décision du 2026-12-12 : plus visible ; au plus fort du logo, un texte `primary` posé directement sur le fond garde 4,5:1 en Textile, 5,7:1 en Motos — ne pas dépasser), `pointer-events: none`, `aria-hidden`. Les cartes, opaques (`surface`), le recouvrent : le contraste du texte est inchangé |
 | Réglage | aperçu `--logo-md` + aide ; bouton `FilePickerButton` « Envoyer le logo » / « Changer le logo » ; bouton `ghost` « Retirer le logo » (retour aux initiales). La barre du haut et le filigrane changent aussitôt |
 
 ## 7. Écrans de référence
@@ -572,7 +572,7 @@ Un tissu a ses **couleurs** ; le stock est tenu **par couleur** : chaque couleur
   --logo-sm: 2rem;             /* logo de la barre du haut (§ 6.7) */
   --logo-md: 4rem;             /* aperçu dans les réglages */
   --logo-lg: 8rem;             /* filigrane */
-  --opacity-watermark: 0.06;   /* filigrane très pâle (0,05–0,08) */
+  --opacity-watermark: 0.12;   /* filigrane visible, plafond 0,12 (contraste § 6.7) */
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --duration-fast: 0ms; }
@@ -606,6 +606,7 @@ Les trois applications (motos, prêt-à-porter, textile) partagent composants et
 - Police : la pile système (`system-ui, Roboto…`) ; Figma dessine en Roboto, la police des téléphones Android.
 - Écarts assumés avec les maquettes Textile de décembre 2026 (les règles P2/P7 l'emportent) : un choix actif est `primary-soft` + bordure 2 px + `Check` (pas un aplat plein seul) ; la barre du bas marque l'onglet actif par un trait de 3 px ; pas de rangée de pastilles qui défile, mais « Aujourd'hui ▾ » + « Filtres » (§ 6.3) ; texte ≥ 16 px partout ; l'employé voit la pastille de stock, pas les mètres (§ 6.4) ; indicatif téléphonique **+237** (Cameroun).
 - **Nouvelle vente Textile** (§ 7.5) : le total de la ligne s'affiche dans un bandeau `primary-soft` qui montre le calcul (« 3 m × 1 500 FCFA » à gauche, « 4 500 FCFA » en `primary` gras à droite). Les autres profils gardent la ligne « Ligne … ».
+- **Carte de ligne Textile** (maquette Figma « 04 Nouvelle vente », 2026-12-12) : au mètre, **Longueur** et **Prix au mètre** sont côte à côte (deux colonnes, `gap` 16 px ; aide courte « Au dixième, ex. 2,5 ») ; « Retirer » est un `IconButton` ✕ (48 px, `primary-soft`, nom « Retirer <article> ») dans le coin haut droit de la carte. Exception à P5 limitée à ce geste universel : le nom complet reste porté (`aria-label` + `title`). Motos et Prêt-à-porter gardent le bouton « Retirer <article> » en bas de carte.
 
 ## 10. Impression des reçus
 

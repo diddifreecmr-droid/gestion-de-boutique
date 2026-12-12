@@ -1,4 +1,5 @@
 export { Button } from "./Button";
+export { IconButton } from "./IconButton";
 export { FilePickerButton } from "./FilePickerButton";
 export type { FilePickerButtonProps } from "./FilePickerButton";
 export { LOADING_LABEL } from "./buttonClasses";

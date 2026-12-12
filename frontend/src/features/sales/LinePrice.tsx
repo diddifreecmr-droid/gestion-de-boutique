@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
 import { formatMoney } from "../../shared/format";
 import { AmountField } from "../../shared/ui";
@@ -16,6 +17,8 @@ export interface LinePriceProps {
   /** Ligne à quantité libre (hors Motos) : « Prix unitaire », base et minimum, total. */
   basket: boolean;
   onChange: (unitPrice: number | null) => void;
+  /** Champ posé à gauche du prix, sur deux colonnes (Textile au mètre : la longueur). */
+  beside?: ReactNode;
 }
 
 function priceHint(line: LineDraft): string | undefined {
@@ -40,18 +43,28 @@ function priceLabel(line: LineDraft, basket: boolean, words: PieceWords): string
  * reste possible, notée au journal, sauf accord exigé par le réglage). Textile (§ 7.5) : prix au
  * mètre ou de la pièce, et le total de la ligne calculé dessous.
  */
-export function LinePrice({ line, issues, error, basket, onChange }: LinePriceProps) {
+export function LinePrice({ line, issues, error, basket, onChange, beside }: LinePriceProps) {
   const words = usePieceWords();
   const detailed = basket || line.mode !== "unit";
+  const price = (
+    <AmountField
+      label={priceLabel(line, basket, words)}
+      value={line.unitPrice}
+      error={error}
+      hint={detailed ? priceHint(line) : undefined}
+      onChange={onChange}
+    />
+  );
   return (
     <>
-      <AmountField
-        label={priceLabel(line, basket, words)}
-        value={line.unitPrice}
-        error={error}
-        hint={detailed ? priceHint(line) : undefined}
-        onChange={onChange}
-      />
+      {beside === undefined ? (
+        price
+      ) : (
+        <div className="grid grid-cols-2 items-start gap-4">
+          {beside}
+          {price}
+        </div>
+      )}
       {issues?.belowMinimum !== undefined && (
         <p className="m-0 flex items-start gap-2 text-body text-warning-text">
           <AlertTriangle aria-hidden="true" className="size-6 shrink-0" />

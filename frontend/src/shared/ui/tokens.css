@@ -68,7 +68,7 @@
   --logo-sm: 2rem; /* logo de la barre du haut (32 px) */
   --logo-md: 4rem; /* aperçu dans les réglages (64 px) */
   --logo-lg: 8rem; /* filigrane (128 px) */
-  --opacity-watermark: 0.06; /* filigrane : à peine visible, contraste du texte inchangé */
+  --opacity-watermark: 0.12; /* filigrane visible ; texte primary posé dessus ≥ 4,5:1 (§ 6.7) */
 }
 
 :root[data-app-profile="apparel"] {

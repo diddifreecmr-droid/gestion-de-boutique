@@ -1,8 +1,8 @@
 import { useId } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import type { SaleShortcut } from "../../core/gateways/catalogContract";
 import { formatQuantity } from "../../shared/format";
-import { Button, QuantityStepper } from "../../shared/ui";
+import { Button, IconButton, QuantityStepper } from "../../shared/ui";
 import { articleTitle } from "./articleTitle";
 import { meterStock, unitStock, withQuantity, type LineDraft } from "./draft";
 import { UNIT_FIELDS, type LineFields } from "./lineFields";
@@ -11,6 +11,7 @@ import type { LineIssues } from "./saleChecks";
 import { statusOf, usePieceWords } from "./saleStock";
 import { StockStatusBadge } from "./StockStatusBadge";
 import { stockText } from "./textile";
+import { TextileLength } from "./TextileLength";
 import { TextileQuantity } from "./TextileQuantity";
 import { UnitDetailsFields } from "./UnitDetailsFields";
 
@@ -67,11 +68,17 @@ export function SaleLineCard(props: SaleLineCardProps) {
       aria-labelledby={titleId}
       className="flex flex-col gap-4 rounded-lg bg-surface p-4 shadow-card"
     >
-      <div className="flex flex-col gap-1">
-        <h2 id={titleId} className="m-0 text-title-sm font-semibold text-text">
-          {title}
-        </h2>
-        <LineStock line={line} locationName={locationName} />
+      <div className="flex items-start gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h2 id={titleId} className="m-0 text-title-sm font-semibold text-text">
+            {title}
+          </h2>
+          <LineStock line={line} locationName={locationName} />
+        </div>
+        {/* Textile (maquette Figma « 04 Nouvelle vente ») : ✕ dans le coin de la carte. */}
+        {textile && onRemove !== undefined && (
+          <IconButton label={`Retirer ${title}`} icon={X} onClick={onRemove} />
+        )}
       </div>
       {textile ? (
         <TextileQuantity
@@ -99,9 +106,12 @@ export function SaleLineCard(props: SaleLineCardProps) {
         onChange={(unitPrice) => {
           onChange({ ...line, unitPrice });
         }}
+        {...(line.mode === "meter"
+          ? { beside: <TextileLength line={line} error={quantityError} onChange={onChange} /> }
+          : {})}
       />
       {fields.units && <UnitDetailsFields line={line} onChange={onChange} />}
-      {onRemove !== undefined && (
+      {!textile && onRemove !== undefined && (
         <Button variant="ghost" icon={Trash2} onClick={onRemove}>
           Retirer {title}
         </Button>

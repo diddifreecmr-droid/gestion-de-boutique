@@ -1,5 +1,5 @@
 import type { SaleShortcut } from "../../core/gateways/catalogContract";
-import { ChoiceChips, QuantityStepper, SegmentedControl, TextField } from "../../shared/ui";
+import { ChoiceChips, QuantityStepper, SegmentedControl } from "../../shared/ui";
 import { meterStock, withMode, type LineDraft } from "./draft";
 import { lineTenths } from "./lineQuantity";
 import {
@@ -17,7 +17,7 @@ export interface TextileQuantityProps {
   line: LineDraft;
   /** Raccourcis du profil (`GET /profile`, RG-X05), dans l'ordre servi. */
   shortcuts: readonly SaleShortcut[];
-  /** Erreur de longueur ou de stock, déjà filtrée par l'écran. */
+  /** Erreur du nombre de pièces (stock), déjà filtrée par l'écran. */
   error: string | undefined;
   onChange: (line: LineDraft) => void;
 }
@@ -42,7 +42,8 @@ function activeShortcut(line: LineDraft, shortcuts: readonly SaleShortcut[]): st
 
 /**
  * Quantité d'une ligne Textile (design-system § 7.5) : bascule « Au mètre / À la pièce » si
- * l'article se vend à la pièce ; au mètre, raccourcis puis longueur libre au dixième ; à la
+ * l'article se vend à la pièce ; au mètre, raccourcis (la longueur libre est posée à côté du prix,
+ * `TextileLength`) ; à la
  * pièce, nombre de pièces et longueur retirée du stock (au dixième, QC-3).
  */
 export function TextileQuantity({ line, shortcuts, error, onChange }: TextileQuantityProps) {
@@ -82,20 +83,6 @@ export function TextileQuantity({ line, shortcuts, error, onChange }: TextileQua
           }))}
           value={activeShortcut(line, shortcuts)}
           onChange={pick}
-        />
-      )}
-      {mode === "meter" && (
-        <TextField
-          label="Longueur"
-          inputMode="decimal"
-          autoComplete="off"
-          suffix="m"
-          hint="Au dixième de mètre, par exemple 2,5"
-          value={line.length}
-          error={error}
-          onChange={(event) => {
-            onChange({ ...line, length: event.target.value });
-          }}
         />
       )}
       {mode === "piece" && piece !== undefined && (
