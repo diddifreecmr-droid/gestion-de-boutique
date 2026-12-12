@@ -6,7 +6,7 @@
  * Les identifiants que seul le serveur connaît (auteur, lieu habituel) restent vides.
  */
 import type { Expense, ExpenseCreate } from "../gateways/expensesContract";
-import type { RecordSaleCommand, SaleResult } from "../gateways/salesContract";
+import { linePriceOf, type RecordSaleCommand, type SaleResult } from "../gateways/salesContract";
 import type { OfflineSnapshot } from "./contract";
 
 export const OFFLINE_QUEUED = {
@@ -41,8 +41,7 @@ function saleLines(command: RecordSaleCommand, snapshot: OfflineSnapshot) {
       stock_quantity: line.quantity,
       stock_unit: known.stock_unit,
       base_price: known.base_price,
-      unit_price: line.unit_price,
-      line_total: Math.round(Number(line.quantity) * line.unit_price),
+      ...linePriceOf(line),
       details: (line.details ?? []).map((d) => ({
         color: d.color ?? null,
         chassis_number: d.chassis_number ?? null,

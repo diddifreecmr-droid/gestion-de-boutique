@@ -3192,6 +3192,8 @@ export interface components {
       quantity?: string | null;
       /** Unit Price */
       unit_price?: number | null;
+      /** Line Total */
+      line_total?: number | null;
       /** Details */
       details?: components["schemas"]["DetailRequest"][] | null;
     };
@@ -3203,7 +3205,9 @@ export interface components {
       quantity: string;
       unit?: components["schemas"]["EntryUnit"] | null;
       /** Unit Price */
-      unit_price: number;
+      unit_price?: number | null;
+      /** Line Total */
+      line_total?: number | null;
     };
     /** LineResponse */
     LineResponse: {
@@ -3221,6 +3225,10 @@ export interface components {
       unit_price: number;
       /** Total */
       total: number;
+      /** Line Total */
+      line_total: number;
+      /** Line Total Entered */
+      line_total_entered: boolean;
       /** Fee Share */
       fee_share: number;
       /** Final Unit Cost */
@@ -3890,6 +3898,8 @@ export interface components {
       lines: components["schemas"]["LineRequest"][];
       /** Fees */
       fees?: components["schemas"]["FeeRequest"][];
+      /** Payments */
+      payments?: components["schemas"]["PurchasePaymentRequest"][];
       /** Purchase Date */
       purchase_date?: string | null;
       /** Location Id */
@@ -3954,6 +3964,18 @@ export interface components {
        */
       confirm_price_gap: boolean;
     };
+    /**
+     * PurchasePaymentRequest
+     * @description Acompte noté avec l'achat (T8), daté du jour d'achat.
+     */
+    PurchasePaymentRequest: {
+      /** Amount */
+      amount: number;
+      /** Mode Id */
+      mode_id: string;
+      /** Reference */
+      reference?: string | null;
+    };
     /** PurchaseResponse */
     PurchaseResponse: {
       /** Id */
@@ -3989,6 +4011,10 @@ export interface components {
       total: number;
       /** Paid */
       paid: number;
+      /** Paid Total */
+      paid_total: number;
+      /** Balance */
+      balance: number;
       /** Payment Status */
       payment_status: string;
       /** Payments */
@@ -4438,7 +4464,9 @@ export interface components {
       /** Quantity */
       quantity: string;
       /** Unit Price */
-      unit_price: number;
+      unit_price?: number | null;
+      /** Line Total */
+      line_total?: number | null;
       /** Details */
       details?: components["schemas"]["DetailRequest"][];
     };
@@ -4462,6 +4490,8 @@ export interface components {
       unit_price: number;
       /** Line Total */
       line_total: number;
+      /** Line Total Entered */
+      line_total_entered: boolean;
       /** Details */
       details: components["schemas"]["DetailResponse"][];
       /** Frozen Last Cost */

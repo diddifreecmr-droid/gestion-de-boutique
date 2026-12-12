@@ -2,7 +2,13 @@
  * Vente et reçu simulés (vitrine `/_ui`) : mêmes formes que `SaleResponse` et que le DTO de
  * reçu. Aucun coût : la vue simulée est celle du vendeur (clés de coût absentes).
  */
-import type { Receipt, RecordSaleCommand, SaleResult, SaleWarning } from "../salesContract";
+import {
+  linePriceOf,
+  type Receipt,
+  type RecordSaleCommand,
+  type SaleResult,
+  type SaleWarning,
+} from "../salesContract";
 import { LOCATIONS, PAYMENT_MODES } from "./seed";
 import { locationOf, paymentsOf } from "./saleRules";
 import { requireArticle, type World } from "./world";
@@ -45,8 +51,7 @@ export function saleOf(world: World, command: RecordSaleCommand, totals: Totals)
         stock_quantity: line.quantity,
         stock_unit: "UNIT",
         base_price: article.base_price,
-        unit_price: line.unit_price,
-        line_total: Number(line.quantity) * line.unit_price,
+        ...linePriceOf(line),
         details: (line.details ?? []).map((d) => ({
           color: d.color ?? null,
           chassis_number: d.chassis_number ?? null,

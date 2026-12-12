@@ -71,6 +71,26 @@ export function priceRequestStatus(request: PriceRequest): PriceRequestStatus {
 }
 
 /**
+ * Prix d'une ligne saisie : prix unitaire, ou total de ligne gardé tel quel (Textile v2, T3 ;
+ * le prix unitaire est alors dérivé, arrondi demi vers le haut). Ni l'un ni l'autre : erreur.
+ */
+export function linePriceOf(line: SaleLineInput): {
+  unit_price: number;
+  line_total: number;
+  line_total_entered: boolean;
+} {
+  const quantity = Number(line.quantity);
+  if (line.line_total !== null && line.line_total !== undefined) {
+    const unit = line.unit_price ?? Math.floor(line.line_total / quantity + 0.5);
+    return { unit_price: unit, line_total: line.line_total, line_total_entered: true };
+  }
+  if (line.unit_price === null || line.unit_price === undefined)
+    throw new Error("Ligne de vente sans prix unitaire ni total de ligne");
+  const total = Math.floor(quantity * line.unit_price + 0.5);
+  return { unit_price: line.unit_price, line_total: total, line_total_entered: false };
+}
+
+/**
  * Passerelle des ventes. Erreurs : `ApiError` (codes de specs § 6.2) ou `NetworkError`
  * (« Connexion nécessaire » ; aucune mise en file, `offline_capture` désactivé, TR-26).
  */

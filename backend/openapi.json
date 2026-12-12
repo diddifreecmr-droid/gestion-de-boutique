@@ -15787,6 +15787,17 @@
             ],
             "title": "Unit Price"
           },
+          "line_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Total"
+          },
           "details": {
             "anyOf": [
               {
@@ -15831,16 +15842,33 @@
             ]
           },
           "unit_price": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Unit Price"
+          },
+          "line_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Total"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "article_id",
-          "quantity",
-          "unit_price"
+          "quantity"
         ],
         "title": "LineRequest"
       },
@@ -15874,6 +15902,14 @@
             "type": "integer",
             "title": "Total"
           },
+          "line_total": {
+            "type": "integer",
+            "title": "Line Total"
+          },
+          "line_total_entered": {
+            "type": "boolean",
+            "title": "Line Total Entered"
+          },
           "fee_share": {
             "type": "integer",
             "title": "Fee Share"
@@ -15893,6 +15929,8 @@
           "stock_unit",
           "unit_price",
           "total",
+          "line_total",
+          "line_total_entered",
           "fee_share",
           "final_unit_cost"
         ],
@@ -17975,6 +18013,14 @@
             "maxItems": 20,
             "title": "Fees"
           },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/PurchasePaymentRequest"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Payments"
+          },
           "purchase_date": {
             "anyOf": [
               {
@@ -18233,6 +18279,39 @@
         ],
         "title": "PurchasePatch"
       },
+      "PurchasePaymentRequest": {
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "mode_id": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Mode Id"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "mode_id"
+        ],
+        "title": "PurchasePaymentRequest",
+        "description": "Acompte noté avec l'achat (T8), daté du jour d'achat."
+      },
       "PurchaseResponse": {
         "properties": {
           "id": {
@@ -18330,6 +18409,14 @@
             "type": "integer",
             "title": "Paid"
           },
+          "paid_total": {
+            "type": "integer",
+            "title": "Paid Total"
+          },
+          "balance": {
+            "type": "integer",
+            "title": "Balance"
+          },
           "payment_status": {
             "type": "string",
             "title": "Payment Status"
@@ -18409,6 +18496,8 @@
           "fees_total",
           "total",
           "paid",
+          "paid_total",
+          "balance",
           "payment_status",
           "payments",
           "status",
@@ -19754,8 +19843,26 @@
             "title": "Quantity"
           },
           "unit_price": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Unit Price"
+          },
+          "line_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Total"
           },
           "details": {
             "items": {
@@ -19770,8 +19877,7 @@
         "type": "object",
         "required": [
           "article_id",
-          "quantity",
-          "unit_price"
+          "quantity"
         ],
         "title": "SaleLineRequest"
       },
@@ -19819,6 +19925,10 @@
           "line_total": {
             "type": "integer",
             "title": "Line Total"
+          },
+          "line_total_entered": {
+            "type": "boolean",
+            "title": "Line Total Entered"
           },
           "details": {
             "items": {
@@ -19883,6 +19993,7 @@
           "base_price",
           "unit_price",
           "line_total",
+          "line_total_entered",
           "details"
         ],
         "title": "SaleLineResponse"

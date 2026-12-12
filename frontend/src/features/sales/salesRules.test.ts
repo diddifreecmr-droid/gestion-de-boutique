@@ -142,6 +142,7 @@ describe("contrat et messages", () => {
       base_price: 1,
       unit_price: 1,
       line_total: 1,
+      line_total_entered: false,
       details: [],
     };
     expect(ownerCosts("seller", line)).toBeNull();

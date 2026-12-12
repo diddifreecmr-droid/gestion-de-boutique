@@ -2,7 +2,11 @@
  * Vente Textile enregistrée par le faux serveur (tests seulement) : stock retiré au dixième
  * (QC-3), total au franc (demi vers le haut), aucun coût (vue de l'employé, TR-05).
  */
-import type { RecordSaleCommand, SaleResult } from "../core/gateways/salesContract";
+import {
+  linePriceOf,
+  type RecordSaleCommand,
+  type SaleResult,
+} from "../core/gateways/salesContract";
 import { metersText, piecesTenths, tenthsValue, toTenths } from "../features/sales/textile";
 
 type CommandLine = RecordSaleCommand["lines"][number];
@@ -45,10 +49,11 @@ export function saleResult(
     const article = byId.get(line.article_id);
     if (article === undefined) throw new Error("Faux serveur : article de la vente");
     const tenths = removedBy(article, line);
+    const price = linePriceOf(line);
     const total =
       line.sale_mode === "meter"
-        ? Math.floor((tenths * line.unit_price + 5) / 10)
-        : Number(line.quantity) * line.unit_price;
+        ? Math.floor((tenths * price.unit_price + 5) / 10)
+        : Number(line.quantity) * price.unit_price;
     return {
       article_id: article.id,
       article_name: article.name,
@@ -57,8 +62,9 @@ export function saleResult(
       stock_quantity: tenthsValue(tenths),
       stock_unit: "METER",
       base_price: article.base_price,
-      unit_price: line.unit_price,
-      line_total: total,
+      unit_price: price.unit_price,
+      line_total: price.line_total_entered ? price.line_total : total,
+      line_total_entered: price.line_total_entered,
       details: [],
     };
   });

@@ -11,7 +11,7 @@ import type {
   SaleReturnCommand,
   SaleReturns,
 } from "../core/gateways/returnsContract";
-import type { SaleResult } from "../core/gateways/salesContract";
+import { linePriceOf, type SaleResult } from "../core/gateways/salesContract";
 import { businessDay } from "../features/sales/buildCommand";
 import { apiError, json, type Call } from "./fakeApi";
 import { NOW, TODAY } from "./salesFixtures";
@@ -152,7 +152,7 @@ export async function recordReturn(
   if (body.exchange !== null && body.exchange !== undefined) {
     const { sale: wanted, mode_id } = body.exchange;
     refund = max > 0 ? { amount: max, mode_id, refunded_on: TODAY } : null;
-    const total = wanted.lines.reduce((s, l) => s + Number(l.quantity) * l.unit_price, 0);
+    const total = wanted.lines.reduce((s, l) => s + linePriceOf(l).line_total, 0);
     const applied = Math.min(max, total);
     const avoir = { mode_id, amount: applied, reference: `Échange ${sale.number}` };
     const payments = [...(wanted.payments ?? []), ...(applied > 0 ? [avoir] : [])];

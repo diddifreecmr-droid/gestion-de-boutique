@@ -3,7 +3,7 @@
  * `ApiError` au code et aux `details` du contrat, jamais un succès partiel.
  */
 import { ApiError } from "../../api/errors";
-import type { RecordSaleCommand, SaleWarning } from "../salesContract";
+import { linePriceOf, type RecordSaleCommand, type SaleWarning } from "../salesContract";
 import { LOCATIONS } from "./seed";
 import { requireArticle, type World } from "./world";
 
@@ -17,7 +17,10 @@ function quantityOf(text: string): number {
 }
 
 export function saleTotal(command: RecordSaleCommand): number {
-  return command.lines.reduce((sum, line) => sum + quantityOf(line.quantity) * line.unit_price, 0);
+  return command.lines.reduce((sum, line) => {
+    quantityOf(line.quantity);
+    return sum + linePriceOf(line).line_total;
+  }, 0);
 }
 
 /** Paiements du corps (facultatifs dans le contrat : absents = aucun). */
@@ -36,7 +39,8 @@ export function checkShape(command: RecordSaleCommand): void {
   if (command.lines.length === 0) invalid("La vente n'a aucune ligne", "lines");
   locationOf(command);
   command.lines.forEach((line) => {
-    if (!Number.isSafeInteger(line.unit_price) || line.unit_price < 1) {
+    const price = line.line_total ?? line.unit_price;
+    if (price === null || price === undefined || !Number.isSafeInteger(price) || price < 1) {
       invalid("Le prix doit être un entier positif", "unit_price");
     }
   });

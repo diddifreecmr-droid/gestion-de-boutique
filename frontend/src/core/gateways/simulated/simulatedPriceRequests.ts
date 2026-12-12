@@ -7,7 +7,13 @@
  * sous le minimum passe avec un avertissement et une demande → `PRICE_APPROVAL_DISABLED`.
  */
 import { ApiError } from "../../api/errors";
-import type { PriceRequest, RecordSaleCommand, SalesGateway, SaleWarning } from "../salesContract";
+import {
+  linePriceOf,
+  type PriceRequest,
+  type RecordSaleCommand,
+  type SalesGateway,
+  type SaleWarning,
+} from "../salesContract";
 import { GAROUA } from "./seed";
 import { reach, requireArticle, type World } from "./world";
 
@@ -149,8 +155,9 @@ export function checkApproval(world: World, shopId: string, command: RecordSaleC
   let covered = false;
   command.lines.forEach((line, index) => {
     const article = requireArticle(world, line.article_id);
-    if (line.unit_price >= article.min_price) return;
-    const why = asked ? problem(world, shopId, command, article.id, line.unit_price) : null;
+    const { unit_price } = linePriceOf(line);
+    if (unit_price >= article.min_price) return;
+    const why = asked ? problem(world, shopId, command, article.id, unit_price) : null;
     covered = asked && why === null;
     if (covered) return;
     throw new ApiError(422, "PRICE_BELOW_MINIMUM", "Prix inférieur au minimum", {
@@ -174,7 +181,7 @@ export function minimumWarnings(
     return [];
   return command.lines.flatMap((line, index) => {
     const article = requireArticle(world, line.article_id);
-    if (line.unit_price >= article.min_price) return [];
+    if (linePriceOf(line).unit_price >= article.min_price) return [];
     const min = String(article.min_price).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     return [
       {
