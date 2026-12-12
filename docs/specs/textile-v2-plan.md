@@ -40,3 +40,11 @@ suite complète `uv run pytest` verte à chaque tâche.
 |---|---|---|
 | Q1 | E2E `/v2` : vente comptant, crédit + acompte, versement, arrivage | à faire |
 | Q2 | Revue visuelle écran par écran contre Figma | à faire |
+
+## Prêt-à-porter (après validation de la v2 Textile)
+
+| # | Tâche | Parcours | État |
+|---|---|---|---|
+| P1 | Page Figma « Écrans — Prêt-à-porter » : Nouvelle vente, Stock, Arrivage en violet | pret-a-porter | à faire (conception, en parallèle) |
+| P2 | v2 paramétrable par profil (`textile \| apparel`) : thème, vocabulaire, unité de quantité | pret-a-porter | à faire (après Q2) |
+| P3 | Champ « Détail » de ligne (serveur si absent + v2) | pret-a-porter | à faire |
