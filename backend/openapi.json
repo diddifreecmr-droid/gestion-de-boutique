@@ -6629,6 +6629,22 @@
             }
           },
           {
+            "name": "flagged",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Flagged"
+            }
+          },
+          {
             "name": "q",
             "in": "query",
             "required": false,
@@ -7049,6 +7065,94 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CancelSaleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-module": "sales"
+      }
+    },
+    "/api/v1/shops/{shop_id}/sales/{sale_id}/cancel-flag": {
+      "post": {
+        "tags": [
+          "sales"
+        ],
+        "summary": "Flag Cancel",
+        "operationId": "flag_cancel_api_v1_shops__shop_id__sales__sale_id__cancel_flag_post",
+        "parameters": [
+          {
+            "name": "sale_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sale Id"
+            }
+          },
+          {
+            "name": "shop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shop Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "title": "X-Device-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelFlagRequest"
               }
             }
           }
@@ -9306,6 +9410,111 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StatementResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-module": "receivables"
+      }
+    },
+    "/api/v1/shops/{shop_id}/customers/{customer_id}/payments": {
+      "post": {
+        "tags": [
+          "receivables"
+        ],
+        "summary": "Record Customer Payment",
+        "operationId": "record_customer_payment_api_v1_shops__shop_id__customers__customer_id__payments_post",
+        "parameters": [
+          {
+            "name": "customer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Customer Id"
+            }
+          },
+          {
+            "name": "shop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shop Id"
+            }
+          },
+          {
+            "name": "x-captured-at",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Captured-At"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "title": "X-Device-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerPaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerPaymentResponse"
                 }
               }
             }
@@ -11954,6 +12163,45 @@
         ],
         "title": "Body_upload_attachment"
       },
+      "CancelFlagRequest": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CancelFlagRequest",
+        "description": "B3 : signaler une vente annulée (motif facultatif) ; corps `{}` accepté."
+      },
+      "CancelFlagsBlock": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "amount"
+        ],
+        "title": "CancelFlagsBlock",
+        "description": "Ventes signalées annulées datées de la période (B3) : exclues des autres chiffres."
+      },
       "CancelSaleRequest": {
         "properties": {
           "reason": {
@@ -12473,6 +12721,156 @@
         ],
         "title": "CustomerPatch"
       },
+      "CustomerPaymentAllocationResponse": {
+        "properties": {
+          "receivable_id": {
+            "type": "string",
+            "title": "Receivable Id"
+          },
+          "sale_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Number"
+          },
+          "installment_id": {
+            "type": "string",
+            "title": "Installment Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receivable_id",
+          "sale_number",
+          "installment_id",
+          "number",
+          "amount",
+          "remaining"
+        ],
+        "title": "CustomerPaymentAllocationResponse"
+      },
+      "CustomerPaymentRequest": {
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "mode_id": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Mode Id"
+          },
+          "paid_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid On"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "order_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "mode_id"
+        ],
+        "title": "CustomerPaymentRequest",
+        "description": "T11/T12 : versement réparti sur les crédits du client, du plus ancien au plus récent."
+      },
+      "CustomerPaymentResponse": {
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "title": "Payment Id"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerPaymentAllocationResponse"
+            },
+            "type": "array",
+            "title": "Allocations"
+          },
+          "remaining_total": {
+            "type": "integer",
+            "title": "Remaining Total"
+          },
+          "collected_by": {
+            "type": "string",
+            "title": "Collected By"
+          },
+          "order_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payment_id",
+          "amount",
+          "allocations",
+          "remaining_total",
+          "collected_by",
+          "order_note"
+        ],
+        "title": "CustomerPaymentResponse"
+      },
       "CustomerRef": {
         "properties": {
           "id": {
@@ -12802,6 +13200,9 @@
           },
           "alerts": {
             "$ref": "#/components/schemas/AlertsBlock"
+          },
+          "cancel_flags": {
+            "$ref": "#/components/schemas/CancelFlagsBlock"
           }
         },
         "type": "object",
@@ -12813,7 +13214,8 @@
           "receivables",
           "stock",
           "trucks",
-          "alerts"
+          "alerts",
+          "cancel_flags"
         ],
         "title": "DashboardResponse"
       },
@@ -15384,6 +15786,50 @@
               }
             ],
             "title": "Cancel Reason"
+          },
+          "collected_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected By"
+          },
+          "order_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Note"
+          },
+          "sale_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Number"
+          },
+          "customer_payment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Payment Id"
           }
         },
         "type": "object",
@@ -19617,6 +20063,38 @@
         ],
         "title": "RoleResponse"
       },
+      "SaleCancelFlagResponse": {
+        "properties": {
+          "flagged_by": {
+            "type": "string",
+            "title": "Flagged By"
+          },
+          "flagged_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Flagged At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "flagged_by",
+          "flagged_at",
+          "reason"
+        ],
+        "title": "SaleCancelFlagResponse",
+        "description": "Signalement d'annulation du vendeur (B3) : la vente reste `valid`, hors chiffres."
+      },
       "SaleCancellationResponse": {
         "properties": {
           "cancelled_at": {
@@ -20494,6 +20972,16 @@
               }
             ]
           },
+          "cancel_flag": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaleCancelFlagResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created_by": {
             "type": "string",
             "title": "Created By"
@@ -20557,6 +21045,7 @@
           "note",
           "stock_to_verify",
           "cancellation",
+          "cancel_flag",
           "created_by",
           "device_id",
           "captured_at",
@@ -21671,6 +22160,39 @@
           "balance_after": {
             "type": "integer",
             "title": "Balance After"
+          },
+          "sale_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Number"
+          },
+          "collected_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected By"
+          },
+          "order_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Note"
           }
         },
         "type": "object",

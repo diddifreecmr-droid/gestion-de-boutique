@@ -1076,6 +1076,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/shops/{shop_id}/sales/{sale_id}/cancel-flag": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Flag Cancel */
+    post: operations["flag_cancel_api_v1_shops__shop_id__sales__sale_id__cancel_flag_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/shops/{shop_id}/sales/{sale_id}/error-reports": {
     parameters: {
       query?: never;
@@ -1416,6 +1433,23 @@ export interface paths {
     get: operations["get_statement_api_v1_shops__shop_id__customers__customer_id__statement_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/shops/{shop_id}/customers/{customer_id}/payments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Record Customer Payment */
+    post: operations["record_customer_payment_api_v1_shops__shop_id__customers__customer_id__payments_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2074,6 +2108,24 @@ export interface components {
       /** Id */
       id?: string | null;
     };
+    /**
+     * CancelFlagRequest
+     * @description B3 : signaler une vente annulée (motif facultatif) ; corps `{}` accepté.
+     */
+    CancelFlagRequest: {
+      /** Reason */
+      reason?: string | null;
+    };
+    /**
+     * CancelFlagsBlock
+     * @description Ventes signalées annulées datées de la période (B3) : exclues des autres chiffres.
+     */
+    CancelFlagsBlock: {
+      /** Count */
+      count: number;
+      /** Amount */
+      amount: number;
+    };
     /** CancelSaleRequest */
     CancelSaleRequest: {
       /** Reason */
@@ -2213,6 +2265,52 @@ export interface components {
       /** Note */
       note?: string | null;
     };
+    /** CustomerPaymentAllocationResponse */
+    CustomerPaymentAllocationResponse: {
+      /** Receivable Id */
+      receivable_id: string;
+      /** Sale Number */
+      sale_number: string | null;
+      /** Installment Id */
+      installment_id: string;
+      /** Number */
+      number: string;
+      /** Amount */
+      amount: number;
+      /** Remaining */
+      remaining: number;
+    };
+    /**
+     * CustomerPaymentRequest
+     * @description T11/T12 : versement réparti sur les crédits du client, du plus ancien au plus récent.
+     */
+    CustomerPaymentRequest: {
+      /** Amount */
+      amount: number;
+      /** Mode Id */
+      mode_id: string;
+      /** Paid On */
+      paid_on?: string | null;
+      /** Reference */
+      reference?: string | null;
+      /** Order Note */
+      order_note?: string | null;
+    };
+    /** CustomerPaymentResponse */
+    CustomerPaymentResponse: {
+      /** Payment Id */
+      payment_id: string;
+      /** Amount */
+      amount: number;
+      /** Allocations */
+      allocations: components["schemas"]["CustomerPaymentAllocationResponse"][];
+      /** Remaining Total */
+      remaining_total: number;
+      /** Collected By */
+      collected_by: string;
+      /** Order Note */
+      order_note: string | null;
+    };
     /** CustomerRef */
     CustomerRef: {
       /** Id */
@@ -2305,6 +2403,7 @@ export interface components {
       stock: components["schemas"]["StockBlock"];
       trucks: components["schemas"]["TrucksBlock"] | null;
       alerts: components["schemas"]["AlertsBlock"];
+      cancel_flags: components["schemas"]["CancelFlagsBlock"];
     };
     /** DayMarginOut */
     DayMarginOut: {
@@ -3077,6 +3176,14 @@ export interface components {
       cancelled_by: string | null;
       /** Cancel Reason */
       cancel_reason: string | null;
+      /** Collected By */
+      collected_by?: string | null;
+      /** Order Note */
+      order_note?: string | null;
+      /** Sale Number */
+      sale_number?: string | null;
+      /** Customer Payment Id */
+      customer_payment_id?: string | null;
     };
     /** InstallmentResultResponse */
     InstallmentResultResponse: {
@@ -4403,6 +4510,21 @@ export interface components {
       /** Label */
       label: string;
     };
+    /**
+     * SaleCancelFlagResponse
+     * @description Signalement d'annulation du vendeur (B3) : la vente reste `valid`, hors chiffres.
+     */
+    SaleCancelFlagResponse: {
+      /** Flagged By */
+      flagged_by: string;
+      /**
+       * Flagged At
+       * Format: date-time
+       */
+      flagged_at: string;
+      /** Reason */
+      reason: string | null;
+    };
     /** SaleCancellationResponse */
     SaleCancellationResponse: {
       /**
@@ -4649,6 +4771,7 @@ export interface components {
       /** Stock To Verify */
       stock_to_verify: boolean;
       cancellation: components["schemas"]["SaleCancellationResponse"] | null;
+      cancel_flag: components["schemas"]["SaleCancelFlagResponse"] | null;
       /** Created By */
       created_by: string;
       /** Device Id */
@@ -4997,6 +5120,12 @@ export interface components {
       cancelled: boolean;
       /** Balance After */
       balance_after: number;
+      /** Sale Number */
+      sale_number?: string | null;
+      /** Collected By */
+      collected_by?: string | null;
+      /** Order Note */
+      order_note?: string | null;
     };
     /** StatementResponse */
     StatementResponse: {
@@ -8176,6 +8305,7 @@ export interface operations {
         payment_mode_id?: string | null;
         kind?: components["schemas"]["SaleKind"] | null;
         payment_family?: components["schemas"]["PaymentModeFamily"] | null;
+        flagged?: boolean | null;
         q?: string | null;
         cursor?: string | null;
         limit?: number | null;
@@ -8340,6 +8470,45 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["CancelSaleRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaleResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  flag_cancel_api_v1_shops__shop_id__sales__sale_id__cancel_flag_post: {
+    parameters: {
+      query?: never;
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        sale_id: string;
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CancelFlagRequest"];
       };
     };
     responses: {
@@ -9328,6 +9497,46 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["StatementResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  record_customer_payment_api_v1_shops__shop_id__customers__customer_id__payments_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "x-captured-at"?: string | null;
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        customer_id: string;
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CustomerPaymentRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerPaymentResponse"];
         };
       };
       /** @description Validation Error */
