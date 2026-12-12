@@ -89,6 +89,7 @@ export function dashboardBody(overrides: Partial<Dashboard> = {}): Dashboard {
     },
     trucks: { trucks: LOT_2, transport_expenses: LOT_2 },
     alerts: { error_reports: 2, price_requests: 1 },
+    cancel_flags: { count: 0, amount: 0 },
     ...overrides,
   };
 }

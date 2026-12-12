@@ -98,6 +98,7 @@ export function saleResult(
     note: null,
     stock_to_verify: false,
     cancellation: null,
+    cancel_flag: null,
     created_by: "seller",
     device_id: "test",
     captured_at: at,

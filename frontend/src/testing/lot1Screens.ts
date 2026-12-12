@@ -115,6 +115,7 @@ export function customerSale(overrides: Partial<CustomerSale> = {}): CustomerSal
     note: null,
     stock_to_verify: false,
     cancellation: null,
+    cancel_flag: null,
     created_by: SELLER_ID,
     device_id: "dev-1",
     captured_at: "2026-10-01T10:00:00Z",

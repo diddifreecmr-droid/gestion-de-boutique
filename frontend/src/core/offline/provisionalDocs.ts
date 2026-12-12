@@ -93,6 +93,7 @@ export function provisionalSale(
     note: command.note ?? null,
     stock_to_verify: false,
     cancellation: null,
+    cancel_flag: null,
     created_by: "",
     device_id: doc.deviceId,
     captured_at: at,

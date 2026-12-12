@@ -73,6 +73,7 @@ export function saleOf(world: World, command: RecordSaleCommand, totals: Totals)
     note: command.note ?? null,
     stock_to_verify: false,
     cancellation: null,
+    cancel_flag: null,
     created_by: "vitrine",
     device_id: "vitrine",
     captured_at: totals.at,
