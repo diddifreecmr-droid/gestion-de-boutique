@@ -18,6 +18,7 @@ import { RoleHome } from "./RoleHome";
 import { SectionPage } from "./SectionPage";
 import { ShopPicker } from "./ShopPicker";
 import { ShopShell } from "./ShopShell";
+import { v2Routes } from "../v2/routes";
 
 /** Chemin de la vitrine des composants (design-system.md § 9.2-5). */
 export const UI_SHOWCASE_PATH = "/_ui";
@@ -77,6 +78,8 @@ export const appRoutes: RouteObject[] = [
           { path: ":section", element: <SectionPage />, errorElement: <ModuleErrorPage /> },
         ],
       },
+      // Interface Textile v2, à côté de la v1 (docs/specs/textile-v2-spec.md § 2).
+      ...v2Routes,
     ],
   },
   ...devRoutes,

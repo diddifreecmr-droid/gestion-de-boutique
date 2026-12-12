@@ -1,0 +1,37 @@
+import type { RouteObject } from "react-router";
+import type { AppProfileDefinition } from "../../config/app-profile";
+import { configuredAppProfile } from "../core/app/appProfile";
+import { V2CreditPage } from "./credit/V2CreditPage";
+import { V2DashboardPage } from "./dashboard/V2DashboardPage";
+import { V2HomePage } from "./home/V2HomePage";
+import { V2MorePage } from "./more/V2MorePage";
+import { V2NewSalePage } from "./sale/V2NewSalePage";
+import { V2SalesPage } from "./sales/V2SalesPage";
+import { V2StockPage } from "./stock/V2StockPage";
+import { V2Shell } from "./shell/V2Shell";
+import { V2_ROOT, V2_SEGMENTS } from "./shell/v2Paths";
+
+/**
+ * Routes de l'interface Textile v2 (à placer sous `RequireSession`). Servies seulement au build
+ * textile, ou en mode générique (dev, tests) ; jamais dans les builds motos et prêt-à-porter.
+ */
+export function v2RoutesFor(appProfile: AppProfileDefinition | null): RouteObject[] {
+  if (appProfile !== null && appProfile.code !== "textile") return [];
+  return [
+    {
+      path: V2_ROOT,
+      element: <V2Shell />,
+      children: [
+        { index: true, element: <V2HomePage /> },
+        { path: V2_SEGMENTS.sales, element: <V2SalesPage /> },
+        { path: V2_SEGMENTS.newSale, element: <V2NewSalePage /> },
+        { path: V2_SEGMENTS.stock, element: <V2StockPage /> },
+        { path: V2_SEGMENTS.credit, element: <V2CreditPage /> },
+        { path: V2_SEGMENTS.more, element: <V2MorePage /> },
+        { path: V2_SEGMENTS.dashboard, element: <V2DashboardPage /> },
+      ],
+    },
+  ];
+}
+
+export const v2Routes: RouteObject[] = v2RoutesFor(configuredAppProfile);

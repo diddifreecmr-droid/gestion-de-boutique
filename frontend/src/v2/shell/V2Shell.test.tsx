@@ -1,0 +1,101 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { apparelShop, type ShopRole } from "../../testing/apparelShop";
+import { axeViolations } from "../../testing/axe";
+import { json, meBody, ROUTES, SHOP_A, tokenBody } from "../../testing/fakeApi";
+import { renderApp } from "../../testing/renderApp";
+
+const nav = () => within(screen.getByRole("navigation", { name: "Navigation principale" }));
+const header = () => within(screen.getByRole("banner"));
+
+function openTextile(role: ShopRole, path = `/v2/s/${SHOP_A}`) {
+  return renderApp(path, apparelShop("textile", role));
+}
+
+describe("coquille v2 — en-tête et barre du bas (Figma 02 Accueil)", () => {
+  it.each<ShopRole>(["owner", "seller"])("%s : mêmes onglets, Accueil allumé", async (role) => {
+    const { container } = openTextile(role);
+    expect(await screen.findByRole("heading", { level: 1, name: "Accueil" })).toBeVisible();
+    expect(
+      nav()
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Accueil", "Ventes", "Stock", "Créances", "Plus"]);
+    expect(nav().getByRole("link", { name: "Accueil" })).toHaveAttribute("aria-current", "page");
+    expect(header().getByText("Mode Maroua")).toBeVisible();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("aucune cloche : « Compte » est le seul bouton de l'en-tête", async () => {
+    openTextile("seller");
+    await screen.findByRole("heading", { name: "Accueil" });
+    expect(
+      header()
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label")),
+    ).toEqual(["Mon compte"]);
+    expect(screen.queryByRole("button", { name: /Alertes/ })).toBeNull();
+  });
+
+  it("un onglet ouvre son écran et s'allume ; Nouvelle vente allume Ventes", async () => {
+    const { user, router } = openTextile("seller");
+    await user.click(await screen.findByRole("link", { name: "Créances" }));
+    expect(router.state.location.pathname).toBe(`/v2/s/${SHOP_A}/creances`);
+    expect(screen.getByRole("heading", { name: "Créances" })).toBeVisible();
+    expect(nav().getByRole("link", { name: "Créances" })).toHaveAttribute("aria-current", "page");
+    expect(nav().getByRole("link", { name: "Accueil" })).not.toHaveAttribute("aria-current");
+    await router.navigate(`/v2/s/${SHOP_A}/vente/nouvelle`);
+    expect(await screen.findByRole("heading", { name: "Nouvelle vente" })).toBeVisible();
+    expect(nav().getByRole("link", { name: "Ventes" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("« Compte » ouvre l'écran de compte existant", async () => {
+    const { user, router } = openTextile("seller");
+    await screen.findByRole("heading", { name: "Accueil" });
+    await user.click(header().getByRole("button", { name: "Mon compte" }));
+    expect(router.state.location.pathname).toBe(`/s/${SHOP_A}/compte`);
+  });
+});
+
+describe("coquille v2 — tableau de bord réservé au gérant", () => {
+  it("gérant : tableau de bord affiché, onglet Plus allumé", async () => {
+    openTextile("owner", `/v2/s/${SHOP_A}/tableau-de-bord`);
+    expect(await screen.findByRole("heading", { name: "Tableau de bord" })).toBeVisible();
+    expect(nav().getByRole("link", { name: "Plus" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("vendeur : renvoyé à l'accueil v2", async () => {
+    const { router } = openTextile("seller", `/v2/s/${SHOP_A}/tableau-de-bord`);
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(`/v2/s/${SHOP_A}`);
+    });
+    expect(await screen.findByRole("heading", { name: "Accueil" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Tableau de bord" })).toBeNull();
+  });
+});
+
+describe("coquille v2 — boutiques refusées", () => {
+  it("boutique Prêt-à-porter : écran d'erreur clair, pas de barre du bas", async () => {
+    renderApp(`/v2/s/${SHOP_A}`, apparelShop("apparel", "owner"));
+    expect(
+      await screen.findByRole("heading", { name: "Boutique non prise en charge" }),
+    ).toBeVisible();
+    expect(screen.getByText(/réservée aux boutiques Textile/)).toBeVisible();
+    expect(screen.queryByRole("navigation", { name: "Navigation principale" })).toBeNull();
+  });
+
+  it("boutique Motos (profil par défaut) : même refus", async () => {
+    renderApp(`/v2/s/${SHOP_A}`, {
+      [ROUTES.refresh]: json(200, tokenBody("t1")),
+      [ROUTES.me]: json(200, meBody()),
+    });
+    expect(
+      await screen.findByRole("heading", { name: "Boutique non prise en charge" }),
+    ).toBeVisible();
+  });
+
+  it("boutique dont on n'est pas membre : « Page introuvable »", async () => {
+    renderApp(`/v2/s/inconnue`, apparelShop("textile", "owner"));
+    expect(await screen.findByRole("heading", { name: "Page introuvable" })).toBeVisible();
+  });
+});
