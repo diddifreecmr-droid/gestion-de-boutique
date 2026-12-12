@@ -1,7 +1,7 @@
 # Parcours — Stock (Textile)
 
 Décidé avec le client le 2026-12-12. Maquettes : Figma « Gestion de boutique — Textile », page
-« Écrans — Textile », cadre **Parcours — Stock** ; écran de référence **05 Stock** (nœud `12:385`).
+« Écrans — Textile », cadre **Parcours — Stock** (nœud `45:1813`) ; écran de référence **05 Stock** (nœud `12:385`).
 Fichier : https://www.figma.com/design/2xutM8bYzuZth76XGofYq5
 
 > Statut : **décidé, pas encore codé.** Même logique que Nouvelle vente (fenêtre de recherche,
