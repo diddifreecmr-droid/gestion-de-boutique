@@ -13,7 +13,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 | B3 | Signalement d'annulation (`cancel-flag`), exclu de Vendu / Encaissé / marge, bloc tableau de bord | T6, T15 | à faire |
 | B4 | Arrivage : `line_total` (prix du lot) et `payments[]` à la création | T8 | fait (e0baaef) |
 | B5 | Solde fournisseur + paiement fournisseur réparti | T18 | à faire |
-| B6 | Versement client réparti + `order_note` | T11, T12 | à faire |
+| B6 | Versement client réparti + `order_note` | T11, T12 | fait (256741d) |
 | B7 | Aperçu d'inventaire ancien → nouveau | T9 | à faire |
 | B8 | Dépense sans catégorie (« Divers ») | T16 | à faire |
 | B9 | Tableau de bord : par vendeur, tissus les plus vendus | T15 | à faire |
