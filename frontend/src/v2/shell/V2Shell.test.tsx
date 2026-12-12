@@ -52,11 +52,12 @@ describe("coquille v2 — en-tête et barre du bas (Figma 02 Accueil)", () => {
     expect(screen.queryByText("Mode Maroua")).toBeNull();
   });
 
-  it("« Compte » ouvre l'écran de compte existant", async () => {
+  it("« Compte » ouvre « Mon compte » v2 (parcours Plus, P10)", async () => {
     const { user, router } = openTextile("seller");
     await screen.findByRole("heading", { name: "Accueil" });
     await user.click(header().getByRole("button", { name: "Mon compte" }));
-    expect(router.state.location.pathname).toBe(`/s/${SHOP_A}/compte`);
+    expect(router.state.location.pathname).toBe(`/v2/s/${SHOP_A}/plus/compte`);
+    expect(await screen.findByRole("heading", { name: "Mon compte" })).toBeVisible();
   });
 });
 

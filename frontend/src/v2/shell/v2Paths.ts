@@ -12,6 +12,12 @@ export const V2_SEGMENTS = {
   stockNewArticle: "stock/nouvel-article",
   credit: "creances",
   more: "plus",
+  moreSuppliers: "plus/fournisseurs",
+  moreExpenses: "plus/depenses",
+  moreSettings: "plus/reglages",
+  moreShop: "plus/reglages/boutique",
+  moreSellers: "plus/reglages/vendeurs",
+  account: "plus/compte",
   dashboard: "tableau-de-bord",
 } as const;
 

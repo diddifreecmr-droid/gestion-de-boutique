@@ -4,6 +4,7 @@ import { configuredAppProfile } from "../core/app/appProfile";
 import { V2CreditPage } from "./credit/V2CreditPage";
 import { V2DashboardPage } from "./dashboard/V2DashboardPage";
 import { V2HomePage } from "./home/V2HomePage";
+import { moreRoutes } from "./more/moreRoutes";
 import { V2MorePage } from "./more/V2MorePage";
 import { V2NewSalePage } from "./sale/V2NewSalePage";
 import { V2SalesPage } from "./sales/V2SalesPage";
@@ -33,7 +34,7 @@ export function v2RoutesFor(appProfile: AppProfileDefinition | null): RouteObjec
         { path: V2_SEGMENTS.stockInventory, element: <V2StockInventoryPage /> },
         { path: V2_SEGMENTS.stockNewArticle, element: <V2NewArticlePage /> },
         { path: V2_SEGMENTS.credit, element: <V2CreditPage /> },
-        { path: V2_SEGMENTS.more, element: <V2MorePage /> },
+        { path: V2_SEGMENTS.more, element: <V2MorePage />, children: moreRoutes },
         { path: V2_SEGMENTS.dashboard, element: <V2DashboardPage /> },
       ],
     },
