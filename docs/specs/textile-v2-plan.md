@@ -8,7 +8,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 
 | # | Tâche | Exigences | État |
 |---|---|---|---|
-| B1 | Famille de mode de paiement (`family`), mode « Mobile Money » Textile, filtre `payment_family` | T2 | à faire |
+| B1 | Famille de mode de paiement (`family`), mode « Mobile Money » Textile, filtre `payment_family` | T2 | fait (5d7e5a5) |
 | B2 | `line_total` exact sur les lignes de vente | T3 | à faire |
 | B3 | Signalement d'annulation (`cancel-flag`), exclu de Vendu / Encaissé / marge, bloc tableau de bord | T6, T15 | à faire |
 | B4 | Arrivage : `line_total` (prix du lot) et `payments[]` à la création | T8 | à faire |
