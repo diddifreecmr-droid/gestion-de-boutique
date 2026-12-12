@@ -32,7 +32,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 | F7 | Stock : inventaire | stock | à faire (après B7) |
 | F8 | Créances vendeur et gérant | creances | à faire (après B6) |
 | F9 | Tableau de bord téléphone + ordinateur, dépenses | tableau-de-bord | à faire (après B3, B8, B9) |
-| F10 | Plus : fournisseurs, dépenses, réglages, vendeurs, compte | plus | à faire (après B5) |
+| F10 | Plus : fournisseurs, dépenses, réglages, vendeurs, compte | plus | fait (3f2909e) |
 
 ## Contrôle (@qa)
 
