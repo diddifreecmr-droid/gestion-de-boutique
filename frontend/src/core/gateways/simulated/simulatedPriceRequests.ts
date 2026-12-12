@@ -12,7 +12,6 @@ import {
   type PriceRequest,
   type RecordSaleCommand,
   type SalesGateway,
-  type SaleWarning,
 } from "../salesContract";
 import { GAROUA } from "./seed";
 import { reach, requireArticle, type World } from "./world";
@@ -169,33 +168,4 @@ export function checkApproval(world: World, shopId: string, command: RecordSaleC
     });
   });
   return covered;
-}
-
-/** Accord non exigé : un avertissement par ligne d'un vendeur sous le minimum (comme l'API). */
-export function minimumWarnings(
-  world: World,
-  shopId: string,
-  command: RecordSaleCommand,
-): SaleWarning[] {
-  if (world.options.roleIn(shopId) === "owner" || world.settings.minPriceRequiresApproval)
-    return [];
-  return command.lines.flatMap((line, index) => {
-    const article = requireArticle(world, line.article_id);
-    if (linePriceOf(line).unit_price >= article.min_price) return [];
-    const min = String(article.min_price).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-    return [
-      {
-        code: "PRICE_BELOW_MINIMUM",
-        message: `Prix inférieur au minimum de ${min} FCFA`,
-        details: { article_id: article.id, line: index + 1, min_price: article.min_price },
-      },
-    ];
-  });
-}
-
-/** La vente enregistrée consomme la demande (usage unique). */
-export function consumeApproval(world: World, command: RecordSaleCommand, saleId: string): void {
-  const id = command.price_request_id;
-  const request = id === null || id === undefined ? undefined : world.priceRequests.get(id);
-  if (request !== undefined) world.priceRequests.set(request.id, { ...request, sale_id: saleId });
 }

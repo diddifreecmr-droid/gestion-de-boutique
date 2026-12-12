@@ -17,12 +17,8 @@ import {
   paymentsOf,
   saleTotal,
 } from "./saleRules";
-import {
-  checkApproval,
-  minimumWarnings,
-  consumeApproval,
-  createSimulatedPriceRequests,
-} from "./simulatedPriceRequests";
+import { checkApproval, createSimulatedPriceRequests } from "./simulatedPriceRequests";
+import { consumeApproval, minimumWarnings } from "./simulatedSaleMinimum";
 import { reach, requireArticle, saleNumber, type World } from "./world";
 
 function unavailable(what: string): never {
