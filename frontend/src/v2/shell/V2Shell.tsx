@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { NotFoundPage } from "../../app/NotFoundPage";
+import { ACCOUNT_KEY } from "../../app/RoleHome";
 import { PROFILE_UNAVAILABLE } from "../../app/ShopShell";
 import type { ActiveShop } from "../../app/shopContext";
 import { useShopLogoState } from "../../app/useShopLogoState";
 import type { ShopMembership } from "../../core/auth/me";
 import { ModulesContext } from "../../core/profile/modulesContext";
 import { ShopLogoContext } from "../../core/profile/shopLogoContext";
+import { shopPath } from "../../core/profile/shopProfile";
 import { useShopProfile } from "../../core/profile/useShopProfile";
 import { useSignedIn } from "../../core/services/servicesContext";
 import { BottomNav, EmptyState, Skeleton } from "../../shared/ui";
@@ -17,8 +19,12 @@ import { V2_SEGMENTS, v2Path } from "./v2Paths";
 
 /** Profil servi par une boutique que la v2 sait ouvrir. */
 const V2_SHOP_PROFILE = "textile";
-/** Parcours immersifs (Nouvelle vente, Nouvel arrivage) : barre du haut propre, sortie par ‹. */
-const IMMERSIVE: readonly string[] = [V2_SEGMENTS.newSale, V2_SEGMENTS.stockArrival];
+/** Parcours immersifs (vente, arrivage, inventaire) : barre du haut propre, sortie par ‹. */
+const IMMERSIVE: readonly string[] = [
+  V2_SEGMENTS.newSale,
+  V2_SEGMENTS.stockArrival,
+  V2_SEGMENTS.stockInventory,
+];
 
 function notTextileMessage(profileLabel: string): string {
   return `Cette boutique utilise le profil « ${profileLabel} ». L'interface v2 est réservée aux boutiques Textile.`;
@@ -53,7 +59,8 @@ function V2Frame({ membership }: { membership: ShopMembership }) {
         <V2Header
           shopName={shopName}
           logoSrc={logo.src}
-          onAccountClick={() => void navigate(v2Path(shopId, V2_SEGMENTS.account))}
+          // « Mon compte » v2 arrive avec F10 ; d'ici là, l'écran de compte existant.
+          onAccountClick={() => void navigate(shopPath(shopId, ACCOUNT_KEY))}
         />
       )}
       <main className="mx-auto flex w-full max-w-150 flex-col gap-4 p-4">{content}</main>

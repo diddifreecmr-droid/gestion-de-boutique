@@ -6,6 +6,8 @@ import { HomePending } from "../home/HomePending";
 import { recordedText } from "./arrival/arrivalText";
 import { recordedArrivalOfState, type RecordedArrival } from "./arrival/recordedArrival";
 import { createdArticleOf, type CreatedArticle } from "./createdArticle";
+import { recordedInventoryOf } from "./inventory/recordedInventory";
+import { RecordedInventoryMessage } from "./inventory/RecordedInventoryMessage";
 import { StockActions } from "./StockActions";
 import { FabricSections, WatchSection } from "./StockSections";
 import { visibleLines, type StockFilter } from "./stockLines";
@@ -78,12 +80,14 @@ export function StockScreen({ shopId, role }: { shopId: string; role: StockScree
   const state: unknown = useLocation().state;
   const created = createdArticleOf(state);
   const recorded = recordedArrivalOfState(state);
+  const inventoried = recordedInventoryOf(state);
   const filtering = query.trim() !== "" || filter !== "all";
   return (
     <>
       <h1 className="sr-only">Stock</h1>
       {created !== null && <CreatedMessage created={created} />}
       {recorded !== null && <RecordedMessage recorded={recorded} />}
+      {inventoried !== null && <RecordedInventoryMessage recorded={inventoried} />}
       {owner && <StockActions shopId={shopId} />}
       <SearchField
         label={SEARCH_LABEL}
