@@ -25,7 +25,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 |---|---|---|---|
 | F1 | Coquille v2 (route `/v2/s/:shopId`, en-tête, barre du bas, rôles) + composants Figma manquants | tous | fait (25dca6d) |
 | F2 | Accueil vendeur / gérant | accueil | fait (d4d4669) |
-| F3 | Nouvelle vente | nouvelle-vente | à faire (après B1, B2) |
+| F3 | Nouvelle vente | nouvelle-vente | fait (0eb6206) |
 | F4 | Ventes + signalement | ventes | à faire (après B3) |
 | F5 | Stock : liste, nouvel article | stock | fait (1ffbd1d) |
 | F6 | Stock : arrivage | stock | à faire (après B4) |
