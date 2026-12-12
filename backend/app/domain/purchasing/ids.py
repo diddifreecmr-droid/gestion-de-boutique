@@ -19,3 +19,9 @@ class SupplierPaymentId(EntityId):
     """Paiement noté sur un achat (UC-ACH-06)."""
 
     __slots__ = ()
+
+
+class SupplierSettlementId(EntityId):
+    """Règlement fournisseur réparti sur ses achats (T18) ; regroupe des `SupplierPaymentId`."""
+
+    __slots__ = ()

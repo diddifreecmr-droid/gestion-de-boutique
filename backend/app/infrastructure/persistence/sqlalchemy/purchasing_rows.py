@@ -15,7 +15,7 @@ import sqlalchemy as sa
 
 from app.domain.catalog.ids import ArticleId
 from app.domain.purchasing.costing import line_total
-from app.domain.purchasing.ids import SupplierPaymentId
+from app.domain.purchasing.ids import SupplierPaymentId, SupplierSettlementId
 from app.domain.purchasing.lines import CostedLine, FeeKind, PurchaseFee, PurchaseLine
 from app.domain.purchasing.payments import SupplierPayment
 from app.domain.purchasing.purchase import Purchase
@@ -70,10 +70,15 @@ def read_children(
             recorded_at=from_db(row["recorded_at"]),
             recorded_by=UserId(row["recorded_by"]),
             reference=row["reference"],
+            settlement_id=_settlement(row["settlement_id"]),
         )
         for row in _children(transaction, t.supplier_payment, shop_id, purchase_id)
     )
     return lines, fees, payments
+
+
+def _settlement(value: Any) -> SupplierSettlementId | None:
+    return None if value is None else SupplierSettlementId(value)
 
 
 def _purchase_line(row: sa.RowMapping) -> PurchaseLine:
@@ -144,4 +149,5 @@ def _payment(position: int, payment: SupplierPayment) -> dict[str, Any]:
         "reference": payment.reference,
         "recorded_at": to_db(payment.recorded_at),
         "recorded_by": payment.recorded_by.value,
+        "settlement_id": None if payment.settlement_id is None else payment.settlement_id.value,
     }

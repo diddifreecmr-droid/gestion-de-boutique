@@ -49,6 +49,7 @@ EXPECTED: Mapping[str, str] = {
     "PURCHASE_CANCEL": "TNNN",
     "SUPPLIER_READ": "TNTN",
     "SUPPLIER_MANAGE": "TNTN",
+    "SUPPLIER_PAY": "TNNN",  # textile v2 : le gérant paie un fournisseur
     # Créer et réceptionner un déplacement de stock (UC-TRF-04 pour l'annulation)
     "TRANSFER_READ": "TNTN",
     "TRANSFER_WRITE": "TNTN",

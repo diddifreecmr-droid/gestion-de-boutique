@@ -49,6 +49,7 @@ TRADE_ROUTES: Mapping[str, Body | None] = {
     "POST /suppliers": lambda s: {"name": unique("Fournisseur")},
     "GET /suppliers/{supplier_id}": None,
     "PATCH /suppliers/{supplier_id}": _sheet_version("/suppliers", "supplier", "supplier"),
+    "POST /suppliers/{supplier_id}/payments": _pay,
     "GET /purchases": None,
     "POST /purchases": _purchase,
     "GET /purchases/{purchase_id}": None,

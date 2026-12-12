@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from app.application.purchasing.use_cases.cancel_purchase import CancelPurchase
 from app.application.purchasing.use_cases.correct_purchase import CorrectPurchase
 from app.application.purchasing.use_cases.manage_suppliers import ManageSuppliers
+from app.application.purchasing.use_cases.pay_supplier import PaySupplier
 from app.application.purchasing.use_cases.read_purchases import GetPurchase, ListPurchases
 from app.application.purchasing.use_cases.record_payment import RecordSupplierPayment
 from app.application.purchasing.use_cases.record_purchase import RecordPurchase
@@ -35,6 +36,7 @@ def build_purchasing(identity: IdentityModule, ledger: StockLedger) -> Purchasin
         get=GetPurchase(uows, policy, clock),
         list=ListPurchases(uows, policy, clock),
         suppliers=ManageSuppliers(uows, policy, clock),
+        pay_supplier=PaySupplier(uows, policy, clock),
         guard=identity.auth.guard,
     )
     return PurchasingModule(http=http)

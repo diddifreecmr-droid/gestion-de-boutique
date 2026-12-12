@@ -1,7 +1,6 @@
 """Présentation des achats et fournisseurs (propriétaire et comptable seulement, RG-D02)."""
 
 from app.application.ports.pagination import Cursor
-from app.application.purchasing.use_cases.manage_suppliers import SupplierSheet
 from app.application.purchasing.use_cases.read_purchases import PurchaseListing, PurchaseTotals
 from app.application.purchasing.views import PurchaseView
 from app.domain.purchasing.supplier import Supplier
@@ -117,14 +116,4 @@ def supplier_response(supplier: Supplier) -> s.SupplierResponse:
         note=details.note,
         active=details.active,
         version=supplier.version,
-    )
-
-
-def sheet_response(sheet: SupplierSheet) -> s.SupplierSheetResponse:
-    return s.SupplierSheetResponse(
-        supplier=supplier_response(sheet.supplier),
-        first_day=sheet.first_day,
-        last_day=sheet.last_day,
-        totals=totals_response(sheet.totals),
-        purchases=[purchase_response(view) for view in sheet.purchases],
     )

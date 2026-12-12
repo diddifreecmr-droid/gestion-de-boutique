@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
 
-from app.domain.purchasing.ids import SupplierPaymentId
+from app.domain.purchasing.ids import SupplierPaymentId, SupplierSettlementId
 from app.domain.shared.business_day import require_aware
 from app.domain.shared.errors import InvalidAmount
 from app.domain.shared.ids import UserId
@@ -36,6 +36,8 @@ class SupplierPayment:
     recorded_at: datetime
     recorded_by: UserId
     reference: str | None = None
+    settlement_id: SupplierSettlementId | None = None
+    """Règlement fournisseur dont ce paiement est une part (T18) ; nul s'il a été noté seul."""
 
     def __post_init__(self) -> None:
         if isinstance(self.paid_on, datetime) or not isinstance(self.paid_on, date):
@@ -50,6 +52,11 @@ class SupplierPayment:
         object.__setattr__(self, "recorded_at", require_aware(self.recorded_at))
         ref = clean_optional(self.reference, "reference", max_length=REFERENCE_MAX_LENGTH)
         object.__setattr__(self, "reference", ref)
+        if self.settlement_id is not None and not isinstance(
+            self.settlement_id, SupplierSettlementId
+        ):
+            msg = "SupplierPayment.settlement_id doit être un SupplierSettlementId"
+            raise TypeError(msg)
 
 
 def payment_status(total: Money, paid: Money) -> PaymentStatus:

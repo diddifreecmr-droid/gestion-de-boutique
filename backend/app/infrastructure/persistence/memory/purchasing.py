@@ -1,4 +1,4 @@
-"""Adaptateurs mémoire du module Achats (T15) : fournisseurs et achats.
+"""Adaptateurs mémoire du module Achats (T15) : fournisseurs, achats, règlements (T18).
 
 Même sémantique que l'adaptateur SQL (`tests/contracts/test_purchasing_contract.py`) :
 unicité `supplier_name` et `purchase_number` par boutique, verrou optimiste, isolation.
@@ -6,9 +6,15 @@ unicité `supplier_name` et `purchase_number` par boutique, verrou optimiste, is
 
 from datetime import date
 
-from app.application.purchasing.ports import PurchaseRepository, SupplierRepository, position
-from app.domain.purchasing.ids import PurchaseId, SupplierId
+from app.application.purchasing.ports import (
+    PurchaseRepository,
+    SupplierRepository,
+    SupplierSettlementRepository,
+    position,
+)
+from app.domain.purchasing.ids import PurchaseId, SupplierId, SupplierSettlementId
 from app.domain.purchasing.purchase import Purchase
+from app.domain.purchasing.settlement import SupplierSettlement
 from app.domain.purchasing.supplier import Supplier
 from app.infrastructure.persistence.memory.shops import _Listing
 
@@ -32,4 +38,18 @@ class MemoryPurchaseRepository(_Listing[PurchaseId, Purchase], PurchaseRepositor
         return [p for p in self._sorted(key=position) if p.details.supplier_id == supplier_id]
 
 
-MEMORY_PURCHASING_REPOSITORIES = (MemorySupplierRepository, MemoryPurchaseRepository)
+class MemorySupplierSettlementRepository(
+    _Listing[SupplierSettlementId, SupplierSettlement], SupplierSettlementRepository
+):
+    table = "supplier_settlements"
+
+    def for_supplier(self, supplier_id: SupplierId) -> list[SupplierSettlement]:
+        found = self._sorted(key=lambda s: (s.paid_on, s.created_at, s.id))
+        return [s for s in found if s.supplier_id == supplier_id]
+
+
+MEMORY_PURCHASING_REPOSITORIES = (
+    MemorySupplierRepository,
+    MemoryPurchaseRepository,
+    MemorySupplierSettlementRepository,
+)

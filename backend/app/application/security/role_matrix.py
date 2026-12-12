@@ -68,6 +68,8 @@ _MATRIX: dict[Permission, Mapping[Role, Access]] = {
     P.PURCHASE_CANCEL: _r(T, N, N, N),
     P.SUPPLIER_READ: _r(T, N, T, N),
     P.SUPPLIER_MANAGE: _r(T, N, T, N),
+    # Textile v2 (B5, spec § 7) : payer un fournisseur, réparti sur ses achats : gérant seul.
+    P.SUPPLIER_PAY: _r(T, N, N, N),
     # « Créer et réceptionner un déplacement de stock » : Tout | — | Tout | —   (Lot 2)
     P.TRANSFER_READ: _r(T, N, T, N),
     P.TRANSFER_WRITE: _r(T, N, T, N),

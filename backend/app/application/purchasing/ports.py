@@ -4,6 +4,7 @@
 - `PurchaseRepository` : numéro unique (`purchase_number`) ; `list_between` lit les achats
   **datés** (date d'achat, pas de saisie) dans une période, annulés compris (RG-T03 : visibles,
   exclus des totaux par le cas d'utilisation).
+- `SupplierSettlementRepository` : règlements fournisseur répartis (T18), par fournisseur.
 
 Les noms des `UniqueKey` sont ceux des contraintes SQL (`tables_purchasing.py`).
 """
@@ -15,8 +16,9 @@ from datetime import date
 from app.application.ports.aggregate import UniqueKey
 from app.application.ports.pagination import Cursor
 from app.application.shops.ports import ShopRecordRepository
-from app.domain.purchasing.ids import PurchaseId, SupplierId
+from app.domain.purchasing.ids import PurchaseId, SupplierId, SupplierSettlementId
 from app.domain.purchasing.purchase import Purchase
+from app.domain.purchasing.settlement import SupplierSettlement
 from app.domain.purchasing.supplier import Supplier
 
 SUPPLIER_NAME = "supplier_name"
@@ -44,6 +46,12 @@ class PurchaseRepository(ShopRecordRepository[PurchaseId, Purchase]):
     @abstractmethod
     def for_supplier(self, supplier_id: SupplierId) -> list[Purchase]:
         """Achats du fournisseur (annulés compris), ordre `position` croissant."""
+
+
+class SupplierSettlementRepository(ShopRecordRepository[SupplierSettlementId, SupplierSettlement]):
+    @abstractmethod
+    def for_supplier(self, supplier_id: SupplierId) -> list[SupplierSettlement]:
+        """Règlements du fournisseur, du plus ancien au plus récent (date payée, instant, id)."""
 
 
 def position(purchase: Purchase) -> Cursor:

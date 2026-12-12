@@ -5,6 +5,8 @@
 - Aucune suppression : un fournisseur se **désactive** (`active: false`), achats ou non.
 - Fiche : fournisseur, achats de la période (date décroissante) et total acheté (achats
   valides seulement, RG-T03) ; période par défaut : du 1er du mois à aujourd'hui.
+- Textile v2 (T18) : reste dû par fournisseur (`list_accounts`) et relevé dans la fiche
+  (`statement` : reste dû, achats avec versé et reste, paiements) — `balances.py`.
 """
 
 from collections.abc import Mapping
@@ -14,6 +16,12 @@ from typing import Any
 
 from app.application.ports.clock import Clock
 from app.application.ports.uow import UnitOfWorkFactory
+from app.application.purchasing.balances import (
+    SupplierAccount,
+    SupplierStatement,
+    accounts_of,
+    statement_of,
+)
 from app.application.purchasing.ports import PurchaseRepository, SupplierRepository
 from app.application.purchasing.use_cases.read_purchases import (
     PurchaseCriteria,
@@ -40,6 +48,7 @@ class SupplierSheet:
     totals: PurchaseTotals
     first_day: date
     last_day: date
+    statement: SupplierStatement
 
 
 class ManageSuppliers:
@@ -52,6 +61,12 @@ class ManageSuppliers:
         self._policy.require(actor, Permission.SUPPLIER_READ)
         with self._uow_factory(actor_shop(actor)) as uow:
             return SupplierRepository.within(uow).list_all()
+
+    def list_accounts(self, actor: Actor) -> list[SupplierAccount]:
+        self._policy.require(actor, Permission.SUPPLIER_READ)
+        self._policy.require(actor, Permission.PURCHASE_READ)
+        with self._uow_factory(actor_shop(actor)) as uow:
+            return accounts_of(uow)
 
     def create(
         self, actor: Actor, details: SupplierDetails, supplier_id: SupplierId | None = None
@@ -109,5 +124,6 @@ class ManageSuppliers:
             supplier = SupplierRepository.within(uow).get(supplier_id)
             criteria = PurchaseCriteria(supplier_id=supplier.id)
             found = find_purchases(PurchaseRepository.within(uow), criteria, first, last)
+            statement = statement_of(uow, supplier)
         views = [view_of(actor, purchase, today) for purchase in found]
-        return SupplierSheet(supplier, views, totals_of(found), first, last)
+        return SupplierSheet(supplier, views, totals_of(found), first, last, statement)

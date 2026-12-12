@@ -22,6 +22,9 @@ from app.infrastructure.persistence.sqlalchemy import tables_purchasing as t
 from app.infrastructure.persistence.sqlalchemy.columns import from_db, to_db
 from app.infrastructure.persistence.sqlalchemy.purchasing_rows import read_children, write_children
 from app.infrastructure.persistence.sqlalchemy.shops import SqlListing
+from app.infrastructure.persistence.sqlalchemy.supplier_settlements import (
+    SqlSupplierSettlementRepository,
+)
 
 
 def _uuid(value: EntityId | None) -> Any:
@@ -148,4 +151,8 @@ class SqlPurchaseRepository(SqlListing[PurchaseId, Purchase], PurchaseRepository
         return self._select_all(c.entry_at, c.id, where=c.supplier_id == supplier_id.value)
 
 
-SQL_PURCHASING_REPOSITORIES = (SqlSupplierRepository, SqlPurchaseRepository)
+SQL_PURCHASING_REPOSITORIES = (
+    SqlSupplierRepository,
+    SqlPurchaseRepository,
+    SqlSupplierSettlementRepository,
+)

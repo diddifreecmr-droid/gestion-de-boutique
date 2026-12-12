@@ -8,6 +8,8 @@
 - `purchase_line`, `purchase_fee`, `supplier_payment` : enfants **réécrits** avec l'achat (il
   est enregistré d'un bloc ; le verrou optimiste de la ligne mère les protège). Les lignes
   gardent leur chiffrage (quantité de stock, total, part des frais, coût unitaire final).
+- `supplier_settlement` (T18) : règlement fournisseur réparti ; chaque part est une ligne de
+  `supplier_payment` qui porte son `settlement_id` (nul pour un paiement noté seul).
 - Aucune clé étrangère (intégrité garantie par l'application, comme pour le socle).
 """
 
@@ -115,7 +117,27 @@ supplier_payment = sa.Table(
     sa.Column("reference", sa.String(64), nullable=True),
     sa.Column("recorded_at", _TS, nullable=False),
     sa.Column("recorded_by", sa.Uuid, nullable=False),
+    sa.Column("settlement_id", sa.Uuid, nullable=True),
     sa.PrimaryKeyConstraint("purchase_id", "position"),
     sa.Index("supplier_payment_purchase_idx", "shop_id", "purchase_id"),
+    sa.CheckConstraint("amount > 0", name="amount_positive"),
+)
+
+supplier_settlement = sa.Table(
+    "supplier_settlement",
+    metadata,
+    sa.Column("id", sa.Uuid, primary_key=True),
+    sa.Column("shop_id", sa.Uuid, nullable=False),
+    sa.Column("version", sa.BigInteger, nullable=False),
+    sa.Column("supplier_id", sa.Uuid, nullable=False),
+    sa.Column("amount", sa.BigInteger, nullable=False),
+    sa.Column("mode_id", sa.Uuid, nullable=False),
+    sa.Column("paid_on", sa.Date, nullable=False),
+    sa.Column("reference", sa.String(64), nullable=True),
+    sa.Column("note", sa.String(500), nullable=True),
+    sa.Column("paid_by", sa.Uuid, nullable=False),
+    sa.Column("created_at", _TS, nullable=False),
+    sa.Index("supplier_settlement_shop_supplier_idx", "shop_id", "supplier_id"),
+    sa.CheckConstraint("version >= 1", name="version_positive"),
     sa.CheckConstraint("amount > 0", name="amount_positive"),
 )

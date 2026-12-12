@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from app.application.purchasing.use_cases.cancel_purchase import CancelPurchase
 from app.application.purchasing.use_cases.correct_purchase import CorrectPurchase
 from app.application.purchasing.use_cases.manage_suppliers import ManageSuppliers
+from app.application.purchasing.use_cases.pay_supplier import PaySupplier
 from app.application.purchasing.use_cases.read_purchases import GetPurchase, ListPurchases
 from app.application.purchasing.use_cases.record_payment import RecordSupplierPayment
 from app.application.purchasing.use_cases.record_purchase import RecordPurchase
@@ -20,4 +21,5 @@ class PurchasingComponents:
     get: GetPurchase
     list: ListPurchases
     suppliers: ManageSuppliers
+    pay_supplier: PaySupplier
     guard: AuthGuard

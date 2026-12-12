@@ -1,7 +1,7 @@
 """Schémas de réponse du module Achats (specs § 6.3, § 6.1) : montants entiers FCFA,
 quantités en chaînes décimales (`"9.1"`). Les corps de requête sont dans
-`purchasing_requests.py`. Coûts servis au seul propriétaire et au comptable (vendeur et
-chauffeur : 403, RG-D02).
+`purchasing_requests.py`, la liste et la fiche des fournisseurs dans `suppliers.py`. Coûts
+servis au seul propriétaire et au comptable (vendeur et chauffeur : 403, RG-D02).
 """
 
 from datetime import date, datetime
@@ -128,16 +128,3 @@ class SupplierResponse(_Strict):
     note: str | None
     active: bool
     version: int
-
-
-class SupplierListResponse(_Strict):
-    items: list[SupplierResponse]
-
-
-class SupplierSheetResponse(_Strict):
-    supplier: SupplierResponse
-    first_day: date
-    last_day: date
-    totals: PurchaseTotalsResponse
-    """Total acheté sur la période (achats valides)."""
-    purchases: list[PurchaseResponse]

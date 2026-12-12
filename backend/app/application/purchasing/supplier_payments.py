@@ -1,9 +1,11 @@
 """Paiement fournisseur construit depuis une saisie (UC-ACH-06 ; acompte à la création, T8).
 
-Une seule règle d'application pour `POST /purchases/{id}/payments` et pour `payments[]` de
-`POST /purchases` : mode de paiement **actif** de la boutique (autre boutique → 404), montant > 0,
-référence facultative ; puis la règle du domaine `add_payment` (total payé ≤ total, achat valide).
-L'acompte est daté du jour d'achat, déjà contrôlé par le résolveur (RG-T09).
+Une seule règle d'application pour `POST /purchases/{id}/payments`, pour `payments[]` de
+`POST /purchases` et pour chaque part d'un règlement `POST /suppliers/{id}/payments` (T18) :
+mode de paiement **actif** de la boutique (autre boutique → 404), montant > 0, référence
+facultative ; puis la règle du domaine `add_payment` (total payé ≤ total, achat valide).
+L'acompte est daté du jour d'achat, déjà contrôlé par le résolveur (RG-T09) ; une part de
+règlement porte le `settlement_id` qui la regroupe.
 """
 
 from collections.abc import Sequence
@@ -14,7 +16,7 @@ from app.application.purchasing.resolver import PaymentInput, inactive
 from app.application.security.actor import Actor
 from app.application.shops.context import performer_of
 from app.application.shops.ports import PaymentModeRepository
-from app.domain.purchasing.ids import SupplierPaymentId
+from app.domain.purchasing.ids import SupplierPaymentId, SupplierSettlementId
 from app.domain.purchasing.payment_rules import add_payment
 from app.domain.purchasing.payments import SupplierPayment
 from app.domain.purchasing.purchase import Purchase
@@ -32,6 +34,7 @@ def supplier_payment(
     reference: str | None,
     now: datetime,
     actor: Actor,
+    settlement_id: SupplierSettlementId | None = None,
 ) -> SupplierPayment:
     mode = PaymentModeRepository.within(uow).get(mode_id)
     if not mode.details.active:
@@ -44,6 +47,7 @@ def supplier_payment(
         recorded_at=now,
         recorded_by=actor.user_id,
         reference=reference,
+        settlement_id=settlement_id,
     )
 
 
