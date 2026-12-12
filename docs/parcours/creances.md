@@ -1,7 +1,7 @@
 # Parcours — Créances (Textile)
 
 Décidé avec le client le 2026-12-12. Maquettes : Figma « Gestion de boutique — Textile », page
-« Écrans — Textile », cadre **Parcours — Créances** ; écran de référence **06 Créances** (nœud
+« Écrans — Textile », cadre **Parcours — Créances** (nœud `59:3293`) ; écran de référence **06 Créances** (nœud
 `12:706`). Fichier : https://www.figma.com/design/2xutM8bYzuZth76XGofYq5
 
 > Statut : **décidé, pas encore codé.**
