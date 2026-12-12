@@ -7,6 +7,9 @@ import { V2HomePage } from "./home/V2HomePage";
 import { V2MorePage } from "./more/V2MorePage";
 import { V2NewSalePage } from "./sale/V2NewSalePage";
 import { V2SalesPage } from "./sales/V2SalesPage";
+import { V2NewArticlePage } from "./stock/V2NewArticlePage";
+import { V2StockArrivalPage } from "./stock/V2StockArrivalPage";
+import { V2StockInventoryPage } from "./stock/V2StockInventoryPage";
 import { V2StockPage } from "./stock/V2StockPage";
 import { V2Shell } from "./shell/V2Shell";
 import { V2_ROOT, V2_SEGMENTS } from "./shell/v2Paths";
@@ -26,6 +29,9 @@ export function v2RoutesFor(appProfile: AppProfileDefinition | null): RouteObjec
         { path: V2_SEGMENTS.sales, element: <V2SalesPage /> },
         { path: V2_SEGMENTS.newSale, element: <V2NewSalePage /> },
         { path: V2_SEGMENTS.stock, element: <V2StockPage /> },
+        { path: V2_SEGMENTS.stockArrival, element: <V2StockArrivalPage /> },
+        { path: V2_SEGMENTS.stockInventory, element: <V2StockInventoryPage /> },
+        { path: V2_SEGMENTS.stockNewArticle, element: <V2NewArticlePage /> },
         { path: V2_SEGMENTS.credit, element: <V2CreditPage /> },
         { path: V2_SEGMENTS.more, element: <V2MorePage /> },
         { path: V2_SEGMENTS.dashboard, element: <V2DashboardPage /> },
