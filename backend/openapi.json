@@ -5439,6 +5439,94 @@
         "x-module": "catalog"
       }
     },
+    "/api/v1/shops/{shop_id}/inventories/{inventory_id}/preview": {
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Preview Inventory",
+        "operationId": "preview_inventory_api_v1_shops__shop_id__inventories__inventory_id__preview_post",
+        "parameters": [
+          {
+            "name": "inventory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Inventory Id"
+            }
+          },
+          {
+            "name": "shop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shop Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "title": "X-Device-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryPreviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-module": "catalog"
+      }
+    },
     "/api/v1/shops/{shop_id}/inventories/{inventory_id}/abandon": {
       "post": {
         "tags": [
@@ -16082,6 +16170,76 @@
         ],
         "title": "InventoryLineResponse"
       },
+      "InventoryPreviewRequest": {
+        "properties": {
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewEntry"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Counts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "counts"
+        ],
+        "title": "InventoryPreviewRequest"
+      },
+      "InventoryPreviewResponse": {
+        "properties": {
+          "inventory_id": {
+            "type": "string",
+            "title": "Inventory Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "location_id": {
+            "type": "string",
+            "title": "Location Id"
+          },
+          "location_name": {
+            "type": "string",
+            "title": "Location Name"
+          },
+          "counted_count": {
+            "type": "integer",
+            "title": "Counted Count"
+          },
+          "changed_count": {
+            "type": "integer",
+            "title": "Changed Count"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewLineResponse"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inventory_id",
+          "number",
+          "version",
+          "location_id",
+          "location_name",
+          "counted_count",
+          "changed_count",
+          "lines"
+        ],
+        "title": "InventoryPreviewResponse"
+      },
       "InventoryResponse": {
         "properties": {
           "id": {
@@ -18045,6 +18203,77 @@
         ],
         "title": "PlatformShopAccessResponse",
         "description": "Droits d'offre et délégation du propriétaire (`null` : aucune en cours)."
+      },
+      "PreviewEntry": {
+        "properties": {
+          "article_id": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Article Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "article_id",
+          "quantity"
+        ],
+        "title": "PreviewEntry"
+      },
+      "PreviewLineResponse": {
+        "properties": {
+          "article_id": {
+            "type": "string",
+            "title": "Article Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "stock_unit": {
+            "type": "string",
+            "title": "Stock Unit"
+          },
+          "theoretical": {
+            "type": "string",
+            "title": "Theoretical"
+          },
+          "counted": {
+            "type": "string",
+            "title": "Counted"
+          },
+          "gap": {
+            "type": "string",
+            "title": "Gap"
+          },
+          "changed": {
+            "type": "boolean",
+            "title": "Changed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "article_id",
+          "display_name",
+          "stock_unit",
+          "theoretical",
+          "counted",
+          "gap",
+          "changed"
+        ],
+        "title": "PreviewLineResponse"
       },
       "PriceDecisionRequest": {
         "properties": {
@@ -23740,6 +23969,11 @@
               }
             ],
             "title": "Global Reason"
+          },
+          "uncounted_as_theoretical": {
+            "type": "boolean",
+            "title": "Uncounted As Theoretical",
+            "default": false
           }
         },
         "additionalProperties": false,
