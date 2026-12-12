@@ -4,8 +4,10 @@ Décidé avec le client le 2026-12-12. Le Prêt-à-porter **réutilise l'interfa
 document ne décrit que ce qui diffère. Tout écran non cité ici est identique à son parcours
 Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bord.md`, `plus.md`).
 
-> Statut : **décidé, pas encore dessiné ni codé.** Maquettes à venir : page Figma « Écrans —
-> Prêt-à-porter » (écrans qui diffèrent seulement). Code après validation de la v2 Textile, en
+> Statut : **décidé et dessiné, pas encore codé.** Maquettes : page Figma « Écrans — Prêt-à-porter »
+> (nœud `72:4932`, mode de thème « Prêt-à-porter ») : cadres **Parcours — Nouvelle vente
+> (Prêt-à-porter)** `72:4933` et **Parcours — Stock (Prêt-à-porter)** `72:5400`, copies des
+> parcours Textile avec les écarts ci-dessous ; les autres écrans sont identiques à Textile. Code après validation de la v2 Textile, en
 > rendant la v2 paramétrable par profil (`textile | apparel`), sans duplication.
 
 ## Principes

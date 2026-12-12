@@ -45,6 +45,6 @@ suite complète `uv run pytest` verte à chaque tâche.
 
 | # | Tâche | Parcours | État |
 |---|---|---|---|
-| P1 | Page Figma « Écrans — Prêt-à-porter » : Nouvelle vente, Stock, Arrivage en violet | pret-a-porter | à faire (conception, en parallèle) |
+| P1 | Page Figma « Écrans — Prêt-à-porter » : Nouvelle vente, Stock, Arrivage en violet | pret-a-porter | fait (Figma `72:4932`) |
 | P2 | v2 paramétrable par profil (`textile \| apparel`) : thème, vocabulaire, unité de quantité | pret-a-porter | à faire (après Q2) |
 | P3 | Champ « Détail » de ligne (serveur si absent + v2) | pret-a-porter | à faire |
