@@ -48,10 +48,11 @@ validés**, pour la valider sans défiler :
 - **« Valider l'article »** : la carte se replie en ligne ; toucher la ligne la rouvre ; le ✕ pour
   retirer est sur la carte ouverte. Une seule carte ouverte à la fois.
 
-**4. Frais, paiement, validation.**
-- **Frais** (montant + détail facultatif, ex. « Transport & portage ») : **ajoutés au coût au mètre
-  de chaque tissu, répartis selon la valeur de chaque lot** (ex. 20 000 F de frais : le Tergal passe
-  de 1 050 à ≈ 1 119 F/m). L'écran affiche le coût au mètre frais compris de chaque tissu.
+**4. Coûts, paiement, validation.**
+- **Coûts** (transport, portage, manutention…) : **Montant** et **Notes (facultatif)**. Ils sont
+  **ajoutés au coût au mètre de chaque tissu, répartis selon la valeur de chaque lot** (ex. 20 000 F :
+  le Tergal passe de 1 050 à ≈ 1 119 F/m). L'écran affiche le coût au mètre, coûts compris, de chaque
+  tissu.
 - **Paiement fournisseur** : **Payé en entier** ou **À crédit** ; à crédit, « Acompte déjà versé »
   et « Reste à payer au fournisseur » calculé.
 - Barre du bas : **Coût total du bon** (dont frais) et **« Valider l'arrivage »**. Le stock augmente.
@@ -75,7 +76,7 @@ on peut aussi tout compter d'un coup. Les lignes modifiées sont mises en évide
 ## Conséquences pour le code (à faire)
 
 - Écran Stock sans onglets Stock / Articles ; actions du gérant au-dessus de la liste.
-- Arrivage textile : prix du lot total, frais répartis au prorata de la valeur des lots dans le coût
+- Arrivage textile : prix du lot total, coûts (montant + notes) répartis au prorata de la valeur des lots dans le coût
   au mètre, fournisseur à saisie avec propositions, crédit fournisseur avec acompte.
 - Longueur de rouleau sur la fiche du tissu.
 - Inventaire en une page avec confirmation des écarts.
