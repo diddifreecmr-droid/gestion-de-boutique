@@ -74,6 +74,7 @@ describe("fiche d'un achat (UC-ACH-05)", () => {
       stock_unit: "METER",
       unit_price: 3000,
       total: 30000,
+      line_total: 30000,
       fee_share: 0,
       final_unit_cost: 3297,
     };
