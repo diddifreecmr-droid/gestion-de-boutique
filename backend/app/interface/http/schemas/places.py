@@ -6,7 +6,7 @@ Création : `id` (UUIDv7) facultatif fourni par le client → idempotente (même
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.domain.shops.values import LocationKind
+from app.domain.shops.values import LocationKind, PaymentModeFamily
 
 ID = Field(default=None, max_length=64)
 
@@ -58,6 +58,8 @@ class PaymentModeResponse(_Strict):
     active: bool
     display_order: int
     version: int
+    family: PaymentModeFamily
+    """`cash | mobile_money | other` : regroupement des filtres et totaux (B1)."""
 
 
 class PaymentModeCreateRequest(_Strict):
@@ -65,6 +67,8 @@ class PaymentModeCreateRequest(_Strict):
     name: str = Field(min_length=1, max_length=200)
     reference_required: bool = False
     display_order: int = 0
+    family: PaymentModeFamily | None = None
+    """Facultatif (B1) : absent → `other`."""
 
 
 class PaymentModePatch(_Strict):
@@ -73,3 +77,4 @@ class PaymentModePatch(_Strict):
     reference_required: bool | None = None
     active: bool | None = None
     display_order: int | None = None
+    family: PaymentModeFamily | None = None

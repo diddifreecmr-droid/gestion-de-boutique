@@ -22,7 +22,7 @@ from app.domain.profiles.modules import (
 from app.domain.profiles.printing import ReceiptFormat
 from app.domain.shared.quantity import StockUnit
 from app.domain.shared.roles import Role
-from app.domain.shops.values import LocationKind
+from app.domain.shops.values import LocationKind, PaymentModeFamily
 
 
 class ProfileCode(StrEnum):
@@ -52,6 +52,7 @@ class LocationTemplate:
 class PaymentModeTemplate:
     name: str
     reference_required: bool
+    family: PaymentModeFamily = PaymentModeFamily.OTHER
 
 
 @dataclass(frozen=True, slots=True)

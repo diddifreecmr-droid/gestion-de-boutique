@@ -4,6 +4,8 @@ Aucun champ de coût ni de vente ici. La route décide déjà qui voit quoi (mem
 seul ; lieux : propriétaire et comptable, celui-ci en lecture → `read_only`).
 """
 
+from dataclasses import asdict
+
 from app.application.shops.ports import ShopSummary
 from app.application.shops.use_cases.get_shop_profile import ShopProfileView
 from app.application.shops.use_cases.member_views import MemberView
@@ -173,15 +175,8 @@ def location_response(location: Location) -> LocationResponse:
 
 
 def payment_mode_response(mode: PaymentMode) -> PaymentModeResponse:
-    details = mode.details
-    return PaymentModeResponse(
-        id=str(mode.id),
-        name=details.name,
-        reference_required=details.reference_required,
-        active=details.active,
-        display_order=details.display_order,
-        version=mode.version,
-    )
+    """Tous les champs de `PaymentModeDetails` (dont `family`, B1), plus `id` et `version`."""
+    return PaymentModeResponse(id=str(mode.id), version=mode.version, **asdict(mode.details))
 
 
 def member_response(view: MemberView) -> MemberResponse:

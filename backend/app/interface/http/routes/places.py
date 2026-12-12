@@ -11,6 +11,7 @@ from app.application.security.actor import Actor
 from app.domain.shops.ids import LocationId, PaymentModeId
 from app.domain.shops.location import LocationDetails
 from app.domain.shops.payment_mode import PaymentModeDetails
+from app.domain.shops.values import PaymentModeFamily
 from app.interface.http.presenters.shops import location_response, payment_mode_response
 from app.interface.http.routes.shop_components import ShopsComponents
 from app.interface.http.schemas.places import (
@@ -75,6 +76,7 @@ def build_places_router(shops: ShopsComponents) -> APIRouter:
             name=body.name,
             reference_required=body.reference_required,
             display_order=body.display_order,
+            family=body.family or PaymentModeFamily.OTHER,
         )
         mode_id = None if body.id is None else PaymentModeId.parse(body.id)
         mode, created = shops.payment_modes.create(actor, details, mode_id)

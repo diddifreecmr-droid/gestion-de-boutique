@@ -24,6 +24,7 @@ from app.domain.shops.ids import (
 )
 from app.domain.shops.membership import Membership
 from app.domain.shops.payment_mode import PaymentMode, PaymentModeDetails
+from app.domain.shops.values import PaymentModeFamily
 from app.infrastructure.persistence.sqlalchemy import tables_shops as t
 from app.infrastructure.persistence.sqlalchemy.census import SqlShopDataCensus
 from app.infrastructure.persistence.sqlalchemy.columns import from_db, from_db_optional, to_db
@@ -46,6 +47,7 @@ class SqlPaymentModeRepository(SqlListing[PaymentModeId, PaymentMode], PaymentMo
             "reference_required": details.reference_required,
             "active": details.active,
             "display_order": details.display_order,
+            "family": details.family.value,
         }
 
     def _from_row(self, row: sa.RowMapping) -> PaymentMode:
@@ -54,6 +56,7 @@ class SqlPaymentModeRepository(SqlListing[PaymentModeId, PaymentMode], PaymentMo
             reference_required=bool(row["reference_required"]),
             active=bool(row["active"]),
             display_order=int(row["display_order"]),
+            family=PaymentModeFamily(row["family"]),
         )
         return PaymentMode(
             id=PaymentModeId(row["id"]),

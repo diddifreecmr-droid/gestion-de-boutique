@@ -10,14 +10,27 @@ export const NGAOUNDERE: SaleLocation = { id: "loc-ngaoundere", name: "Ngaoundé
 export const BOULAI: SaleLocation = { id: "loc-boulai", name: "Dépôt Garoua-Boulaï" };
 export const LOCATIONS: readonly SaleLocation[] = [GAROUA, NGAOUNDERE, BOULAI];
 
-function mode(id: string, name: string, order: number): PaymentMode {
-  return { id, name, reference_required: false, active: true, display_order: order, version: 1 };
+function mode(
+  id: string,
+  name: string,
+  order: number,
+  family: PaymentMode["family"] = "other",
+): PaymentMode {
+  return {
+    id,
+    name,
+    reference_required: false,
+    active: true,
+    display_order: order,
+    version: 1,
+    family,
+  };
 }
 
 export const PAYMENT_MODES: readonly PaymentMode[] = [
-  mode("pm-cash", "Espèces", 1),
-  mode("pm-orange", "Orange Money", 2),
-  mode("pm-mtn", "MTN MoMo", 3),
+  mode("pm-cash", "Espèces", 1, "cash"),
+  mode("pm-orange", "Orange Money", 2, "mobile_money"),
+  mode("pm-mtn", "MTN MoMo", 3, "mobile_money"),
   mode("pm-transfer", "Virement", 4),
   mode("pm-cheque", "Chèque", 5),
 ];

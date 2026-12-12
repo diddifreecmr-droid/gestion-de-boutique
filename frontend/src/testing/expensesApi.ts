@@ -67,6 +67,7 @@ export const MODES: PaymentMode[] = [
     active: true,
     display_order: 2,
     version: 1,
+    family: "mobile_money",
   },
   {
     id: "mode-cash",
@@ -75,6 +76,7 @@ export const MODES: PaymentMode[] = [
     active: true,
     display_order: 1,
     version: 1,
+    family: "cash",
   },
 ];
 

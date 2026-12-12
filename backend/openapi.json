@@ -6613,6 +6613,22 @@
             }
           },
           {
+            "name": "payment_family",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PaymentModeFamily"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Payment Family"
+            }
+          },
+          {
             "name": "q",
             "in": "query",
             "required": false,
@@ -17028,6 +17044,16 @@
             "type": "integer",
             "title": "Display Order",
             "default": 0
+          },
+          "family": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentModeFamily"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -17036,6 +17062,16 @@
           "name"
         ],
         "title": "PaymentModeCreateRequest"
+      },
+      "PaymentModeFamily": {
+        "type": "string",
+        "enum": [
+          "cash",
+          "mobile_money",
+          "other"
+        ],
+        "title": "PaymentModeFamily",
+        "description": "Famille d'un mode de paiement (textile v2, B1) : filtres et totaux regroupent par famille,\nchaque paiement garde son mode réel (rien n'est masqué ni converti)."
       },
       "PaymentModePatch": {
         "properties": {
@@ -17088,6 +17124,16 @@
               }
             ],
             "title": "Display Order"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentModeFamily"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -17122,6 +17168,9 @@
           "version": {
             "type": "integer",
             "title": "Version"
+          },
+          "family": {
+            "$ref": "#/components/schemas/PaymentModeFamily"
           }
         },
         "additionalProperties": false,
@@ -17132,7 +17181,8 @@
           "reference_required",
           "active",
           "display_order",
-          "version"
+          "version",
+          "family"
         ],
         "title": "PaymentModeResponse"
       },

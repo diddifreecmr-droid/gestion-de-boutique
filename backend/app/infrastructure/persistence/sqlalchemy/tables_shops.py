@@ -87,6 +87,7 @@ payment_mode = _base(
     sa.Column("reference_required", sa.Boolean, nullable=False),
     sa.Column("active", sa.Boolean, nullable=False),
     sa.Column("display_order", sa.Integer, nullable=False),
+    sa.Column("family", sa.String(16), nullable=False, server_default="other"),
     sa.UniqueConstraint("shop_id", "name_key", name="payment_mode_name"),
 )
 

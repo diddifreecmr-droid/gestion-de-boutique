@@ -83,6 +83,7 @@ export function mode(overrides: Partial<ShopPaymentMode> = {}): ShopPaymentMode 
     active: true,
     display_order: 1,
     version: 1,
+    family: "cash",
     ...overrides,
   };
 }

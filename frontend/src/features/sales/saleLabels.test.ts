@@ -12,6 +12,7 @@ const mode = (id: string, name: string, order: number): PaymentMode => ({
   active: true,
   display_order: order,
   version: 1,
+  family: "other",
 });
 
 const article = (id: string, available: string, saleMode: "unit" | "meter" = "unit") =>

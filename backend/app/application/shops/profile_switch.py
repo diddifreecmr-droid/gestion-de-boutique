@@ -83,6 +83,7 @@ def _add_missing_payment_modes(uow: UnitOfWork, request: SwitchRequest) -> None:
             name=template.name,
             reference_required=template.reference_required,
             display_order=order,
+            family=template.family,
         )
         mode = PaymentMode.create(
             uow.shop_id, details, performer=request.performer, now=request.now

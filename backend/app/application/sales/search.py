@@ -6,7 +6,8 @@ cherche l'un **ou** l'autre. Un terme
 sans lettre ni chiffre → 400 (aucune recherche silencieusement vide).
 """
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from datetime import date
 
 from app.domain.catalog.ids import ArticleId
@@ -17,6 +18,8 @@ from app.domain.shared.doc_number import DocType
 from app.domain.shared.errors import ValidationFailed
 from app.domain.shared.ids import UserId
 from app.domain.shops.ids import PaymentModeId
+from app.domain.shops.payment_mode import PaymentMode
+from app.domain.shops.values import PaymentModeFamily
 
 TEXT_MAX_LENGTH = 64
 
@@ -30,6 +33,16 @@ class SaleCriteria:
     payment_mode_id: PaymentModeId | None = None
     kind: SaleKind | None = None
     text: str | None = None
+    payment_family: PaymentModeFamily | None = None
+    """Un paiement au moins d'un mode de cette famille (B1) ; résolu par `with_modes`."""
+    family_mode_ids: frozenset[PaymentModeId] | None = None
+
+    def with_modes(self, modes: Iterable[PaymentMode]) -> "SaleCriteria":
+        """Critères dont la famille est traduite en modes de la boutique (actifs ou non)."""
+        if self.payment_family is None:
+            return self
+        ids = frozenset(m.id for m in modes if m.details.family is self.payment_family)
+        return replace(self, family_mode_ids=ids)
 
     def __post_init__(self) -> None:
         text = None if self.text is None else self.text.strip() or None
@@ -40,6 +53,10 @@ class SaleCriteria:
 
     def matches(self, sale: Sale) -> bool:
         content = sale.content
+        family = self.family_mode_ids
+        if self.payment_family is not None and family is None:
+            msg = "Filtre de famille de paiement non résolu : appeler `with_modes` d'abord"
+            raise RuntimeError(msg)
         return (
             (self.kind is None or sale.kind is self.kind)
             and (
@@ -50,6 +67,7 @@ class SaleCriteria:
                 self.payment_mode_id is None
                 or any(p.mode_id == self.payment_mode_id for p in content.payments)
             )
+            and (family is None or any(p.mode_id in family for p in content.payments))
         )
 
 

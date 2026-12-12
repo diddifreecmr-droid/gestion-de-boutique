@@ -57,6 +57,7 @@ export const MODES: PurchasePaymentMode[] = [
     active: true,
     display_order: 1,
     version: 1,
+    family: "cash",
   },
   {
     id: "mode-virement",
@@ -65,6 +66,7 @@ export const MODES: PurchasePaymentMode[] = [
     active: true,
     display_order: 2,
     version: 1,
+    family: "other",
   },
 ];
 

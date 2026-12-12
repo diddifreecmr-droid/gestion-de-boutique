@@ -20,6 +20,16 @@ class LocationKind(StrEnum):
     """« Entrepôt » : garde du stock."""
 
 
+class PaymentModeFamily(StrEnum):
+    """Famille d'un mode de paiement (textile v2, B1) : filtres et totaux regroupent par famille,
+    chaque paiement garde son mode réel (rien n'est masqué ni converti)."""
+
+    CASH = "cash"
+    MOBILE_MONEY = "mobile_money"
+    """Orange Money, MTN Mobile Money, « Mobile Money »…"""
+    OTHER = "other"
+
+
 class ShopStatus(StrEnum):
     ACTIVE = "active"
     CLOSED = "closed"

@@ -20,6 +20,7 @@ from app.domain.profiles.modules import ALL_MODULES, AVAILABLE_MODULES, Module
 from app.domain.profiles.printing import ReceiptFormat
 from app.domain.profiles.profile import (
     LocationTemplate,
+    PaymentModeTemplate,
     ProfileCode,
     SettingsDefaults,
     ShopProfile,
@@ -74,6 +75,7 @@ def _apparel_like(
     sale_fields: tuple[FieldSpec, ...],
     stock_units: tuple[StockUnit, ...],
     piece_word: str = "pièce",
+    payment_modes: tuple[PaymentModeTemplate, ...] = d.PAYMENT_MODES,
 ) -> ShopProfile:
     """Prêt-à-porter et textile partagent rôles, menus, lieux et réglages (CDC § 19 « idem »)."""
     return ShopProfile(
@@ -94,7 +96,7 @@ def _apparel_like(
         locations=(LocationTemplate(_STORE, LocationKind.STORE, True, None, 1),),
         reception_location=_STORE,
         expense_categories=d.EXPENSE_CATEGORIES,
-        payment_modes=d.PAYMENT_MODES,
+        payment_modes=payment_modes,
         settings=SettingsDefaults(receipt_format=ReceiptFormat.MM58, exchange_days=7),
     )
 
@@ -129,4 +131,5 @@ TEXTILE = _apparel_like(
     (FieldSpec("length_m", "Longueur (m)", FieldKind.DECIMAL),),
     (StockUnit.METER, StockUnit.PIECE),
     piece_word="rouleau",
+    payment_modes=d.TEXTILE_PAYMENT_MODES,
 )

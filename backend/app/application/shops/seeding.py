@@ -87,7 +87,10 @@ def seed_shop(uow: UnitOfWork, request: SeedRequest) -> Membership:
     modes = PaymentModeRepository.within(uow)
     for order, mode in enumerate(profile.payment_modes, start=1):
         details = PaymentModeDetails(
-            name=mode.name, reference_required=mode.reference_required, display_order=order
+            name=mode.name,
+            reference_required=mode.reference_required,
+            display_order=order,
+            family=mode.family,
         )
         modes.add(PaymentMode.seed(shop.id, details))
     categories = ExpenseCategoryRepository.within(uow)

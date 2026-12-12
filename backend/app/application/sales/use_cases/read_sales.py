@@ -3,7 +3,8 @@
 - Portée « Siens » du vendeur appliquée **dans la requête** du dépôt (`seller`) : il ne voit
   que ses ventes et ses totaux (SAL-10) ; la vente d'un autre → 404 (pas de fuite).
 - Liste **du jour** par défaut, plus récente en haut ; filtres période (journées de Douala),
-  vendeur, article, mode de paiement, comptant / crédit. Annulées visibles (pastille).
+  vendeur, article, mode de paiement, famille de mode (B1 : un paiement au moins), comptant /
+  crédit. Annulées visibles (pastille).
 - Recherche `q` (RG-M02, RG-T06) : numéro définitif ou provisoire, ou numéro de châssis
   (normalisé) ; **sans période donnée, elle porte sur toutes les dates**.
 - **Totaux (Q-09)** : ventes datées de la période moins ventes **annulées pendant** la période
@@ -25,6 +26,7 @@ from app.application.security.actor import Actor
 from app.application.security.permissions import Permission
 from app.application.security.policy import Policy
 from app.application.shops.context import actor_shop
+from app.application.shops.ports import PaymentModeRepository
 from app.domain.sales.ids import SaleId
 from app.domain.sales.sale import Sale
 from app.domain.sales.values import SaleStatus
@@ -79,6 +81,7 @@ class ListSales:
             msg = "Période inversée : « du » est après « au »"
             raise ValidationFailed(msg, details={"field": "from"})
         with self._uow_factory(actor_shop(actor)) as uow:
+            criteria = criteria.with_modes(PaymentModeRepository.within(uow).list_all())
             sales = SaleRepository.within(uow)
             if criteria.text is not None:
                 number, chassis = reference_terms(criteria.text)

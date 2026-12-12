@@ -3598,7 +3598,15 @@ export interface components {
        * @default 0
        */
       display_order: number;
+      family?: components["schemas"]["PaymentModeFamily"] | null;
     };
+    /**
+     * PaymentModeFamily
+     * @description Famille d'un mode de paiement (textile v2, B1) : filtres et totaux regroupent par famille,
+     *     chaque paiement garde son mode réel (rien n'est masqué ni converti).
+     * @enum {string}
+     */
+    PaymentModeFamily: "cash" | "mobile_money" | "other";
     /** PaymentModePatch */
     PaymentModePatch: {
       /** Version */
@@ -3611,6 +3619,7 @@ export interface components {
       active?: boolean | null;
       /** Display Order */
       display_order?: number | null;
+      family?: components["schemas"]["PaymentModeFamily"] | null;
     };
     /** PaymentModeResponse */
     PaymentModeResponse: {
@@ -3626,6 +3635,7 @@ export interface components {
       display_order: number;
       /** Version */
       version: number;
+      family: components["schemas"]["PaymentModeFamily"];
     };
     /** PaymentRequest */
     PaymentRequest: {
@@ -8135,6 +8145,7 @@ export interface operations {
         article_id?: string | null;
         payment_mode_id?: string | null;
         kind?: components["schemas"]["SaleKind"] | null;
+        payment_family?: components["schemas"]["PaymentModeFamily"] | null;
         q?: string | null;
         cursor?: string | null;
         limit?: number | null;

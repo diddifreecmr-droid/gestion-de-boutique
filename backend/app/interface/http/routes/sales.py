@@ -1,7 +1,8 @@
 """Routes des ventes (UC-VEN-01, 02, 04 à 08) — specs § 6.3 et § 6.4, sous `/shops/{shop_id}/…`.
 
 - `GET /sales?from=&to=&seller_id=&article_id=&payment_mode_id=&kind=&q=&cursor=&limit=` :
-  liste (du jour par défaut), totaux de la période ; `q` = numéro ou châssis, toutes dates.
+  liste (du jour par défaut), totaux de la période ; `q` = numéro ou châssis, toutes dates ;
+  `payment_family=cash|mobile_money|other` (B1) : un paiement au moins d'un mode de la famille.
 - `POST /sales` : 201, ou 200 si l'`id` client existe déjà ; `X-Captured-At` facultatif.
 - `GET/PATCH /sales/{id}` (modification : `version` + `reason`, propriétaire),
   `POST /sales/{id}/cancel {reason, refund_payments}` (propriétaire),
@@ -29,6 +30,7 @@ from app.domain.sales.ids import ErrorReportId, SaleId
 from app.domain.sales.values import SaleKind
 from app.domain.shared.ids import UserId
 from app.domain.shops.ids import PaymentModeId
+from app.domain.shops.values import PaymentModeFamily
 from app.interface.http.presenters.receipts import receipt_response
 from app.interface.http.presenters.sales import page_response, report_response, sale_response
 from app.interface.http.routes.expense_inputs import captured_at_of
@@ -55,6 +57,7 @@ def build_sales_router(sales: SalesComponents, api_prefix: str) -> APIRouter:
         article_id: IdQuery = None,
         payment_mode_id: IdQuery = None,
         kind: SaleKind | None = None,
+        payment_family: PaymentModeFamily | None = None,
         text: Annotated[str | None, Query(alias="q", max_length=64)] = None,
         cursor: Annotated[str | None, Query(max_length=256)] = None,
         limit: Annotated[int | None, Query(ge=1, le=MAX_LIMIT)] = None,
@@ -67,6 +70,7 @@ def build_sales_router(sales: SalesComponents, api_prefix: str) -> APIRouter:
             payment_mode_id=optional(PaymentModeId, payment_mode_id),
             kind=kind,
             text=text,
+            payment_family=payment_family,
         )
         return page_response(sales.list.execute(actor, criteria, PageRequest.parse(cursor, limit)))
 
