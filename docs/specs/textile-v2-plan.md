@@ -17,7 +17,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 | B7 | Aperçu d'inventaire ancien → nouveau | T9 | fait (f0011d9) |
 | B8 | Dépense sans catégorie (« Divers ») | T16 | fait (42ff076) |
 | B9 | Tableau de bord : par vendeur, tissus les plus vendus | T15 | à faire |
-| B10 | Stock lisible par le vendeur en profil Textile (quantités sans coûts) : lever `OWNER_ONLY_STOCK` pour `STOCK_READ` seulement, décision parcours 2026-12-12 | T7 | à faire (après B3, B6 : `role_matrix.py`) |
+| B10 | Stock lisible par le vendeur en profil Textile (quantités sans coûts) : lever `OWNER_ONLY_STOCK` pour `STOCK_READ` seulement, décision parcours 2026-12-12 | T7 | fait (b6ffc51) |
 
 ## Frontend (@frontend), dans `frontend/src/v2/`
 
