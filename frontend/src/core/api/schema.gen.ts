@@ -2645,7 +2645,7 @@ export interface components {
       /** Amount */
       amount: number;
       /** Category Id */
-      category_id: string;
+      category_id?: string | null;
       /** Spent On */
       spent_on?: string | null;
       /** Payment Mode Id */

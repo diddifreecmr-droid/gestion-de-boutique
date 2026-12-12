@@ -14048,8 +14048,15 @@
             "title": "Amount"
           },
           "category_id": {
-            "type": "string",
-            "maxLength": 64,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Category Id"
           },
           "spent_on": {
@@ -14136,8 +14143,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "amount",
-          "category_id"
+          "amount"
         ],
         "title": "ExpenseCreateRequest"
       },
