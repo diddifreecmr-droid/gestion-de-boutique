@@ -900,6 +900,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/shops/{shop_id}/inventories/{inventory_id}/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Preview Inventory */
+    post: operations["preview_inventory_api_v1_shops__shop_id__inventories__inventory_id__preview_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/shops/{shop_id}/inventories/{inventory_id}/abandon": {
     parameters: {
       query?: never;
@@ -1516,6 +1533,40 @@ export interface paths {
     };
     /** Dashboard Margins */
     get: operations["dashboard_margins_api_v1_shops__shop_id__dashboard_margins_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/shops/{shop_id}/dashboard/sellers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Dashboard Sellers */
+    get: operations["dashboard_sellers_api_v1_shops__shop_id__dashboard_sellers_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/shops/{shop_id}/dashboard/top-fabrics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Dashboard Top Fabrics */
+    get: operations["dashboard_top_fabrics_api_v1_shops__shop_id__dashboard_top_fabrics_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -3239,6 +3290,30 @@ export interface components {
       /** Gap Value */
       gap_value?: number | null;
     };
+    /** InventoryPreviewRequest */
+    InventoryPreviewRequest: {
+      /** Counts */
+      counts: components["schemas"]["PreviewEntry"][];
+    };
+    /** InventoryPreviewResponse */
+    InventoryPreviewResponse: {
+      /** Inventory Id */
+      inventory_id: string;
+      /** Number */
+      number: string;
+      /** Version */
+      version: number;
+      /** Location Id */
+      location_id: string;
+      /** Location Name */
+      location_name: string;
+      /** Counted Count */
+      counted_count: number;
+      /** Changed Count */
+      changed_count: number;
+      /** Lines */
+      lines: components["schemas"]["PreviewLineResponse"][];
+    };
     /** InventoryResponse */
     InventoryResponse: {
       /** Id */
@@ -3869,6 +3944,30 @@ export interface components {
       entitlements: components["schemas"]["EntitlementStateResponse"][];
       /** Admin Access Until */
       admin_access_until: string | null;
+    };
+    /** PreviewEntry */
+    PreviewEntry: {
+      /** Article Id */
+      article_id: string;
+      /** Quantity */
+      quantity: number | string;
+    };
+    /** PreviewLineResponse */
+    PreviewLineResponse: {
+      /** Article Id */
+      article_id: string;
+      /** Display Name */
+      display_name: string;
+      /** Stock Unit */
+      stock_unit: string;
+      /** Theoretical */
+      theoretical: string;
+      /** Counted */
+      counted: string;
+      /** Gap */
+      gap: string;
+      /** Changed */
+      changed: boolean;
     };
     /** PriceDecisionRequest */
     PriceDecisionRequest: {
@@ -4925,6 +5024,38 @@ export interface components {
       /** Pending Uploads */
       pending_uploads: number;
     };
+    /** SellerOut */
+    SellerOut: {
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Name */
+      name: string;
+      /** Sales Count */
+      sales_count: number;
+      /** Sold */
+      sold: number;
+      /** Collected */
+      collected: number;
+    };
+    /** SellerTotalsOut */
+    SellerTotalsOut: {
+      /** Sales Count */
+      sales_count: number;
+      /** Sold */
+      sold: number;
+      /** Collected */
+      collected: number;
+    };
+    /** SellersResponse */
+    SellersResponse: {
+      period: components["schemas"]["PeriodOut"];
+      /** Sellers */
+      sellers: components["schemas"]["SellerOut"][];
+      totals: components["schemas"]["SellerTotalsOut"];
+    };
     /**
      * SeniorityBand
      * @enum {string}
@@ -5566,6 +5697,31 @@ export interface components {
       /** Must Change Pin */
       must_change_pin: boolean;
     };
+    /** TopFabricOut */
+    TopFabricOut: {
+      /** Fabric */
+      fabric: string | null;
+      /** Article Id */
+      article_id: string | null;
+      /** Name */
+      name: string;
+      /** Colors */
+      colors: number;
+      /** Stock Unit */
+      stock_unit: string;
+      /** Quantity */
+      quantity: string;
+      /** Sold */
+      sold: number;
+    };
+    /** TopFabricsResponse */
+    TopFabricsResponse: {
+      period: components["schemas"]["PeriodOut"];
+      /** Limit */
+      limit: number;
+      /** Items */
+      items: components["schemas"]["TopFabricOut"][];
+    };
     /** TotalsResponse */
     TotalsResponse: {
       /** Amount */
@@ -5593,6 +5749,11 @@ export interface components {
       reasons?: components["schemas"]["ReasonEntry"][];
       /** Global Reason */
       global_reason?: string | null;
+      /**
+       * Uncounted As Theoretical
+       * @default false
+       */
+      uncounted_as_theoretical: boolean;
     };
     /** ValidationError */
     ValidationError: {
@@ -8013,6 +8174,45 @@ export interface operations {
       };
     };
   };
+  preview_inventory_api_v1_shops__shop_id__inventories__inventory_id__preview_post: {
+    parameters: {
+      query?: never;
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        inventory_id: string;
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InventoryPreviewRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryPreviewResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   abandon_inventory_api_v1_shops__shop_id__inventories__inventory_id__abandon_post: {
     parameters: {
       query?: never;
@@ -9830,6 +10030,83 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MarginsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  dashboard_sellers_api_v1_shops__shop_id__dashboard_sellers_get: {
+    parameters: {
+      query?: {
+        period?: components["schemas"]["PeriodKind"];
+        from?: string | null;
+        to?: string | null;
+      };
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SellersResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  dashboard_top_fabrics_api_v1_shops__shop_id__dashboard_top_fabrics_get: {
+    parameters: {
+      query?: {
+        period?: components["schemas"]["PeriodKind"];
+        from?: string | null;
+        to?: string | null;
+        limit?: number;
+      };
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TopFabricsResponse"];
         };
       };
       /** @description Validation Error */

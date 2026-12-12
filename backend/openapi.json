@@ -10053,6 +10053,242 @@
         "x-module": "dashboard"
       }
     },
+    "/api/v1/shops/{shop_id}/dashboard/sellers": {
+      "get": {
+        "tags": [
+          "reporting"
+        ],
+        "summary": "Dashboard Sellers",
+        "operationId": "dashboard_sellers_api_v1_shops__shop_id__dashboard_sellers_get",
+        "parameters": [
+          {
+            "name": "shop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shop Id"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PeriodKind",
+              "default": "today"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "title": "X-Device-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellersResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-module": "dashboard"
+      }
+    },
+    "/api/v1/shops/{shop_id}/dashboard/top-fabrics": {
+      "get": {
+        "tags": [
+          "reporting"
+        ],
+        "summary": "Dashboard Top Fabrics",
+        "operationId": "dashboard_top_fabrics_api_v1_shops__shop_id__dashboard_top_fabrics_get",
+        "parameters": [
+          {
+            "name": "shop_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shop Id"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PeriodKind",
+              "default": "today"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 5,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "title": "X-Device-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopFabricsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-module": "dashboard"
+      }
+    },
     "/api/v1/shops/{shop_id}/home": {
       "get": {
         "tags": [
@@ -21737,6 +21973,87 @@
         ],
         "title": "SellerHomeOut"
       },
+      "SellerOut": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sales_count": {
+            "type": "integer",
+            "title": "Sales Count"
+          },
+          "sold": {
+            "type": "integer",
+            "title": "Sold"
+          },
+          "collected": {
+            "type": "integer",
+            "title": "Collected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "name",
+          "sales_count",
+          "sold",
+          "collected"
+        ],
+        "title": "SellerOut"
+      },
+      "SellerTotalsOut": {
+        "properties": {
+          "sales_count": {
+            "type": "integer",
+            "title": "Sales Count"
+          },
+          "sold": {
+            "type": "integer",
+            "title": "Sold"
+          },
+          "collected": {
+            "type": "integer",
+            "title": "Collected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sales_count",
+          "sold",
+          "collected"
+        ],
+        "title": "SellerTotalsOut"
+      },
+      "SellersResponse": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/PeriodOut"
+          },
+          "sellers": {
+            "items": {
+              "$ref": "#/components/schemas/SellerOut"
+            },
+            "type": "array",
+            "title": "Sellers"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/SellerTotalsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "sellers",
+          "totals"
+        ],
+        "title": "SellersResponse"
+      },
       "SeniorityBand": {
         "type": "string",
         "enum": [
@@ -23885,6 +24202,89 @@
         ],
         "title": "TokenResponse",
         "description": "Jeton d'accès (gardé en mémoire par le client, § 7.2) ; le refresh part en cookie."
+      },
+      "TopFabricOut": {
+        "properties": {
+          "fabric": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fabric"
+          },
+          "article_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "colors": {
+            "type": "integer",
+            "title": "Colors"
+          },
+          "stock_unit": {
+            "type": "string",
+            "title": "Stock Unit"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "sold": {
+            "type": "integer",
+            "title": "Sold"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fabric",
+          "article_id",
+          "name",
+          "colors",
+          "stock_unit",
+          "quantity",
+          "sold"
+        ],
+        "title": "TopFabricOut"
+      },
+      "TopFabricsResponse": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/PeriodOut"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TopFabricOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "limit",
+          "items"
+        ],
+        "title": "TopFabricsResponse"
       },
       "TotalsResponse": {
         "properties": {
