@@ -1,7 +1,11 @@
 """Lignes et frais d'un achat, et leur chiffrage (CDC § 20.3, RG-T10, H6, UC-ACH-01 étape 5).
 
 - `PurchaseLine` : article, quantité **saisie** dans l'unité saisie, prix de l'unité saisie
-  (≥ 0 ; 0 accepté pour un cadeau du fournisseur, question Q-35 remontée).
+  (≥ 0 ; 0 accepté pour un cadeau du fournisseur, question Q-35 remontée) et, depuis Textile v2
+  (T8), le **prix du lot** `line_total` facultatif : saisi, il est le total exact de la ligne (le
+  prix unitaire n'est alors qu'une valeur dérivée, arrondie demi vers le haut) ; absent, le total
+  reste `quantité x prix unitaire`. `PurchaseLine.entered` construit la ligne depuis la saisie
+  (prix unitaire ou prix du lot, au moins l'un des deux ; les deux : cohérents).
 - `PurchaseFee` : Transport, Douane, Manutention ou Autre (« Autre » exige un libellé), montant
   ≥ 0. Les frais sont facultatifs.
 - `CostedLine` : la ligne chiffrée — quantité de stock (RG-X02), total, part des frais,
@@ -15,7 +19,13 @@ from enum import StrEnum
 
 from app.domain.audit.values import Scalar
 from app.domain.catalog.ids import ArticleId
-from app.domain.purchasing.costing import allocate_fees, final_unit_cost, line_total
+from app.domain.purchasing.costing import (
+    allocate_fees,
+    consistent,
+    final_unit_cost,
+    line_total,
+    unit_price_of,
+)
 from app.domain.purchasing.units import EntryUnit, entered_quantity
 from app.domain.shared.errors import ValidationFailed
 from app.domain.shared.money import Money
@@ -38,6 +48,8 @@ class PurchaseLine:
     quantity: Decimal
     unit: EntryUnit
     unit_price: Money
+    line_total: Money | None = None
+    """Prix du lot saisi (T8) ; `None` : total calculé `quantité x prix unitaire`."""
 
     def __post_init__(self) -> None:
         if not isinstance(self.article_id, ArticleId):
@@ -46,6 +58,43 @@ class PurchaseLine:
         object.__setattr__(self, "unit", EntryUnit(self.unit))
         object.__setattr__(self, "quantity", entered_quantity(self.quantity, self.unit))
         self.unit_price.require_non_negative("unit_price")
+        if self.line_total is not None and not consistent(
+            self.quantity, self.unit_price, self.line_total
+        ):
+            msg = "Prix unitaire et prix du lot incohérents : n'en saisir qu'un seul"
+            raise ValidationFailed(msg, details={"field": "lines.line_total"})
+
+    @classmethod
+    def entered(
+        cls,
+        *,
+        article_id: ArticleId,
+        quantity: Decimal,
+        unit: EntryUnit,
+        unit_price: Money | None,
+        line_total: Money | None,
+    ) -> "PurchaseLine":
+        """Ligne saisie : prix unitaire, prix du lot (prix unitaire dérivé), ou les deux."""
+        if line_total is None:
+            if unit_price is None:
+                msg = "Prix unitaire ou prix du lot obligatoire"
+                raise ValidationFailed(msg, details={"field": "lines.unit_price"})
+        elif unit_price is None:
+            unit_price = unit_price_of(line_total, entered_quantity(quantity, unit))
+        return cls(
+            article_id=article_id,
+            quantity=quantity,
+            unit=unit,
+            unit_price=unit_price,
+            line_total=line_total,
+        )
+
+    @property
+    def total(self) -> Money:
+        """Total exact de la ligne : le prix du lot saisi, sinon `quantité x prix unitaire`."""
+        if self.line_total is not None:
+            return self.line_total
+        return line_total(self.quantity, self.unit_price)
 
     def scalars(self, prefix: str) -> dict[str, Scalar]:
         return {
@@ -53,6 +102,7 @@ class PurchaseLine:
             f"{prefix}_quantity": str(self.quantity),
             f"{prefix}_unit": self.unit.value,
             f"{prefix}_unit_price": self.unit_price.amount,
+            f"{prefix}_line_total": None if self.line_total is None else self.line_total.amount,
         }
 
 
@@ -98,7 +148,7 @@ def cost_lines(
     if len(lines) != len(stock_quantities) or not lines:
         msg = "cost_lines : une quantité de stock par ligne, au moins une ligne"
         raise ValueError(msg)
-    totals = [line_total(line.quantity, line.unit_price) for line in lines]
+    totals = [line.total for line in lines]
     shares = allocate_fees(totals, [fee.amount for fee in fees])
     return tuple(
         CostedLine(

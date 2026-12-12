@@ -132,3 +132,43 @@ def test_suppliers_routes(api: Api) -> None:
     assert (
         shop.call("POST", "/suppliers", shop.staff["seller"], json={"name": "X"}).status_code == 403
     )
+
+
+def test_t8_lot_price_costs_and_deposit_on_creation(api: Api) -> None:
+    shop = Shop(api)
+    article = shop.call("POST", "/articles", shop.owner, json=HJ).json()
+    mode = shop.call("GET", "/payment-modes", shop.owner).json()[0]["id"]
+    body = {
+        "lines": [{"article_id": article["id"], "quantity": "3", "line_total": 400_000}],
+        "fees": [{"kind": "other", "amount": 20_000, "label": "Transport Douala"}],
+        "payments": [{"amount": 150_000, "mode_id": mode, "reference": "reçu 12"}],
+        "confirm_price_gap": True,
+    }
+    created = shop.call("POST", "/purchases", shop.owner, json=body)
+    assert created.status_code == 201, created.text
+    purchase = created.json()
+    [line] = purchase["lines"]
+    assert (line["unit_price"], line["line_total"], line["line_total_entered"]) == (
+        133_333,
+        400_000,
+        True,
+    )
+    assert (line["fee_share"], line["final_unit_cost"]) == (20_000, 140_000)
+    assert (purchase["total"], purchase["paid_total"], purchase["balance"]) == (
+        420_000,
+        150_000,
+        270_000,
+    )
+    assert purchase["payment_status"] == "partially_paid"
+    assert purchase["payments"][0]["paid_on"] == purchase["purchase_date"]
+    classic = shop.call("GET", f"/purchases/{purchase['id']}", shop.owner).json()["lines"][0]
+    assert classic["line_total_entered"] is True
+    bad = {**body, "lines": [{"article_id": article["id"], "quantity": "3"}]}
+    assert shop.call("POST", "/purchases", shop.owner, json=bad).status_code == 400
+    both = {"article_id": article["id"], "quantity": "3", "unit_price": 1, "line_total": 400_000}
+    inconsistent = {**body, "lines": [both]}
+    assert shop.call("POST", "/purchases", shop.owner, json=inconsistent).status_code == 400
+    over = {**body, "payments": [{"amount": 420_001, "mode_id": mode}]}
+    refused = shop.call("POST", "/purchases", shop.owner, json=over)
+    assert (refused.status_code, refused.json()["error"]["code"]) == (422, "OVERPAYMENT")
+    assert shop.call("GET", "/purchases", shop.owner).json()["totals"]["count"] == 1

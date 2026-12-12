@@ -35,10 +35,13 @@ def purchase(
     on: date = date(2026, 11, 10),
     supplier_id: SupplierId | None = None,
     location_id: LocationId | None = None,
+    lot_price: bool = False,
 ) -> Purchase:
+    """`lot_price` : première ligne au **prix du lot** 1 200 001 (T8), non égal à 2 x 600 001."""
+    lot = Money(1_200_001) if lot_price else None
     lines = (
         PurchaseLine(article_id=ArticleId.new(), quantity=Decimal(2), unit=EntryUnit.UNIT,
-                     unit_price=Money(600_000)),
+                     unit_price=Money(600_001) if lot_price else Money(600_000), line_total=lot),
         PurchaseLine(article_id=ArticleId.new(), quantity=Decimal(10), unit=EntryUnit.YARD,
                      unit_price=Money(1_000)),
     )  # fmt: skip

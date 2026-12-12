@@ -17,11 +17,7 @@ from datetime import date, datetime, timedelta
 
 from app.domain.audit.values import EntityRef, Performer
 from app.domain.purchasing.errors import CorrectionWindowClosed, Overpayment
-from app.domain.purchasing.events import (
-    PurchaseCancelled,
-    PurchaseCorrected,
-    PurchaseRecorded,
-)
+from app.domain.purchasing.events import PurchaseCancelled, PurchaseCorrected, PurchaseRecorded
 from app.domain.purchasing.ids import PurchaseId
 from app.domain.purchasing.lines import CostedLine
 from app.domain.purchasing.payments import PaymentStatus, SupplierPayment, payment_status
@@ -91,6 +87,11 @@ class Purchase:
     @property
     def paid(self) -> Money:
         return Money.total(payment.amount for payment in self.payments)
+
+    @property
+    def balance(self) -> Money:
+        """Reste à payer au fournisseur (T8) : total moins payé, jamais négatif (`Overpayment`)."""
+        return self.total - self.paid
 
     @property
     def payment_status(self) -> PaymentStatus:

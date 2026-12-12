@@ -64,6 +64,7 @@ def input_of(purchase: Purchase) -> PurchaseInput:
                 quantity=line.quantity,
                 unit_price=line.unit_price.amount,
                 unit=line.unit,
+                line_total=None if line.line_total is None else line.line_total.amount,
             )
             for line in details.lines
         ),

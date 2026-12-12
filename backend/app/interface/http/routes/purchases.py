@@ -29,13 +29,12 @@ from app.interface.http.presenters.purchasing import page_response, purchase_res
 from app.interface.http.routes.expense_inputs import captured_at_of
 from app.interface.http.routes.purchasing_components import PurchasingComponents
 from app.interface.http.routes.purchasing_inputs import input_of, optional, patch_of
-from app.interface.http.schemas.purchasing import (
+from app.interface.http.schemas.purchasing import PurchasePageResponse, PurchaseResponse
+from app.interface.http.schemas.purchasing_requests import (
     PaymentRequest,
     PurchaseCancelRequest,
     PurchaseCreateRequest,
-    PurchasePageResponse,
     PurchasePatch,
-    PurchaseResponse,
 )
 
 IdQuery = Annotated[str | None, Query(max_length=64)]

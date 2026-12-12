@@ -34,6 +34,8 @@ def purchase_response(view: PurchaseView) -> s.PurchaseResponse:
                 stock_unit=c.stock_quantity.unit.value,
                 unit_price=c.line.unit_price.amount,
                 total=c.total.amount,
+                line_total=c.total.amount,
+                line_total_entered=c.line.line_total is not None,
                 fee_share=c.fee_share.amount,
                 final_unit_cost=c.unit_cost.amount,
             )
@@ -48,6 +50,8 @@ def purchase_response(view: PurchaseView) -> s.PurchaseResponse:
         fees_total=purchase.fees_total.amount,
         total=purchase.total.amount,
         paid=purchase.paid.amount,
+        paid_total=purchase.paid.amount,
+        balance=purchase.balance.amount,
         payment_status=purchase.payment_status.value,
         payments=[
             s.PaymentResponse(

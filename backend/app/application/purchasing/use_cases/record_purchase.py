@@ -6,6 +6,8 @@ coût et CMP de chaque article réécrits par le rejeu (`refresh_costs`, RG-T11,
 
 - Prix à plus de 30 % du dernier coût : `PRICE_GAP_CONFIRMATION_REQUIRED` (422) tant que
   `confirm_price_gap` n'est pas vrai (PUR-02).
+- Acompte (T8) : `payments[]` notés dans la même transaction, datés du jour d'achat, par la
+  règle de `POST /purchases/{id}/payments` (`supplier_payments`) ; `OVERPAYMENT` annule l'achat.
 - Idempotent (specs § 6.1) : un `purchase_id` déjà connu renvoie l'achat existant
   (`created=False`) sans second mouvement ni numéro consommé.
 - Rejoué sur conflit de concurrence (stock, numéro, coûts de l'article : `with_stock_retry`).
@@ -22,6 +24,7 @@ from app.application.purchasing.entries import post_entries
 from app.application.purchasing.ports import PurchaseRepository
 from app.application.purchasing.price_gap import require_confirmed
 from app.application.purchasing.resolver import PurchaseInput, PurchaseResolver
+from app.application.purchasing.supplier_payments import record_deposit
 from app.application.purchasing.views import PurchaseView, view_of
 from app.application.security.actor import Actor
 from app.application.security.permissions import Permission
@@ -87,6 +90,7 @@ class RecordPurchase:
                 performer=performer_of(actor),
                 purchase_id=command.purchase_id,
             )
+            record_deposit(uow, purchase, command.data.payments, now=now, actor=actor)
             purchases.add(purchase)
             post_entries(uow, self._ledger, purchase, actor.user_id)
             refresh_costs(uow, (line.article_id for line in details.lines))

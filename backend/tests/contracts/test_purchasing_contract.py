@@ -49,6 +49,19 @@ def test_purchase_round_trip_with_children(backend: ContractBackend, shop_a: Sho
     assert str(again.costed[1].stock_quantity) == "9.1"
 
 
+def test_purchase_round_trip_keeps_the_entered_lot_price(
+    backend: ContractBackend, shop_a: ShopId
+) -> None:
+    bought = purchase(shop_a, 1, lot_price=True)
+    assert bought.costed[0].total == Money(1_200_001)
+    run_in_uow(backend, shop_a, lambda uow: PurchaseRepository.within(uow).add(bought))
+    with backend.uow(shop_a) as uow:
+        stored = PurchaseRepository.within(uow).get(bought.id)
+    assert same(stored, bought)
+    assert stored.details.lines[0].line_total == Money(1_200_001)
+    assert stored.details.lines[1].line_total is None
+
+
 def test_numbers_suppliers_unique_and_isolated(
     backend: ContractBackend, shop_a: ShopId, shop_b: ShopId
 ) -> None:

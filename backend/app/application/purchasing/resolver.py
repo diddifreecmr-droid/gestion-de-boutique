@@ -8,6 +8,10 @@ Commun à `RecordPurchase` et `CorrectPurchase` :
 - fournisseur : facultatif, lu dans la boutique et actif ;
 - article : lu dans la boutique, actif (un article archivé sort des listes d'achat) ; unité
   saisie absente → unité de stock de l'article ; conversion RG-X02 (`to_stock_quantity`) ;
+- prix : `unit_price` ou **prix du lot** `line_total` (T8), au moins l'un des deux
+  (`PurchaseLine.entered`) ;
+- acompte `payments` (T8) : montant, mode de paiement, référence ; noté avec l'achat par
+  `RecordPurchase`, jamais par la correction (`CorrectPurchase` ignore ce champ).
 - lors d'une correction, un lieu, un fournisseur ou un article **inchangé** peut être devenu
   inactif : la correction reste possible.
 """
@@ -30,15 +34,26 @@ from app.domain.purchasing.values import PurchaseDetails
 from app.domain.shared.business_day import validate_entry_date
 from app.domain.shared.errors import ValidationFailed
 from app.domain.shared.money import Money
-from app.domain.shops.ids import LocationId
+from app.domain.shops.ids import LocationId, PaymentModeId
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class LineInput:
     article_id: ArticleId
     quantity: Decimal | int | str
-    unit_price: int
+    unit_price: int | None = None
     unit: EntryUnit | None = None
+    line_total: int | None = None
+    """Prix du lot (T8) : total exact de la ligne ; `unit_price` alors facultatif et dérivé."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PaymentInput:
+    """Acompte noté à la création de l'achat (T8), daté du jour d'achat."""
+
+    amount: int
+    mode_id: PaymentModeId
+    reference: str | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -58,6 +73,7 @@ class PurchaseInput:
     invoice_ref: str | None = None
     invoice_photo_id: AttachmentId | None = None
     note: str | None = None
+    payments: tuple[PaymentInput, ...] = ()
 
 
 def inactive(field: str) -> ValidationFailed:
@@ -131,10 +147,14 @@ class PurchaseResolver:
             raise inactive("lines.article_id")
         self.articles[article.id] = article
         unit = item.unit or EntryUnit(article.details.fields.stock_unit.value)
-        price = Money.entry(item.unit_price, "lines.unit_price")
-        return PurchaseLine(
+        return PurchaseLine.entered(
             article_id=article.id,
             quantity=entered_quantity(item.quantity, unit),
             unit=unit,
-            unit_price=price,
+            unit_price=_money(item.unit_price, "lines.unit_price"),
+            line_total=_money(item.line_total, "lines.line_total"),
         )
+
+
+def _money(amount: int | None, field: str) -> Money | None:
+    return None if amount is None else Money.entry(amount, field)

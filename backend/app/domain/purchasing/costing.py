@@ -47,6 +47,22 @@ def line_total(quantity: Decimal, unit_price: Money) -> Money:
     return round_franc(_positive(quantity, "quantity") * unit_price.amount)
 
 
+def unit_price_of(lot_total: Money, quantity: Decimal) -> Money:
+    """Prix de l'unité saisie dérivé d'un **prix du lot** (T8) : `total / quantité`, demi vers le
+    haut. 400 000 pour 3 → 133 333 ; 31 500 pour 30 m → 1 050."""
+    lot_total.require_non_negative("line_total")
+    return round_franc(Fraction(lot_total.amount) / _positive(quantity, "quantity"))
+
+
+def consistent(quantity: Decimal, unit_price: Money, lot_total: Money) -> bool:
+    """Un prix unitaire et un prix du lot saisis ensemble se déduisent l'un de l'autre, dans un
+    sens au moins : `unit_price == lot_total / q` arrondi, ou `lot_total == q x unit_price` arrondi.
+    (133 333, 400 000) pour 3 passe ; (100 000, 400 000) pour 3 est refusé par l'appelant."""
+    return unit_price == unit_price_of(lot_total, quantity) or lot_total == line_total(
+        quantity, unit_price
+    )
+
+
 def allocate_fees(line_totals: Sequence[Money], fees: Sequence[Money]) -> list[Money]:
     """Part des frais de chaque ligne, au prorata de sa valeur (RG-T10, H6) ; somme exacte.
 

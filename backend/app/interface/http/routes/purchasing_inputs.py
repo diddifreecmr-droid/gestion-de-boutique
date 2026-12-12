@@ -7,17 +7,18 @@ refusé (400) pour les lignes, les frais, la date et le lieu.
 
 from typing import Any
 
-from app.application.purchasing.resolver import FeeInput, LineInput, PurchaseInput
+from app.application.purchasing.resolver import FeeInput, LineInput, PaymentInput, PurchaseInput
 from app.domain.catalog.ids import ArticleId, AttachmentId
 from app.domain.purchasing.ids import SupplierId
 from app.domain.shared.errors import ValidationFailed
 from app.domain.shared.ids import EntityId
-from app.domain.shops.ids import LocationId
-from app.interface.http.schemas.purchasing import (
+from app.domain.shops.ids import LocationId, PaymentModeId
+from app.interface.http.schemas.purchasing_requests import (
     FeeRequest,
     LineRequest,
     PurchaseCreateRequest,
     PurchasePatch,
+    PurchasePaymentRequest,
 )
 
 REQUIRED = frozenset({"lines", "fees", "purchase_date", "location_id"})
@@ -40,6 +41,7 @@ def lines_of(lines: list[LineRequest]) -> tuple[LineInput, ...]:
             quantity=line.quantity,
             unit_price=line.unit_price,
             unit=line.unit,
+            line_total=line.line_total,
         )
         for line in lines
     )
@@ -49,10 +51,18 @@ def fees_of(fees: list[FeeRequest]) -> tuple[FeeInput, ...]:
     return tuple(FeeInput(kind=fee.kind, amount=fee.amount, label=fee.label) for fee in fees)
 
 
+def payments_of(payments: list[PurchasePaymentRequest]) -> tuple[PaymentInput, ...]:
+    return tuple(
+        PaymentInput(amount=p.amount, mode_id=PaymentModeId.parse(p.mode_id), reference=p.reference)
+        for p in payments
+    )
+
+
 def input_of(body: PurchaseCreateRequest) -> PurchaseInput:
     return PurchaseInput(
         lines=lines_of(body.lines),
         fees=fees_of(body.fees),
+        payments=payments_of(body.payments),
         purchase_date=body.purchase_date,
         location_id=optional(LocationId, body.location_id),
         supplier_id=optional(SupplierId, body.supplier_id),

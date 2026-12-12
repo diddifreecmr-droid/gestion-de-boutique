@@ -1,6 +1,10 @@
 """Lignes enfants d'un achat (lignes chiffrées, frais, paiements) ↔ objets du domaine (T15).
 
 Lues et réécrites **avec** l'achat par `SqlPurchaseRepository` ; filtrées sur la boutique.
+
+Prix du lot (T8) : la colonne `line_total` porte déjà le total exact de la ligne. Un total qui
+n'est pas `quantité x prix unitaire` arrondi a forcément été **saisi** : il est relu comme
+`PurchaseLine.line_total` ; sinon la ligne est relue au prix unitaire (aucune colonne ajoutée).
 """
 
 from decimal import Decimal
@@ -10,6 +14,7 @@ from uuid import UUID
 import sqlalchemy as sa
 
 from app.domain.catalog.ids import ArticleId
+from app.domain.purchasing.costing import line_total
 from app.domain.purchasing.ids import SupplierPaymentId
 from app.domain.purchasing.lines import CostedLine, FeeKind, PurchaseFee, PurchaseLine
 from app.domain.purchasing.payments import SupplierPayment
@@ -42,12 +47,7 @@ def read_children(
 ) -> tuple[tuple[CostedLine, ...], tuple[PurchaseFee, ...], tuple[SupplierPayment, ...]]:
     lines = tuple(
         CostedLine(
-            line=PurchaseLine(
-                article_id=ArticleId(row["article_id"]),
-                quantity=Decimal(str(row["entered_qty"])),
-                unit=EntryUnit(row["entered_unit"]),
-                unit_price=Money(int(row["unit_price"])),
-            ),
+            line=_purchase_line(row),
             stock_quantity=Quantity.of(
                 Decimal(str(row["stock_qty"])), StockUnit(row["stock_unit"])
             ),
@@ -74,6 +74,19 @@ def read_children(
         for row in _children(transaction, t.supplier_payment, shop_id, purchase_id)
     )
     return lines, fees, payments
+
+
+def _purchase_line(row: sa.RowMapping) -> PurchaseLine:
+    quantity, unit = Decimal(str(row["entered_qty"])), EntryUnit(row["entered_unit"])
+    unit_price, total = Money(int(row["unit_price"])), Money(int(row["line_total"]))
+    entered = total != line_total(quantity, unit_price)
+    return PurchaseLine(
+        article_id=ArticleId(row["article_id"]),
+        quantity=quantity,
+        unit=unit,
+        unit_price=unit_price,
+        line_total=total if entered else None,
+    )
 
 
 def write_children(transaction: SqlTransaction, purchase: Purchase, *, replace: bool) -> None:
