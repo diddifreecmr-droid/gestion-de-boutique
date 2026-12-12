@@ -7,6 +7,7 @@
  */
 import { ApiError } from "../../core/api/errors";
 import type {
+  ArticleResponse,
   CatalogAdminGateway,
   FabricCreateRequest,
   FabricResponse,
@@ -82,28 +83,35 @@ export function isExistingFabric(error: unknown): boolean {
   );
 }
 
-/** Nom servi de la couleur demandée ; une réponse sans elle est une rupture de contrat. */
-function createdName(response: FabricResponse, color: string): string {
+/** Article servi de la couleur demandée ; une réponse sans elle est une rupture de contrat. */
+function createdItem(response: FabricResponse, color: string): ArticleResponse {
   const wanted = color.trim().toLocaleLowerCase("fr");
   const item = response.items.find((one) => colorOf(one).toLocaleLowerCase("fr") === wanted);
   if (item === undefined) {
     throw new Error(`Couleur « ${color.trim()} » absente de la réponse du serveur`);
   }
-  return item.display_name;
+  return item;
+}
+
+/** Article enregistré, avec la fiche servie (l'arrivage ouvre sa carte, étape 2 ter). */
+export interface SavedArticle extends CreatedArticle {
+  article: ArticleResponse;
 }
 
 export async function saveArticle(
   gateway: CatalogAdminGateway,
   shopId: string,
   draft: ArticleDraft,
-): Promise<CreatedArticle> {
+): Promise<SavedArticle> {
   const body = draftBody(draft);
   try {
     const created = await gateway.createFabric(shopId, body);
-    return { name: createdName(created, draft.color), reusedFabric: false };
+    const article = createdItem(created, draft.color);
+    return { name: article.display_name, reusedFabric: false, article };
   } catch (error) {
     if (!isExistingFabric(error)) throw error;
     const added = await gateway.addColors(shopId, body.fabric, body.colors);
-    return { name: createdName(added, draft.color), reusedFabric: true };
+    const article = createdItem(added, draft.color);
+    return { name: article.display_name, reusedFabric: true, article };
   }
 }

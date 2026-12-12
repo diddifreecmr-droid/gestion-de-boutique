@@ -19,6 +19,8 @@ import { V2_SEGMENTS, v2Path } from "./v2Paths";
 
 /** Profil servi par une boutique que la v2 sait ouvrir. */
 const V2_SHOP_PROFILE = "textile";
+/** Parcours immersifs (Nouvelle vente, Nouvel arrivage) : barre du haut propre, sortie par ‹. */
+const IMMERSIVE: readonly string[] = [V2_SEGMENTS.newSale, V2_SEGMENTS.stockArrival];
 
 function notTextileMessage(profileLabel: string): string {
   return `Cette boutique utilise le profil « ${profileLabel} ». L'interface v2 est réservée aux boutiques Textile.`;
@@ -44,8 +46,8 @@ function V2Frame({ membership }: { membership: ShopMembership }) {
   const { shopId, role, shopName } = membership;
   const state = useShopProfile(shopId, role);
   const logo = useShopLogoState(state.status === "ready" ? state.profile.logoPath : null);
-  // Pendant une vente (parcours Nouvelle vente) : ni en-tête ni barre du bas, on sort par ‹.
-  const immersive = pathname === v2Path(shopId, V2_SEGMENTS.newSale);
+  // Pendant une vente ou un arrivage : ni en-tête ni barre du bas, on sort par ‹.
+  const immersive = IMMERSIVE.some((segment) => pathname === v2Path(shopId, segment));
 
   const frame = (content: ReactNode, nav?: ReactNode) => (
     <div className={`min-h-screen bg-bg ${immersive ? "" : "pb-24"}`}>

@@ -6,8 +6,13 @@ import { useServices } from "../../core/services/servicesContext";
 import type { SubmitFailure } from "../../features/catalog/catalogErrors";
 import { useCatalogSubmit } from "../../features/catalog/useCatalogSubmit";
 import { ActionBar, AmountField, Button, TextField } from "../../shared/ui";
-import type { CreatedArticle } from "./createdArticle";
-import { draftErrors, EMPTY_DRAFT, saveArticle, type ArticleDraft } from "./newArticleDraft";
+import {
+  draftErrors,
+  EMPTY_DRAFT,
+  saveArticle,
+  type ArticleDraft,
+  type SavedArticle,
+} from "./newArticleDraft";
 
 export const SAVE_LABEL = "Enregistrer l'article";
 export const FABRIC_HINT = "Un tissu existant ou un nouveau nom";
@@ -27,7 +32,11 @@ function failureText(failure: SubmitFailure): string {
 
 export interface NewArticleFormProps {
   shopId: string;
-  onSaved: (created: CreatedArticle) => void;
+  onSaved: (saved: SavedArticle) => void;
+  /** Champs pré-remplis (l'arrivage apporte le nom du tissu tapé, étape 2 ter). */
+  initial?: Partial<ArticleDraft>;
+  /** Libellé du bouton d'envoi ; « Enregistrer l'article » par défaut. */
+  saveLabel?: string;
 }
 
 /**
@@ -35,11 +44,11 @@ export interface NewArticleFormProps {
  * vente au mètre, alerte stock bas. Un seul envoi à la fois ; le refus du serveur est annoncé
  * (`role="alert"`) et la saisie reste.
  */
-export function NewArticleForm({ shopId, onSaved }: NewArticleFormProps) {
+export function NewArticleForm({ shopId, onSaved, initial, saveLabel }: NewArticleFormProps) {
   const gateway = appCatalogAdmin(useServices());
   const submit = useCatalogSubmit();
   const words = useActivePieceWords();
-  const [draft, setDraft] = useState<ArticleDraft>(EMPTY_DRAFT);
+  const [draft, setDraft] = useState<ArticleDraft>({ ...EMPTY_DRAFT, ...initial });
   const [checked, setChecked] = useState(false);
   const errors = checked ? draftErrors(draft) : {};
   const set = (patch: Partial<ArticleDraft>) => {
@@ -54,7 +63,12 @@ export function NewArticleForm({ shopId, onSaved }: NewArticleFormProps) {
   }
 
   return (
-    <form noValidate aria-label="Nouvel article" className="flex flex-col gap-4" onSubmit={onSubmit}>
+    <form
+      noValidate
+      aria-label="Nouvel article"
+      className="flex flex-col gap-4"
+      onSubmit={onSubmit}
+    >
       <TextField
         label="Tissu"
         hint={FABRIC_HINT}
@@ -114,7 +128,7 @@ export function NewArticleForm({ shopId, onSaved }: NewArticleFormProps) {
       )}
       <ActionBar fixed={false}>
         <Button type="submit" size="lg" fullWidth icon={Check} loading={submit.pending}>
-          {SAVE_LABEL}
+          {saveLabel ?? SAVE_LABEL}
         </Button>
       </ActionBar>
     </form>

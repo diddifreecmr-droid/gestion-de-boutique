@@ -29,7 +29,9 @@ export function V2NewArticlePage() {
       {role === "owner" ? (
         <NewArticleForm
           shopId={shopId}
-          onSaved={(created) => void navigate(list, { state: createdState(created) })}
+          onSaved={({ name, reusedFabric }) =>
+            void navigate(list, { state: createdState({ name, reusedFabric }) })
+          }
         />
       ) : (
         <EmptyState message={OWNER_ONLY} />

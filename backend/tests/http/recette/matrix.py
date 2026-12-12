@@ -87,7 +87,9 @@ ROWS: Mapping[str, tuple[Cell, ...]] = {
             Cell("PATCH /expense-categories/{category_id}", "Y---"),
             Cell("GET /tags", "Y-Y-"), Cell("POST /tags/merge", "Y---")),
     "M25": (Cell("GET /dashboard", "Y---"), Cell("GET /dashboard/details/{metric}", "Y---"),
-            Cell("GET /dashboard/margins", "Y---")),
+            Cell("GET /dashboard/margins", "Y---"),
+            # B9 (textile v2) : ventes par vendeur, tissus les plus vendus — gérant seul
+            Cell("GET /dashboard/sellers", "Y---"), Cell("GET /dashboard/top-fabrics", "Y---")),
     "M26": (Cell("GET /home", "YYYY"),),
     "M27": tuple(Cell(r, "Y---") for r in (
         "GET /audit", "GET /audit/entities/{entity_type}/{entity_id}",

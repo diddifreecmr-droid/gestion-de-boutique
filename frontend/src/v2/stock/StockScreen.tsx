@@ -3,6 +3,8 @@ import { CircleCheck, PackageOpen } from "lucide-react";
 import { useLocation } from "react-router";
 import { ChoiceChips, EmptyState, SearchField, type ChoiceOption } from "../../shared/ui";
 import { HomePending } from "../home/HomePending";
+import { recordedText } from "./arrival/arrivalText";
+import { recordedArrivalOfState, type RecordedArrival } from "./arrival/recordedArrival";
 import { createdArticleOf, type CreatedArticle } from "./createdArticle";
 import { StockActions } from "./StockActions";
 import { FabricSections, WatchSection } from "./StockSections";
@@ -45,6 +47,24 @@ function CreatedMessage({ created }: { created: CreatedArticle }) {
   );
 }
 
+/** Bandeau « Arrivage enregistré : 3 tissus, 195 m » (étape 4 bis, Figma S4 bis). */
+function RecordedMessage({ recorded }: { recorded: RecordedArrival }) {
+  return (
+    <div
+      role="status"
+      className="flex items-start gap-3 rounded-lg bg-success-soft p-4 text-success-text"
+    >
+      <CircleCheck aria-hidden="true" className="size-6 shrink-0" />
+      <p className="m-0 flex flex-col">
+        <span className="text-label font-semibold">
+          {recordedText(recorded.fabrics, recorded.meters)}
+        </span>
+        <span className="text-body">{`Bon ${recorded.number} · les quantités sont à jour.`}</span>
+      </p>
+    </div>
+  );
+}
+
 /**
  * Écran Stock v2 (docs/parcours/stock.md, étape 0) : un seul écran, sans onglets ni chiffres en
  * haut. Gérant : ses trois actions, la recherche et un filtre ; vendeur : la recherche seule, les
@@ -55,12 +75,15 @@ export function StockScreen({ shopId, role }: { shopId: string; role: StockScree
   const { load, retry } = useStockMatrix(shopId, role);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StockFilter>("all");
-  const created = createdArticleOf(useLocation().state);
+  const state: unknown = useLocation().state;
+  const created = createdArticleOf(state);
+  const recorded = recordedArrivalOfState(state);
   const filtering = query.trim() !== "" || filter !== "all";
   return (
     <>
       <h1 className="sr-only">Stock</h1>
       {created !== null && <CreatedMessage created={created} />}
+      {recorded !== null && <RecordedMessage recorded={recorded} />}
       {owner && <StockActions shopId={shopId} />}
       <SearchField
         label={SEARCH_LABEL}

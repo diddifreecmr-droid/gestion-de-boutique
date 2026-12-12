@@ -25,6 +25,8 @@ import { foundCount, noMatch } from "./saleText";
 export const SEARCH_TITLE = "Ajouter un article";
 export const SEARCH_LABEL = "Nom ou référence de l'article";
 export const SEARCH_OFFLINE = "Connexion nécessaire pour chercher un article.";
+/** Nom accessible de la dernière ligne « Nouveau tissu ? … » (arrivage). */
+export const CREATE_LABEL = "Nouveau tissu";
 /** Pause avant d'interroger le serveur pendant la frappe (étape 2, ~0,3 s). */
 export const SEARCH_DELAY_MS = 300;
 
@@ -60,6 +62,13 @@ export interface ArticleSearchDialogProps {
   excluded: readonly string[];
   onPick: (article: CatalogArticle) => void;
   onClose: () => void;
+  /** Titre de la fenêtre (« Ajouter un tissu » pour l'arrivage) ; « Ajouter un article » sinon. */
+  title?: string;
+  /**
+   * Dernière ligne « Nouveau tissu ? Créer la fiche « … » » (parcours Stock, étapes 2 et 2 bis),
+   * proposée dès qu'un texte est tapé et la recherche servie, même sans résultat.
+   */
+  onCreate?: { label: (query: string) => string; run: (query: string) => void };
 }
 
 /**
@@ -68,7 +77,8 @@ export interface ArticleSearchDialogProps {
  * Modale ARIA : focus piégé, Échap et ✕ ferment, focus rendu à la fermeture.
  */
 export function ArticleSearchDialog(props: ArticleSearchDialogProps) {
-  const { shopId, locationId, locationName, excluded, onPick, onClose } = props;
+  const { shopId, locationId, locationName, excluded, onPick, onClose, onCreate } = props;
+  const title = props.title ?? SEARCH_TITLE;
   const { catalog } = useGateways();
   const titleId = useId();
   const fieldId = useId();
@@ -103,7 +113,7 @@ export function ArticleSearchDialog(props: ArticleSearchDialogProps) {
       >
         <div className="flex items-center gap-4">
           <h2 id={titleId} className="m-0 min-w-0 flex-1 text-title-sm font-semibold text-text">
-            {SEARCH_TITLE}
+            {title}
           </h2>
           <IconButton label="Fermer la recherche" icon={X} onClick={onClose} />
         </div>
@@ -148,6 +158,16 @@ export function ArticleSearchDialog(props: ArticleSearchDialogProps) {
               ))}
             </ListCard>
           </>
+        )}
+        {typed && lookup.status === "ready" && onCreate !== undefined && (
+          <ListCard label={CREATE_LABEL}>
+            <ListCardRow
+              title={onCreate.label(settled)}
+              onOpen={() => {
+                onCreate.run(settled);
+              }}
+            />
+          </ListCard>
         )}
       </div>
     </div>

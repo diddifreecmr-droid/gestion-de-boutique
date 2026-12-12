@@ -21,6 +21,7 @@ from app.bootstrap.identity import build_identity
 from app.bootstrap.journal import build_journal
 from app.bootstrap.purchasing import build_purchasing
 from app.bootstrap.receivables import build_receivables
+from app.bootstrap.reporting import build_reporting
 from app.bootstrap.sales import build_sales, sales_ranking
 from app.bootstrap.shops import build_shops
 from app.bootstrap.stock import build_stock
@@ -108,6 +109,7 @@ def assembled[StorageT: FileStorage](
         sales=build_sales(identity, stock.ledger, signer=attachments.signer).http,
         receivables=build_receivables(identity).http,
         attachments=attachments.http,
+        reporting=build_reporting(identity).http,
     )
     admin = User.register(
         phone=PhoneNumber.parse(ADMIN_PHONE),

@@ -95,6 +95,8 @@ TRADE_ROUTES: Mapping[str, Body | None] = {
     "GET /dashboard": None,
     "GET /dashboard/details/{metric}": None,
     "GET /dashboard/margins": None,
+    "GET /dashboard/sellers": None,  # B9
+    "GET /dashboard/top-fabrics": None,  # B9
     "GET /home": None,
     "POST /sync": lambda s: {"device_id": str(DeviceId.new()), "operations": []},
     "GET /offline-snapshot": None,
