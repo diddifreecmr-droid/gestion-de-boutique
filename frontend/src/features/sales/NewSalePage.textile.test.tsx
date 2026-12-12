@@ -66,9 +66,9 @@ describe("vente Textile au mètre / au rouleau (T41, design-system § 7.5, SCN-L
     expect(await wax.findByText("Une décimale au plus (ex. 2,5)")).toBeVisible();
     await replaceText(user, lengthField(), "2,5");
     expect(wax.queryByText("Une décimale au plus (ex. 2,5)")).toBeNull();
-    expect(lineText("Wax Fleur de mariage")).toBe(`Ligne${money(6250)}`);
+    expect(lineText("Wax Fleur de mariage")).toBe(`Ligne2,5 m × ${money(2500)}${money(6250)}`);
     await replaceText(user, priceField("Prix au mètre"), "2400"); // prix négocié
-    expect(lineText("Wax Fleur de mariage")).toBe(`Ligne${money(6000)}`);
+    expect(lineText("Wax Fleur de mariage")).toBe(`Ligne2,5 m × ${money(2400)}${money(6000)}`);
     expect(await axeViolations(container)).toEqual([]);
 
     await user.click(validateButton());
@@ -99,7 +99,9 @@ describe("vente Textile au mètre / au rouleau (T41, design-system § 7.5, SCN-L
     expect(plain(wax.getByText(/retirés du stock/).textContent)).toBe(
       "2 rouleaux = 11 m retirés du stock",
     );
-    expect(lineText("Wax Fleur de mariage")).toBe(`Ligne${money(26_000)}`);
+    expect(lineText("Wax Fleur de mariage")).toBe(
+      `Ligne2 rouleaux × ${money(13_000)}${money(26_000)}`,
+    );
     await user.click(wax.getByRole("button", { name: /moins un/ }));
     expect(await axeViolations(container)).toEqual([]);
     // Retour au mètre : le prix au mètre revient (prix de base de l'unité choisie).

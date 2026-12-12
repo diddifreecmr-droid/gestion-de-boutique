@@ -8,12 +8,13 @@
 
 @theme {
   --color-*: initial; /* retire la palette Tailwind par défaut */
-  --color-bg: #F6F7F9;
+  /* Neutres : un profil peut les réchauffer (Textile, design-system § 9.3). */
+  --color-bg: var(--app-profile-bg, #F6F7F9);
   --color-surface: #FFFFFF;
-  --color-text: #1A2230;
-  --color-text-muted: #4A5568;
-  --color-border: #D5DAE1;
-  --color-border-strong: #8A94A6;
+  --color-text: var(--app-profile-text, #1A2230);
+  --color-text-muted: var(--app-profile-text-muted, #4A5568);
+  --color-border: var(--app-profile-border, #D5DAE1);
+  --color-border-strong: var(--app-profile-border-strong, #8A94A6);
   --color-primary: var(--app-profile-primary, #0B5D7A);
   --color-primary-hover: var(--app-profile-primary-hover, #084A62);
   --color-primary-soft: var(--app-profile-primary-soft, #E3F1F6);
@@ -52,9 +53,9 @@
 
   --spacing: 4px; /* p-1 = 4 px, p-2 = 8 px, p-4 = 16 px, p-6 = 24 px… */
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: var(--app-profile-radius-sm, 6px);
+  --radius-md: var(--app-profile-radius-md, 10px);
+  --radius-lg: var(--app-profile-radius-lg, 14px);
 
   --shadow-card: 0 1px 2px rgb(26 34 48 / 0.08);
   --shadow-sheet: 0 -4px 16px rgb(26 34 48 / 0.12);
@@ -79,6 +80,15 @@
   --app-profile-primary: #A34A2D;
   --app-profile-primary-hover: #843B24;
   --app-profile-primary-soft: #F8E9E3;
+  /* § 9.3 : neutres chauds et angles plus ronds (maquettes Textile, Figma « Thème / Textile »). */
+  --app-profile-bg: #F7F3F0;
+  --app-profile-text: #1F1A17;
+  --app-profile-text-muted: #5C534E;
+  --app-profile-border: #E8DED8;
+  --app-profile-border-strong: #8E7F76;
+  --app-profile-radius-sm: 10px;
+  --app-profile-radius-md: 14px;
+  --app-profile-radius-lg: 20px;
 }
 
 @media (prefers-reduced-motion: reduce) {

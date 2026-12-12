@@ -5,6 +5,7 @@ import type { PieceWords } from "../../core/profile/pieceWords";
 import { pricesOf, type LineDraft } from "./draft";
 import { lineTotal, type LineIssues } from "./saleChecks";
 import { usePieceWords } from "./saleStock";
+import { TextileLineCalc } from "./TextileLineCalc";
 import { belowMinimumText } from "./warningText";
 
 export interface LinePriceProps {
@@ -57,7 +58,8 @@ export function LinePrice({ line, issues, error, basket, onChange }: LinePricePr
           <span>{belowMinimumText(issues.belowMinimum, issues.approvalRequired === true)}</span>
         </p>
       )}
-      {detailed && (
+      {line.mode !== "unit" && <TextileLineCalc line={line} />}
+      {basket && line.mode === "unit" && (
         <p className="m-0 flex items-baseline justify-between gap-4 text-body text-text">
           <span>Ligne</span>
           <strong className="text-lead font-bold tabular-nums">

@@ -589,6 +589,24 @@ Un tissu a ses **couleurs** ; le stock est tenu **par couleur** : chaque couleur
 4. **Poids** : `size-limit` fait échouer la CI au-delà de 3 Mo pour la première ouverture (objectif < 2 Mo).
 5. **Vitrine** : une page `/_ui` (développement uniquement, exclue du build de production) affiche chaque composant et chacun de ses états ; elle sert de référence visuelle pour la QA.
 
+### 9.3 Identité par application — Textile (décision du 2026-12-12)
+
+Les trois applications (motos, prêt-à-porter, textile) partagent composants et règles ; seul le **thème** change, via `:root[data-app-profile="…"]` dans `tokens.css`. Les tokens neutres et les rayons lisent une variable de profil (`var(--app-profile-bg, #F6F7F9)`), avec la valeur Motos par défaut. Référence visuelle : fichier Figma « Gestion de boutique — Textile », collection « Thème », mode « Textile ». Pages « Composants » et « Écrans — Textile ».
+
+| Token | Motos / Prêt-à-porter | Textile | Contraste Textile |
+| --- | --- | --- | --- |
+| `--color-bg` | `#F6F7F9` | `#F7F3F0` (lin chaud) | texte 15,6:1 |
+| `--color-text` | `#1A2230` | `#1F1A17` | 15,6:1 sur `bg` |
+| `--color-text-muted` | `#4A5568` | `#5C534E` | 6,8:1 sur `bg`, 6,3:1 sur `primary-soft` |
+| `--color-border` | `#D5DAE1` | `#E8DED8` | séparateur seul (décor) |
+| `--color-border-strong` | `#8A94A6` | `#8E7F76` | 3,9:1 sur `surface`, 3,3:1 sur `primary-soft` (≥ 3:1, WCAG 1.4.11) |
+| `--radius-sm` / `-md` / `-lg` | 6 / 10 / 14 px | 10 / 14 / 20 px | — |
+
+- `--color-primary` Textile reste `#A34A2D` (blanc dessus 5,9:1). Les couleurs d'état (`success`, `warning`, `danger`, `credit`) sont **communes** aux trois applications : un statut se lit pareil partout.
+- Police : la pile système (`system-ui, Roboto…`) ; Figma dessine en Roboto, la police des téléphones Android.
+- Écarts assumés avec les maquettes Textile de décembre 2026 (les règles P2/P7 l'emportent) : un choix actif est `primary-soft` + bordure 2 px + `Check` (pas un aplat plein seul) ; la barre du bas marque l'onglet actif par un trait de 3 px ; pas de rangée de pastilles qui défile, mais « Aujourd'hui ▾ » + « Filtres » (§ 6.3) ; texte ≥ 16 px partout ; l'employé voit la pastille de stock, pas les mètres (§ 6.4) ; indicatif téléphonique **+237** (Cameroun).
+- **Nouvelle vente Textile** (§ 7.5) : le total de la ligne s'affiche dans un bandeau `primary-soft` qui montre le calcul (« 3 m × 1 500 FCFA » à gauche, « 4 500 FCFA » en `primary` gras à droite). Les autres profils gardent la ligne « Ligne … ».
+
 ## 10. Impression des reçus
 
 L'impression suit sa propre petite échelle, indépendante de l'écran. Elle est pilotée par le profil d'impression de la boutique (`specs.md` § 9.1).
