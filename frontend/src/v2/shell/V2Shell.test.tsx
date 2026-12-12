@@ -37,7 +37,7 @@ describe("coquille v2 — en-tête et barre du bas (Figma 02 Accueil)", () => {
     expect(screen.queryByRole("button", { name: /Alertes/ })).toBeNull();
   });
 
-  it("un onglet ouvre son écran et s'allume ; Nouvelle vente allume Ventes", async () => {
+  it("un onglet ouvre son écran et s'allume ; Nouvelle vente cache en-tête et barre", async () => {
     const { user, router } = openTextile("seller");
     await user.click(await screen.findByRole("link", { name: "Créances" }));
     expect(router.state.location.pathname).toBe(`/v2/s/${SHOP_A}/creances`);
@@ -45,8 +45,11 @@ describe("coquille v2 — en-tête et barre du bas (Figma 02 Accueil)", () => {
     expect(nav().getByRole("link", { name: "Créances" })).toHaveAttribute("aria-current", "page");
     expect(nav().getByRole("link", { name: "Accueil" })).not.toHaveAttribute("aria-current");
     await router.navigate(`/v2/s/${SHOP_A}/vente/nouvelle`);
-    expect(await screen.findByRole("heading", { name: "Nouvelle vente" })).toBeVisible();
-    expect(nav().getByRole("link", { name: "Ventes" })).toHaveAttribute("aria-current", "page");
+    await screen.findByRole("dialog", { name: "Ajouter un article" });
+    expect(screen.getByRole("heading", { name: "Nouvelle vente" })).toBeVisible();
+    // Parcours Nouvelle vente : la barre du bas est cachée, on sort par « Retour ».
+    expect(screen.queryByRole("navigation", { name: "Navigation principale" })).toBeNull();
+    expect(screen.queryByText("Mode Maroua")).toBeNull();
   });
 
   it("« Compte » ouvre l'écran de compte existant", async () => {

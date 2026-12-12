@@ -1,0 +1,135 @@
+/**
+ * Brouillon de la Nouvelle vente v2 (docs/parcours/nouvelle-vente.md). Les lignes reprennent
+ * `LineDraft` de la v1 (longueur, pièces, prix de l'unité) et ajoutent le **prix saisi en total
+ * de ligne** (étape 3 bis, `line_total` exact). Une seule carte ouverte à la fois (`openKey`).
+ */
+import { uuidV7 } from "../../core/api/uuidv7";
+import type { CatalogArticle } from "../../core/gateways/catalogContract";
+import type { CustomerSummary } from "../../core/gateways/salesContract";
+import { linePriceOf } from "../../core/gateways/salesContract";
+import { newLine, pricesOf, withMode, type LineDraft } from "../../features/sales/draft";
+import { lineTenths, lineTotal } from "../../features/sales/lineQuantity";
+import { LENGTH_EMPTY, parseLength, tenthsValue } from "../../features/sales/textile";
+
+/** « Prix au mètre » (ou du rouleau) : `unit_price` ; « Prix total » : `line_total` exact. */
+export type PriceKind = "unit" | "total";
+
+export interface V2Line extends LineDraft {
+  mode: "meter" | "piece";
+  priceKind: PriceKind;
+  /** Total de ligne tapé (« Prix total »), gardé tel quel. */
+  total: number | null;
+}
+
+/** Trois choix de paiement (étape 5) ; les modes réels sont résolus à l'envoi. */
+export type PaymentChoice = "cash" | "mobile_money" | "credit";
+
+export interface CreditCustomer {
+  /** Nom tapé, ou nom du client choisi. */
+  name: string;
+  /** Téléphone pour cette vente (client existant : sa fiche, modifiable ici). */
+  phone: string;
+  existing: CustomerSummary | null;
+  /** Vrai dès qu'un client est choisi ou « Ajouter « nom » » appuyé : les propositions se taisent. */
+  chosen: boolean;
+}
+
+export interface V2SaleDraft {
+  /** UUIDv7 de la vente : le même à chaque renvoi (idempotence). */
+  saleId: string;
+  lines: V2Line[];
+  /** Carte ouverte (une seule), `null` quand toutes les lignes sont validées. */
+  openKey: string | null;
+  payment: PaymentChoice;
+  /** Numéro ou référence Mobile Money (facultatif). */
+  reference: string;
+  customer: CreditCustomer;
+  deposit: number | null;
+}
+
+export const EMPTY_CUSTOMER: CreditCustomer = {
+  name: "",
+  phone: "",
+  existing: null,
+  chosen: false,
+};
+
+export function newV2Draft(): V2SaleDraft {
+  return {
+    saleId: uuidV7(),
+    lines: [],
+    openKey: null,
+    payment: "cash",
+    reference: "",
+    customer: EMPTY_CUSTOMER,
+    deposit: null,
+  };
+}
+
+/** Nouvelle ligne au mètre, prix de base pré-rempli (étape 3) ; un article à l'unité est refusé. */
+export function newV2Line(article: CatalogArticle): V2Line {
+  if (article.sale_mode !== "meter") {
+    throw new Error(`« ${article.name} » ne se vend pas au mètre : hors de la vente Textile`);
+  }
+  return { ...newLine(article), mode: "meter", priceKind: "unit", total: null };
+}
+
+/** Bascule « Au mètre / Au rouleau » : prix de base de l'unité choisie, total à retaper. */
+export function withV2Mode(line: V2Line, mode: "meter" | "piece"): V2Line {
+  if (line.mode === mode) return line;
+  return { ...line, ...withMode(line, mode), mode, total: null };
+}
+
+/** Quantité envoyée (« 2.5 » au mètre, « 2 » en rouleaux) ; `null` tant qu'elle n'est pas lisible. */
+export function quantityOf(line: V2Line): string | null {
+  if (line.mode === "piece") return String(line.quantity);
+  const tenths = lineTenths(line);
+  return tenths === null ? null : tenthsValue(tenths);
+}
+
+/** Total de la ligne : tapé tel quel, ou quantité × prix de l'unité (arrondi au franc). */
+export function v2LineTotal(line: V2Line): number {
+  if (line.priceKind === "total") return line.total ?? 0;
+  return lineTotal(line);
+}
+
+/** Prix de l'unité dérivé d'un total tapé (demi vers le haut, comme le serveur) ; `null` sans quantité. */
+export function derivedUnitPrice(line: V2Line): number | null {
+  const quantity = quantityOf(line);
+  if (line.total === null || quantity === null) return null;
+  return linePriceOf({ article_id: line.article.id, quantity, line_total: line.total }).unit_price;
+}
+
+export interface LineIssues {
+  length?: string;
+  price?: string;
+}
+
+export const PRICE_EMPTY = "Indiquez le prix";
+export const PRICE_POSITIVE = "Le prix doit être supérieur à 0";
+
+/** Ce qui manque à la carte pour être validée ; vide = carte complète. */
+export function lineIssues(line: V2Line): LineIssues {
+  const issues: LineIssues = {};
+  if (line.mode === "meter") {
+    const length = parseLength(line.length);
+    if (!length.ok) issues.length = line.length.trim() === "" ? LENGTH_EMPTY : length.error;
+  }
+  const price = line.priceKind === "total" ? line.total : line.unitPrice;
+  if (price === null) issues.price = PRICE_EMPTY;
+  else if (price < 1) issues.price = PRICE_POSITIVE;
+  return issues;
+}
+
+export function lineComplete(line: V2Line): boolean {
+  return Object.keys(lineIssues(line)).length === 0;
+}
+
+export function saleTotal(lines: readonly V2Line[]): number {
+  return lines.reduce((sum, line) => sum + v2LineTotal(line), 0);
+}
+
+/** Prix de base de l'unité choisie (aide « Base : 1 500 FCFA »). */
+export function basePriceOf(line: V2Line): number | null {
+  return pricesOf(line).base;
+}

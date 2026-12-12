@@ -15,6 +15,7 @@ import { BottomNav, EmptyState, Skeleton } from "../../shared/ui";
 import { useTextileTheme } from "./useTextileTheme";
 import { V2Header } from "./V2Header";
 import { activeV2Tab, v2NavItems } from "./v2Nav";
+import { V2_SEGMENTS, v2Path } from "./v2Paths";
 
 /** Profil servi par une boutique que la v2 sait ouvrir. */
 const V2_SHOP_PROFILE = "textile";
@@ -43,17 +44,21 @@ function V2Frame({ membership }: { membership: ShopMembership }) {
   const { shopId, role, shopName } = membership;
   const state = useShopProfile(shopId, role);
   const logo = useShopLogoState(state.status === "ready" ? state.profile.logoPath : null);
+  // Pendant une vente (parcours Nouvelle vente) : ni en-tête ni barre du bas, on sort par ‹.
+  const immersive = pathname === v2Path(shopId, V2_SEGMENTS.newSale);
 
   const frame = (content: ReactNode, nav?: ReactNode) => (
-    <div className="min-h-screen bg-bg pb-24">
-      <V2Header
-        shopName={shopName}
-        logoSrc={logo.src}
-        // « Mon compte » v2 arrive avec F10 ; d'ici là, l'écran de compte existant.
-        onAccountClick={() => void navigate(shopPath(shopId, ACCOUNT_KEY))}
-      />
+    <div className={`min-h-screen bg-bg ${immersive ? "" : "pb-24"}`}>
+      {!immersive && (
+        <V2Header
+          shopName={shopName}
+          logoSrc={logo.src}
+          // « Mon compte » v2 arrive avec F10 ; d'ici là, l'écran de compte existant.
+          onAccountClick={() => void navigate(shopPath(shopId, ACCOUNT_KEY))}
+        />
+      )}
       <main className="mx-auto flex w-full max-w-150 flex-col gap-4 p-4">{content}</main>
-      {nav}
+      {!immersive && nav}
     </div>
   );
 
