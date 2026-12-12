@@ -46,7 +46,9 @@ _MATRIX: dict[Permission, Mapping[Role, Access]] = {
     # [Q-14] le comptable ne voit pas non plus le prix de base ni le minimum.
     P.SELLING_PRICE_READ: _r(T, L, N, N),
     # « Voir le stock disponible (quantités) » : Tout | Lecture | Tout | —
-    # Prêt-à-porter et Textile (2026-11-15) : « — » pour le vendeur (`OWNER_ONLY_STOCK`).
+    # Prêt-à-porter et Textile : « — » pour le vendeur du 2026-11-15 au 2026-12-12 ; depuis le
+    # parcours Stock (étape 0 bis), il lit les quantités dans tous les profils, jamais les coûts
+    # (COST_READ) ni les écritures (« — » ci-dessous) : la cellule du CDC vaut pour tous.
     P.STOCK_READ: _r(T, L, T, N),
     # Lister les articles et leurs prix pour vendre ou saisir (catalogue, sans quantité) : la
     # ligne « Voir le stock » sans les quantités, gardée par le vendeur dans tous les profils.
@@ -186,14 +188,7 @@ ROLE_MATRIX: Mapping[Permission, Mapping[Role, Access]] = validate_matrix(_MATRI
 """Matrice immuable, complète et cohérente (vérifiée au chargement du module)."""
 
 
-OWNER_ONLY_STOCK: Mapping[Permission, frozenset[Role]] = MappingProxyType(
-    {P.STOCK_READ: frozenset({Role.SELLER})}
-)
-"""Décision client du 2026-11-15 « seul le gérant voit le stock » : cellules retirées (« — »)
-dans un profil `stock_reserved_to_owner` (Prêt-à-porter, Textile) ; Motos inchangé."""
-
-
-def access_for(role: Role, permission: Permission, *, owner_only_stock: bool = False) -> Access:
-    if owner_only_stock and role in OWNER_ONLY_STOCK.get(permission, frozenset()):
-        return Access.NONE
+def access_for(role: Role, permission: Permission) -> Access:
+    """Cellule de la matrice ; aucune ne dépend du type de boutique depuis le 2026-12-12 (la
+    table `OWNER_ONLY_STOCK` du 2026-11-15, qui retirait `STOCK_READ` au vendeur, est levée)."""
     return ROLE_MATRIX[permission][role]

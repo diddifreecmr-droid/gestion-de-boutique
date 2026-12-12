@@ -94,8 +94,10 @@ class ShopProfile:
     décision client du 2026-11-15) : la vente passe, le stock devient négatif et l'indicateur
     « Stock à vérifier » le signale au gérant (RG-T18)."""
     stock_reserved_to_owner: bool = False
-    """Seul le gérant voit les quantités (2026-11-15) : le vendeur n'a pas « Voir le stock » et
-    ne reçoit, à la vente, qu'une pastille `ok` | `low` | `out` sans chiffre."""
+    """Servi au client (`GET /profile`) : vrai si le vendeur n'a pas « Voir le stock ». Faux dans
+    tous les profils depuis le 2026-12-12 (parcours Stock, étape 0 bis : le vendeur lit les
+    quantités, sans coûts) ; le champ reste dans le contrat. La liste des articles de la vente
+    ne porte toujours qu'une pastille `ok` | `low` | `out`."""
     piece_word: str = "pièce"
     """Mot servi pour l'unité « pièce » de vente (Textile : « rouleau »)."""
 

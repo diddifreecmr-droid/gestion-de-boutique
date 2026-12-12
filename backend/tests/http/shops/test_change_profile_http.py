@@ -59,7 +59,8 @@ def test_prf03_apparel_profile_menus_and_labels(api: Api) -> None:
         "Nouvelle vente",
         "Mes ventes",
         "Créances",
-    ]  # 2026-11-15
+        "Stock",
+    ]  # B10 (2026-12-12) : le vendeur lit le stock, quantités sans coûts
     accountant = staff(api, owner, shop, "677000003", "accountant")
     found = api.call("GET", f"/shops/{shop}/profile", accountant).json()
     assert menu(found) == ["Accueil", "Achats", "Stock", "Dépenses", "Inventaire"]

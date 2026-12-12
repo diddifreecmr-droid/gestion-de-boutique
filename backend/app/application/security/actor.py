@@ -71,8 +71,9 @@ class Actor:
     is_platform_admin: bool = False
     delegation: AdminDelegation | None = None
     profile: ProfileCode | None = None
-    """Type de la boutique, relu avec le rôle : certaines cellules de la matrice en dépendent
-    (`role_matrix.OWNER_ONLY_STOCK`). `None` : matrice du CDC telle quelle."""
+    """Type de la boutique, relu avec le rôle. Aucune cellule de la matrice n'en dépend depuis
+    le 2026-12-12 (le vendeur lit le stock dans tous les profils) ; gardé pour les règles de
+    profil des cas d'utilisation. `None` : acteur hors boutique."""
 
     def __post_init__(self) -> None:
         if not isinstance(self.user_id, UserId) or not isinstance(self.device_id, DeviceId):

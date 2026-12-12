@@ -5,10 +5,13 @@ jamais le profil Motos ; leurs cas d'utilisation propres (échanges, vente au m�
 Lot 3. Pas de Transport ni de Chauffeur ; Transferts inactif tant qu'aucune réserve n'existe ;
 une boutique point de vente ; reçu 58 mm (`thermal-58`) ; délai d'échange 7 jours.
 
-Décisions client du 2026-11-15 (version 2) : vente jamais refusée pour manque de stock, stock
-réservé au gérant (pas de menu Stock pour le vendeur), Prêt-à-porter sans champ de vente
-(un article = un nom + référence/SKU facultative + prix), Textile : tissu et couleur (un
-article par couleur) et « rouleau » au lieu de « pièce ».
+Décisions client du 2026-11-15 (version 2) : vente jamais refusée pour manque de stock,
+Prêt-à-porter sans champ de vente (un article = un nom + référence/SKU facultative + prix),
+Textile : tissu et couleur (un article par couleur) et « rouleau » au lieu de « pièce ».
+
+Décision parcours du 2026-12-12 (Stock, étape 0 bis ; Prêt-à-porter « idem ») : elle remplace le
+« stock réservé au gérant » du 2026-11-15. Le vendeur **lit** le stock (menu Stock, quantités)
+sans coûts, boutons ni filtre ; arrivage, inventaire et ajustement restent au gérant.
 """
 
 from types import MappingProxyType
@@ -57,6 +60,7 @@ _MENUS = {
         entry("new_sale", "Nouvelle vente", M.SALES),
         entry("my_sales", "Mes ventes", M.SALES),
         entry("receivables", "Créances", M.RECEIVABLES),
+        entry("stock", "Stock", M.CATALOG),
     ),
     Role.ACCOUNTANT: menu(
         entry("home", "Accueil", M.CORE),
@@ -82,7 +86,6 @@ def _apparel_like(
         code=code,
         version=2,
         sale_refused_without_stock=False,
-        stock_reserved_to_owner=True,
         piece_word=piece_word,
         label=label,
         modules=_AVAILABLE & AVAILABLE_MODULES,
