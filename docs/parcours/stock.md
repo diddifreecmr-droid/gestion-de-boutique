@@ -12,25 +12,35 @@ Fichier : https://www.figma.com/design/2xutM8bYzuZth76XGofYq5
 - **Un seul écran Stock** : la liste des articles et leur stock actuel. Pas d'onglets.
 - Au-dessus de la liste, **pour le gérant seulement** : **« Nouvel arrivage »** (bouton principal),
   **« Ajouter un article »** et **« Faire l'inventaire »**.
-- **Le vendeur** voit la même liste et les quantités, **sans les boutons**, sans coûts.
+- **Le vendeur** voit la même liste et les quantités, **sans les boutons**, sans coûts et **sans filtre**
+  (juste la recherche).
+- **Pas de chiffres en haut** (Références, À surveiller, Ruptures) : ils prenaient de la place pour rien.
 - **Arrivage : gérant uniquement.**
 - La **longueur d'un rouleau est fixée par tissu** (sur la fiche de l'article) ; le stock s'affiche
   en « 6 rouleaux + 20 m ».
 
 ## Étapes
 
-**0. Liste du stock.** Trois chiffres (Références, À surveiller, Ruptures ; un appui filtre la liste),
-« Rechercher un tissu » (pendant la frappe), puis la liste par tissu → couleurs, avec pastille de
-couleur, quantité et pastille Rupture / Stock bas. Un appui sur une couleur déplie son détail.
+**0. Liste du stock.** « Rechercher un tissu » (pendant la frappe), puis **en tête de liste les tissus
+en rupture ou à surveiller**, puis la liste par tissu → couleurs, avec pastille de couleur, quantité
+et pastille Rupture / Stock bas.
+- **0 bis. Vendeur** : même liste, sans boutons, coûts ni filtre.
+- **0 ter. Détail d'une couleur** : un appui la déplie sur place — stock (rouleaux + mètres), longueur
+  d'un rouleau, prix de vente ; pour le gérant, le coût moyen ; « Voir l'historique ».
 
 **1. Nouvel arrivage — en-tête.** **Fournisseur** (propositions pendant la frappe, dernière ligne
 « Ajouter « nom » ») et **N° du bon** (facultatif). Puis « Ajouter un tissu ».
 
 **2. Ajouter un tissu** : la **même fenêtre de recherche** que Nouvelle vente. Chaque résultat
 montre le stock actuel et le prix de vente au mètre. Dernière ligne : **« Nouveau tissu ? Créer la
-fiche »** (→ étape 6).
+fiche »**.
+- **2 bis. Tissu introuvable** : « Aucun tissu ne correspond à « velours » » ; la ligne « Nouveau
+  tissu ? Créer la fiche « Velours » » reste en bas.
+- **2 ter. Créer la fiche** : la fiche du tissu s'ouvre avec le nom rempli (comme l'étape 6) ;
+  « Créer et ajouter à l'arrivage » revient à l'arrivage avec la carte du tissu ouverte.
 
-**3. Carte du tissu reçu** (sur l'écran d'arrivage) :
+**3. Carte du tissu reçu** (sur l'écran d'arrivage), **ouverte en haut, au-dessus des tissus déjà
+validés**, pour la valider sans défiler :
 - **Au mètre / En rouleaux (30 m)** — en rouleaux, la longueur vient de la fiche du tissu ;
 - **Quantité reçue** — pas de raccourcis (15 m, 30 m…) ;
 - **Prix du lot** — **uniquement le prix total** du lot (pas de prix au mètre saisi) ;
@@ -45,6 +55,8 @@ fiche »** (→ étape 6).
 - **Paiement fournisseur** : **Payé en entier** ou **À crédit** ; à crédit, « Acompte déjà versé »
   et « Reste à payer au fournisseur » calculé.
 - Barre du bas : **Coût total du bon** (dont frais) et **« Valider l'arrivage »**. Le stock augmente.
+- **4 bis. Arrivage enregistré** : entré en stock, coût total, déjà versé, reste dû au fournisseur, et
+  le nouveau stock de chaque tissu ; « Voir le stock » ou « Nouvel arrivage ».
 
 **5. Inventaire.** Tous les articles avec **la quantité comptée à côté, modifiable** (rouleaux +
 mètres, pré-remplie avec le stock actuel). La recherche permet de **compter un tissu à la fois** ;
@@ -52,9 +64,13 @@ on peut aussi tout compter d'un coup. Les lignes modifiées sont mises en évide
 **« Valider l'inventaire (n changements) »**.
 - **5 bis. Confirmation** : fenêtre qui liste **les articles modifiés, ancienne → nouvelle valeur**
   et l'écart ; le gérant **confirme** (ou revient corriger).
+- **5 ter. Inventaire enregistré** : retour à la liste avec un message ; les quantités corrigées
+  s'affichent tout de suite.
 
-**6. Ajouter un article** : tissu, couleur (nom + pastille), longueur d'un rouleau, prix de vente au
-mètre, alerte « stock bas » (facultatif). « Enregistrer ».
+**6. Ajouter un article** : tissu, nom de la couleur, longueur d'un rouleau, prix de vente au mètre ;
+**pastille de couleur facultative** (le nom suffit) ; alerte « stock bas » facultative. « Enregistrer ».
+- **6 bis. Article enregistré** : retour à la liste avec un message ; stock 0, à remplir par un
+  arrivage.
 
 ## Conséquences pour le code (à faire)
 

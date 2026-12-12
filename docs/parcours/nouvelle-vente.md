@@ -45,7 +45,8 @@ sa pastille (la vente reste possible). Courte pause (~0,3 s) avant d'interroger 
 **4. Ajouter un autre article** : le bouton **« Ajouter un article » est collé en haut de la liste
 des articles** (pas dans la barre du haut). Il rouvre la même fenêtre ; les articles déjà dans la
 vente ne sont plus proposés.
-- **4 bis.** La nouvelle carte s'ouvre sous les lignes repliées. **Une seule carte ouverte à la fois.**
+- **4 bis.** La nouvelle carte s'ouvre **en haut, au-dessus des lignes repliées** : pas besoin de défiler
+  pour la valider (décision du 2026-12-12). **Une seule carte ouverte à la fois.**
 
 **5. Paiement, sur le même écran** : trois choix, **Espèces** (d'office), **Mobile Money**, **Crédit**.
 - **Mobile Money** : champ « Numéro Mobile Money (facultatif) ». Pas de distinction Orange / MTN.
