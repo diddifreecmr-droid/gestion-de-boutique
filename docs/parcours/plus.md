@@ -35,5 +35,12 @@ La liste des dépenses notées (montant, date, notes), total de la période, « 
 
 - **Boutique** : nom et logo.
 - **Vendeurs** : liste ; **« Ajouter un vendeur »** — le gérant crée lui-même le compte : **nom,
-  téléphone, mot de passe** ; retirer un vendeur.
-- **Mon compte** : nom, téléphone, changer le mot de passe, se déconnecter.
+  téléphone, code secret provisoire de 6 chiffres** (comme aujourd'hui : le vendeur le change à sa
+  première connexion) ; donner un nouveau code ; retirer un vendeur.
+- **Mon compte** : nom, téléphone, changer son code secret, se déconnecter.
+
+## Écrans non redessinés (Connexion, etc.)
+
+Décision du 2026-12-12 : tout écran qui n'a pas été redessiné avec le client **garde le
+fonctionnement déjà codé** ; on adapte seulement les couleurs et le style Textile. La Connexion
+reste telle quelle (téléphone + code secret de 6 chiffres).
