@@ -1,6 +1,7 @@
 """Traduction des corps de requête des dépenses en saisies du cas d'utilisation (§ 6.1).
 
 - Identifiants : `EntityId.parse` (illisible → 400 `INVALID_IDENTIFIER`).
+- `POST` sans `category_id` : dépense rangée dans « Divers » (Textile v2, T16).
 - `X-Captured-At` : instant ISO 8601 **avec fuseau** ; sans fuseau → 400 (on ne devine jamais).
 - `PATCH` : seuls les champs présents ; `null` efface un champ facultatif (description, lieu,
   bénéficiaire, justificatif) mais est refusé (400) pour un champ obligatoire.
@@ -39,7 +40,7 @@ def _parsed(name: str, value: Any) -> Any:
 def input_of(body: ExpenseCreateRequest) -> ExpenseInput:
     return ExpenseInput(
         amount=body.amount,
-        category_id=ExpenseCategoryId.parse(body.category_id),
+        category_id=_parsed("category_id", body.category_id),
         spent_on=body.spent_on,
         payment_mode_id=_parsed("payment_mode_id", body.payment_mode_id),
         tag_names=tuple(body.tags),

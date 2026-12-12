@@ -3,7 +3,8 @@
 - `GET /expenses` : liste du jour par défaut, filtres `from`, `to`, `category_id`, `tag_id`,
   `location_id`, `user_id` (auteur), `payment_mode_id`, pagination `cursor`/`limit`, totaux.
 - `POST /expenses` : 201, ou 200 si l'`id` client existe déjà (rejeu idempotent, § 6.1) ;
-  en-tête facultatif `X-Captured-At` (heure de l'appareil, RG-T04).
+  en-tête facultatif `X-Captured-At` (heure de l'appareil, RG-T04) ; `category_id` facultatif
+  → « Divers » (Textile v2, T16).
 - `GET/PATCH /expenses/{id}`, `POST /expenses/{id}/cancel {reason}`,
   `GET /expenses/{id}/repeat` (brouillon de « Refaire cette dépense », rien n'est écrit).
 

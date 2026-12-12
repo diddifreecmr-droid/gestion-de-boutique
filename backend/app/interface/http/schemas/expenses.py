@@ -80,7 +80,8 @@ class ExpensePageResponse(_Strict):
 class ExpenseCreateRequest(_Strict):
     id: str | None = ID
     amount: int
-    category_id: str = REF
+    category_id: str | None = OPTIONAL_REF
+    """Absente : la dépense est rangée dans « Divers » (créée à la demande, Textile v2)."""
     spent_on: date | None = None
     payment_mode_id: str | None = OPTIONAL_REF
     tags: list[str] = Field(default_factory=list, max_length=20)

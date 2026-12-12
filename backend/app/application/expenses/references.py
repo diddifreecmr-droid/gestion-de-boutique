@@ -3,6 +3,8 @@
 Commun à `RecordExpense` et `CorrectExpense` :
 
 - date : aujourd'hui par défaut, contrôlée par `validate_entry_date` (RG-T09) ;
+- catégorie absente (`category_id=None`, Textile v2) → « Divers » de la boutique, créée à la
+  demande (`default_category`) ;
 - catégorie, mode de paiement, lieu : lus **dans la boutique** (autre boutique → 404) et
   actifs — sauf s'ils sont inchangés lors d'une correction (une catégorie désactivée depuis
   n'empêche pas de corriger le montant) ;
@@ -16,6 +18,7 @@ Commun à `RecordExpense` et `CorrectExpense` :
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
+from app.application.expenses.default_category import default_category
 from app.application.expenses.ports import TagRepository
 from app.application.ports.uow import UnitOfWork
 from app.application.shops.ports import (
@@ -31,6 +34,7 @@ from app.domain.expenses.ids import AttachmentId, TagId
 from app.domain.expenses.tag import Tag, clean_tag_name, tag_key
 from app.domain.shared.business_day import validate_entry_date
 from app.domain.shared.errors import DateOutOfRange, ValidationFailed
+from app.domain.shops.expense_category import ExpenseCategory
 from app.domain.shops.ids import ExpenseCategoryId, LocationId, PaymentModeId
 
 MAX_TAGS = 10
@@ -41,7 +45,8 @@ CLOCK_TOLERANCE = timedelta(minutes=10)
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ExpenseInput:
     amount: int
-    category_id: ExpenseCategoryId
+    category_id: ExpenseCategoryId | None
+    """`None` : rangée dans « Divers » (création seulement ; une correction garde la sienne)."""
     spent_on: date | None = None
     payment_mode_id: PaymentModeId | None = None
     tag_names: tuple[str, ...] = ()
@@ -78,10 +83,7 @@ class DetailsResolver:
         previous: ExpenseDetails | None = None,
     ) -> ExpenseDetails:
         spent_on = validate_entry_date(data.spent_on or today, today, is_owner=is_owner)
-        category = ExpenseCategoryRepository.within(self._uow).get(data.category_id)
-        unchanged = previous is not None and previous.category_id == category.id
-        if not (category.active or unchanged):
-            raise InactiveReference("category_id", str(category.id))
+        category = self._category(data.category_id, previous)
         details = ExpenseDetails(
             spent_on=spent_on,
             amount=data.amount,
@@ -95,6 +97,17 @@ class DetailsResolver:
         )
         require_description(category, details)
         return details
+
+    def _category(
+        self, category_id: ExpenseCategoryId | None, previous: ExpenseDetails | None
+    ) -> ExpenseCategory:
+        if category_id is None:
+            return default_category(self._uow, self._performer, self._now)
+        category = ExpenseCategoryRepository.within(self._uow).get(category_id)
+        unchanged = previous is not None and previous.category_id == category.id
+        if not (category.active or unchanged):
+            raise InactiveReference("category_id", str(category.id))
+        return category
 
     def _mode(
         self, mode_id: PaymentModeId | None, previous: ExpenseDetails | None
