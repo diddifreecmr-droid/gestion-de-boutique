@@ -2,6 +2,7 @@ import { ReceiptText } from "lucide-react";
 import type { SalePage } from "../../core/gateways/salesContract";
 import { Badge, Button, EmptyState, ListCard, ListCardRow } from "../../shared/ui";
 import { HomePending } from "../home/HomePending";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import { saleTitle } from "../home/homeText";
 import type { Load } from "../home/useHomeLoad";
 import { toDaySale, type DaySale } from "./salesDay";
@@ -15,6 +16,8 @@ export const LIST_OFFLINE = "Connexion nécessaire pour afficher les ventes.";
 export const LIST_FAILED = "Ventes indisponibles";
 export const LIST_LABEL = "Ventes du jour";
 export const FLAGGED_LABEL = "Ventes annulées du jour";
+export const FOUND_LABEL = "Ventes trouvées";
+const noSaleFound = (query: string) => `Aucune vente ne correspond à « ${query.trim()} »`;
 
 function subtitleOf(sale: DaySale): string {
   const parts = [sale.summary, sale.mode, ...(sale.seller === null ? [] : [sale.seller])];
@@ -43,6 +46,8 @@ function SaleRow({ sale, onOpen }: { sale: DaySale; onOpen: () => void }) {
 export interface SalesListProps {
   load: Load<[SaleRefsV2, SalePage]>;
   flaggedOnly: boolean;
+  /** Recherche tapée (Motos, gérant) : la liste montre les ventes trouvées. */
+  searched?: string;
   retry: () => void;
   onOpen: (id: string) => void;
   onNewSale: () => void;
@@ -53,7 +58,9 @@ export interface SalesListProps {
  * « Enregistrer une vente » ; en attente : squelette, hors connexion ou refus : phrase et
  * « Réessayer ».
  */
-export function SalesList({ load, flaggedOnly, retry, onOpen, onNewSale }: SalesListProps) {
+export function SalesList(props: SalesListProps) {
+  const { load, flaggedOnly, searched, retry, onOpen, onNewSale } = props;
+  const { vehicleLine } = useV2Profile();
   if (load.status !== "ready") {
     return (
       <HomePending
@@ -66,6 +73,9 @@ export function SalesList({ load, flaggedOnly, retry, onOpen, onNewSale }: Sales
     );
   }
   const [refs, page] = load.value;
+  if (page.items.length === 0 && searched !== undefined) {
+    return <EmptyState icon={ReceiptText} message={noSaleFound(searched)} />;
+  }
   if (page.items.length === 0) {
     return (
       <EmptyState
@@ -85,9 +95,11 @@ export function SalesList({ load, flaggedOnly, retry, onOpen, onNewSale }: Sales
     );
   }
   return (
-    <ListCard label={flaggedOnly ? FLAGGED_LABEL : LIST_LABEL}>
+    <ListCard
+      label={searched !== undefined ? FOUND_LABEL : flaggedOnly ? FLAGGED_LABEL : LIST_LABEL}
+    >
       {page.items.map((sale) => {
-        const row = toDaySale(sale, refs);
+        const row = toDaySale(sale, refs, vehicleLine);
         return (
           <SaleRow
             key={row.id}

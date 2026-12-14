@@ -2,6 +2,7 @@ import type { Receipt, ReceiptLine } from "../../../core/gateways/salesContract"
 import { formatDate, formatMoney, formatTime } from "../../../shared/format";
 import { pageRules, printProfileOf } from "./printProfile";
 import { nameAndPhone } from "../../customers/customerFields";
+import { CHASSIS_NOT_ENTERED, useChassisNotice } from "./chassisNotice";
 
 const Rule = () => <hr className="receipt__rule" />;
 
@@ -14,27 +15,32 @@ function Row({ label, value, className }: { label: string; value: string; classN
   );
 }
 
-/** « Couleur : rouge · Châssis : LBX… · Moteur : … · Taille : … » (champs renseignés seuls). */
-function detailText(detail: ReceiptLine["details"][number]): string {
+/**
+ * « Couleur : rouge · Châssis : LBX… · Moteur : … · Taille : … » (champs renseignés seuls) ;
+ * `chassisNotice` (v2 Motos) : « Châssis non saisi » quand le numéro manque.
+ */
+function detailText(detail: ReceiptLine["details"][number], chassisNotice: boolean): string {
   const parts: [string, string | null][] = [
     ["Couleur", detail.color],
     ["Châssis", detail.chassis_number],
     ["Moteur", detail.engine_number],
     ["Taille", detail.size],
   ];
-  return parts
+  const texts = parts
     .filter((part): part is [string, string] => part[1] !== null && part[1] !== "")
-    .map(([label, value]) => `${label} : ${value}`)
-    .join(" · ");
+    .map(([label, value]) => `${label} : ${value}`);
+  const missing = chassisNotice && (detail.chassis_number ?? "") === "";
+  return (missing ? [...texts, CHASSIS_NOT_ENTERED] : texts).join(" · ");
 }
 
 function Line({ line }: { line: ReceiptLine }) {
+  const chassisNotice = useChassisNotice();
   return (
     <li className="receipt__line">
       <p>{line.article_name}</p>
       {line.details.map((detail, index) => (
         <p key={index} className="receipt__detail">
-          {detailText(detail)}
+          {detailText(detail, chassisNotice)}
         </p>
       ))}
       {/* « Détail » libre de la ligne (Prêt-à-porter : « 2 M, 1 L »). */}

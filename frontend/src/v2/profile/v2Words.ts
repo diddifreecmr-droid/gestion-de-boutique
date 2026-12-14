@@ -4,7 +4,7 @@
  */
 import type { V2Profile } from "./v2Profile";
 
-/** « Rechercher un tissu » / « Rechercher un article ». */
+/** « Rechercher un tissu » / « Rechercher un article » / « Rechercher un modèle ». */
 export const stockSearchLabel = (profile: V2Profile) => `Rechercher un ${profile.item.one}`;
 
 /** « Aucun tissu ne correspond à « kaki » ». */
@@ -27,6 +27,6 @@ export const noItemSold = (profile: V2Profile) => `Aucun ${profile.item.one} ven
 /** Détail de la marge : « Marge par tissu » / « Marge par article ». */
 export const marginByItem = (profile: V2Profile) => `Marge par ${profile.item.one}`;
 
-/** Unité des quantités agrégées (marges) : « METER » ou « PIECE ». */
+/** Unité des quantités agrégées (marges) : « METER », « PIECE » ou « UNIT » (Motos). */
 export const measureUnit = (profile: V2Profile) =>
-  profile.measure === "meter" ? "METER" : "PIECE";
+  profile.measure === "meter" ? "METER" : profile.counted.unit;

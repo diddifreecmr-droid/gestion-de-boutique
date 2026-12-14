@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountText, moneyPer, piecesAmount } from "./amounts";
+import { amountText, countAmount, moneyPer, MOTO_NOUN, piecesAmount } from "./amounts";
 
 const plain = (text: string) => text.replace(/\s/g, " ");
 
@@ -18,5 +18,12 @@ describe("quantités et prix v2 selon l'unité", () => {
     expect(plain(moneyPer(1500, "PIECE"))).toBe("1 500 FCFA/pièce");
     expect(plain(moneyPer(1500, "METER"))).toBe("1 500 FCFA/m");
     expect(() => amountText("1", "LITRE")).toThrow(/inconnue/);
+  });
+
+  it("motos (unité UNIT) : « 3 motos », « 1 moto », prix par moto", () => {
+    expect(plain(amountText("3.000", "UNIT"))).toBe("3 motos");
+    expect(plain(amountText("1", "UNIT"))).toBe("1 moto");
+    expect(plain(countAmount("0", MOTO_NOUN))).toBe("0 moto");
+    expect(plain(moneyPer(650000, "UNIT"))).toBe("650 000 FCFA/moto");
   });
 });

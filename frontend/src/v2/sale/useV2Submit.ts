@@ -5,6 +5,7 @@ import { useGateways } from "../../core/gateways/gateways";
 import type { SaleResult } from "../../core/gateways/salesContract";
 import { asError } from "../../features/sales/asError";
 import { saleErrorMessage } from "../../features/sales/saleErrorMessage";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import { buildV2Command, type SaleModes } from "./saleCommand";
 import { blocking, FIX_FIELDS, saleIssues } from "./saleChecks";
 import { lineComplete, type V2SaleDraft } from "./saleDraft";
@@ -31,6 +32,7 @@ interface Options {
  */
 export function useV2Submit({ shopId, location, modes, draft, setDraft, onRecorded }: Options) {
   const { sales } = useGateways();
+  const { freePrice } = useV2Profile();
   const [submitting, setSubmitting] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function useV2Submit({ shopId, location, modes, draft, setDraft, onRecord
     setMessage(null);
     setSubmitting(true);
     try {
-      const command = buildV2Command(sent, location.id, modes, new Date());
+      const command = buildV2Command(sent, location.id, modes, new Date(), freePrice);
       onRecorded(await sales.recordSale(shopId, command, new Date()));
     } catch (error) {
       if (error instanceof ApiError && error.code === "PRICE_BELOW_MINIMUM")

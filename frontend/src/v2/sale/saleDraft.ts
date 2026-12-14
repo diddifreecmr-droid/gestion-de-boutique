@@ -11,6 +11,7 @@ import { linePriceOf } from "../../core/gateways/salesContract";
 import { newLine, pricesOf, withMode, type LineDraft } from "../../features/sales/draft";
 import { lineTenths, lineTotal } from "../../features/sales/lineQuantity";
 import { LENGTH_EMPTY, parseLength, tenthsValue } from "../../features/sales/textile";
+import { vehicleIssues, type VehicleIssues } from "./vehicleLine";
 
 /** « Prix au mètre » (ou du rouleau) : `unit_price` ; « Prix total » : `line_total` exact. */
 export type PriceKind = "unit" | "total";
@@ -23,6 +24,8 @@ export interface V2Line extends LineDraft {
   total: number | null;
   /** « Détail » libre (« 2 M, 1 L ») ; vide : aucun. Sans effet sur le stock. */
   note: string;
+  /** Ligne d'un véhicule (Motos) : une moto, couleur et châssis (`vehicleLine.ts`). */
+  vehicle: boolean;
 }
 
 /** Longueur du « Détail » admise par le serveur (`lines[].note`). */
@@ -86,7 +89,14 @@ export function newV2Line(article: CatalogArticle, saleMode: SaleMode): V2Line {
       `« ${article.name} » se vend en mode « ${article.sale_mode} », pas « ${saleMode} » : hors de cette vente`,
     );
   }
-  return { ...newLine(article), mode: saleMode, priceKind: "unit", total: null, note: "" };
+  return {
+    ...newLine(article),
+    mode: saleMode,
+    priceKind: "unit",
+    total: null,
+    note: "",
+    vehicle: false,
+  };
 }
 
 /** Bascule « Au mètre / Au rouleau » : prix de base de l'unité choisie, total à retaper. */
@@ -115,7 +125,7 @@ export function derivedUnitPrice(line: V2Line): number | null {
   return linePriceOf({ article_id: line.article.id, quantity, line_total: line.total }).unit_price;
 }
 
-export interface LineIssues {
+export interface LineIssues extends VehicleIssues {
   length?: string;
   price?: string;
   note?: string;
@@ -135,7 +145,7 @@ export function lineIssues(line: V2Line): LineIssues {
   if (price === null) issues.price = PRICE_EMPTY;
   else if (price < 1) issues.price = PRICE_POSITIVE;
   if (line.note.trim().length > NOTE_MAX_LENGTH) issues.note = NOTE_TOO_LONG;
-  return issues;
+  return line.vehicle ? { ...issues, ...vehicleIssues(line) } : issues;
 }
 
 export function lineComplete(line: V2Line): boolean {

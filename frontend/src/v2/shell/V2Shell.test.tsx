@@ -115,17 +115,15 @@ describe("coquille v2 — profils", () => {
   });
 });
 
-describe("coquille v2 — boutiques refusées", () => {
-  it("boutique Motos (profil par défaut) : écran d'erreur clair, pas de barre du bas", async () => {
+describe("coquille v2 — Motos et boutiques refusées", () => {
+  it("boutique Motos (profil par défaut) : la v2 s'ouvre, thème bleu Motos", async () => {
     renderApp(`/v2/s/${SHOP_A}`, {
       [ROUTES.refresh]: json(200, tokenBody("t1")),
       [ROUTES.me]: json(200, meBody()),
     });
-    expect(
-      await screen.findByRole("heading", { name: "Boutique non prise en charge" }),
-    ).toBeVisible();
-    expect(screen.getByText(/réservée aux boutiques Textile et Prêt-à-porter/)).toBeVisible();
-    expect(screen.queryByRole("navigation", { name: "Navigation principale" })).toBeNull();
+    expect(await screen.findByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Boutique non prise en charge" })).toBeNull();
+    expect(document.documentElement.dataset["appProfile"]).toBe("motos");
   });
 
   it("boutique dont on n'est pas membre : « Page introuvable »", async () => {

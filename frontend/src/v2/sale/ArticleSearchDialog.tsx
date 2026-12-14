@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { RotateCw, WifiOff, X } from "lucide-react";
 import type { CatalogArticle } from "../../core/gateways/catalogContract";
 import { useGateways } from "../../core/gateways/gateways";
@@ -19,9 +19,12 @@ import {
   Skeleton,
 } from "../../shared/ui";
 import { useFocusTrap } from "../../shared/ui/useFocusTrap";
-import { piecesAmount } from "../profile/amounts";
+import { countAmount, type CountNoun } from "../profile/amounts";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import { SectionHeader } from "../ui/SectionHeader";
+import { useDebounced } from "../ui/useDebounced";
 import { foundCount, noMatch } from "./saleText";
+import { soldOut } from "./vehicleLine";
 
 export const SEARCH_TITLE = "Ajouter un article";
 export const SEARCH_LABEL = "Nom ou référence de l'article";
@@ -31,31 +34,18 @@ export const CREATE_LABEL = "Nouveau tissu";
 /** Pause avant d'interroger le serveur pendant la frappe (étape 2, ~0,3 s). */
 export const SEARCH_DELAY_MS = 300;
 
-/** Valeur stabilisée `delay` ms après la dernière frappe. */
-function useDebounced(value: string, delay: number): string {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSettled(value);
-    }, delay);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [value, delay]);
-  return settled;
-}
-
 /**
- * Stock du lieu (gérant : « Stock à Boutique : 54,9 m », « … : 105 pièces » à l'unité) ; sans
- * chiffre, la pastille seule.
+ * Stock du lieu (gérant : « Stock à Boutique : 54,9 m », « … : 105 pièces » à l'unité,
+ * « Stock à Garoua : 3 motos ») ; sans chiffre, la pastille seule. `taken` : motos du modèle
+ * déjà dans la vente (Motos), retirées du chiffre.
  */
-function stockOf(article: CatalogArticle, locationName: string) {
+function stockOf(article: CatalogArticle, locationName: string, noun: CountNoun, taken: number) {
   if (article.available === null) {
     return { badge: <StockStatusBadge status={statusOf(article, true)} /> };
   }
   const unit = article.sale_mode === "unit";
-  const stock = unit ? unitStock(article) : meterStock(article);
-  const amount = unit ? piecesAmount(String(stock)) : metersText(stock);
+  const stock = unit ? unitStock(article) - taken : meterStock(article);
+  const amount = unit ? countAmount(String(stock), noun) : metersText(stock);
   const subtitle = `Stock à ${locationName} : ${amount}`;
   return stock > 0 ? { subtitle } : { subtitle, badge: <StockStatusBadge status="out" /> };
 }
@@ -66,6 +56,11 @@ export interface ArticleSearchDialogProps {
   locationName: string;
   /** Articles déjà dans la vente : non proposés (étape 4). */
   excluded: readonly string[];
+  /**
+   * Motos (une par ligne) : motos déjà dans la vente par modèle. Le modèle reste proposé, son
+   * stock en est diminué ; en « Rupture » (plus aucune moto ici), il ne peut pas être ajouté.
+   */
+  taken?: ReadonlyMap<string, number>;
   onPick: (article: CatalogArticle) => void;
   onClose: () => void;
   /** Titre de la fenêtre (« Ajouter un tissu » pour l'arrivage) ; « Ajouter un article » sinon. */
@@ -79,11 +74,13 @@ export interface ArticleSearchDialogProps {
 
 /**
  * Fenêtre « Ajouter un article » (étapes 1, 2, 2 bis) : seulement la barre de recherche, champ
- * actif ; résultats pendant la frappe, 8 au plus ; une rupture reste proposée avec sa pastille.
+ * actif ; résultats pendant la frappe, 8 au plus ; une rupture reste proposée avec sa pastille
+ * (Motos : visible mais pas de vente sans stock, la ligne ne s'ajoute pas).
  * Modale ARIA : focus piégé, Échap et ✕ ferment, focus rendu à la fermeture.
  */
 export function ArticleSearchDialog(props: ArticleSearchDialogProps) {
-  const { shopId, locationId, locationName, excluded, onPick, onClose, onCreate } = props;
+  const { shopId, locationId, locationName, excluded, taken, onPick, onClose, onCreate } = props;
+  const { counted } = useV2Profile();
   const title = props.title ?? SEARCH_TITLE;
   const { catalog } = useGateways();
   const titleId = useId();
@@ -155,11 +152,15 @@ export function ArticleSearchDialog(props: ArticleSearchDialogProps) {
                 <ListCardRow
                   key={article.id}
                   title={articleTitle(article.name)}
-                  {...stockOf(article, locationName)}
+                  {...stockOf(article, locationName, counted, taken?.get(article.id) ?? 0)}
                   {...(article.base_price === null ? {} : { amount: article.base_price })}
-                  onOpen={() => {
-                    onPick(article);
-                  }}
+                  {...(taken !== undefined && soldOut(article, taken.get(article.id) ?? 0)
+                    ? {}
+                    : {
+                        onOpen: () => {
+                          onPick(article);
+                        },
+                      })}
                 />
               ))}
             </ListCard>

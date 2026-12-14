@@ -4,6 +4,7 @@ import { ListCard, ListCardRow } from "../../shared/ui";
 import { LineCard } from "./LineCard";
 import { v2LineTotal, type V2Line } from "./saleDraft";
 import { lineSubtitle } from "./saleText";
+import { vehicleSubtitle } from "./vehicleLine";
 
 export const LINES_LABEL = "Articles de la vente";
 
@@ -39,7 +40,7 @@ export function LineRows(props: LineRowsProps) {
           <ListCardRow
             key={line.key}
             title={line.article.name}
-            subtitle={lineSubtitle(line, words)}
+            subtitle={line.vehicle ? vehicleSubtitle(line) : lineSubtitle(line, words)}
             amount={v2LineTotal(line)}
             onOpen={() => {
               onOpen(line.key);

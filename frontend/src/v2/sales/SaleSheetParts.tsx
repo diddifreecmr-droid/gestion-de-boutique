@@ -4,16 +4,19 @@ import { amountText } from "../profile/amounts";
 import { formatDate, formatMoney } from "../../shared/format";
 import { SummaryCard } from "../../shared/ui";
 import { modeText } from "../home/homeSales";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import type { SaleRefsV2 } from "./salesRefs";
+import { vehicleLineTexts } from "./soldDetails";
 
 export const NO_PAYMENT_YET = "Aucun paiement à la vente.";
 
 /**
- * Articles de la vente : nom, quantité × prix de l'unité, « Détail » libre (Prêt-à-porter),
- * total de ligne ; aucun coût (T5).
+ * Articles de la vente : nom, quantité × prix de l'unité, couleur et châssis (Motos), « Détail »
+ * libre (Prêt-à-porter), total de ligne ; aucun coût (T5).
  */
 export function SaleLines({ sale }: { sale: SaleResult }) {
   const id = useId();
+  const { vehicleLine } = useV2Profile();
   return (
     <section
       aria-labelledby={id}
@@ -35,6 +38,12 @@ export function SaleLines({ sale }: { sale: SaleResult }) {
             <p className="m-0 text-body text-text-muted">
               {amountText(line.stock_quantity, line.stock_unit)} × {formatMoney(line.unit_price)}
             </p>
+            {vehicleLine &&
+              vehicleLineTexts(line).map((text, at) => (
+                <p key={at} className="m-0 text-body text-text-muted">
+                  {text}
+                </p>
+              ))}
             {(line.note ?? "") !== "" && (
               <p className="m-0 text-body text-text-muted">Détail : {line.note}</p>
             )}

@@ -6,6 +6,7 @@ import { FormAlert } from "../../features/auth/FormAlert";
 import { Button, ConfirmDialog, EmptyState } from "../../shared/ui";
 import { useV2Profile } from "../profile/v2ProfileContext";
 import { ArticleSearchDialog } from "./ArticleSearchDialog";
+import { newVehicleLine, takenByArticle } from "./vehicleLine";
 import { CreditDeposit } from "./CreditDeposit";
 import { LineRows } from "./LineRows";
 import { PaymentChoiceChips } from "./PaymentChoice";
@@ -74,7 +75,9 @@ export function SaleScreen({ shopId, location, modes, onRecorded, onExit }: Sale
     return true;
   };
   const pick = (article: Parameters<typeof newV2Line>[0]) => {
-    const line = newV2Line(article, profile.saleMode);
+    const line = profile.vehicleLine
+      ? newVehicleLine(article)
+      : newV2Line(article, profile.saleMode);
     setLineErrors(false);
     patch({ lines: [line, ...draft.lines], openKey: line.key });
     setSearching(false);
@@ -171,7 +174,8 @@ export function SaleScreen({ shopId, location, modes, onRecorded, onExit }: Sale
           shopId={shopId}
           locationId={location.id}
           locationName={location.name}
-          excluded={draft.lines.map((line) => line.article.id)}
+          excluded={profile.vehicleLine ? [] : draft.lines.map((line) => line.article.id)}
+          {...(profile.vehicleLine ? { taken: takenByArticle(draft.lines) } : {})}
           onPick={pick}
           onClose={() => {
             setSearching(false);

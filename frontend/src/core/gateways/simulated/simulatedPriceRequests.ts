@@ -145,12 +145,21 @@ function problem(
 
 /**
  * Vendeur sous le minimum : chaque ligne sous le minimum doit être couverte par la demande
- * jointe (UC-VEN-03). Rend vrai si la demande sert (elle sera alors consommée).
+ * jointe (UC-VEN-03). Rend vrai si la demande sert (elle sera alors consommée). Prix libre
+ * (`free_price`, v2 Motos) : aucun contrôle, comme le serveur.
  */
 export function checkApproval(world: World, shopId: string, command: RecordSaleCommand): boolean {
+  const asked = command.price_request_id !== null && command.price_request_id !== undefined;
+  if (command.free_price === true) {
+    // Prix libre (v2 Motos) : ni minimum ni demande ; une demande jointe est refusée (API).
+    if (asked)
+      throw new ApiError(400, "VALIDATION_ERROR", "Demande de prix inutile", {
+        field: "price_request_id",
+      });
+    return false;
+  }
   if (world.options.roleIn(shopId) === "owner") return false;
   if (!world.settings.minPriceRequiresApproval) return false;
-  const asked = command.price_request_id !== null && command.price_request_id !== undefined;
   let covered = false;
   command.lines.forEach((line, index) => {
     const article = requireArticle(world, line.article_id);

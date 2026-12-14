@@ -6,6 +6,7 @@ import type { ActiveShop } from "../../app/shopContext";
 import { useShopLogoState } from "../../app/useShopLogoState";
 import type { ShopMembership } from "../../core/auth/me";
 import { ModulesContext } from "../../core/profile/modulesContext";
+import { ChassisNoticeContext } from "../../features/sales/receipt/chassisNotice";
 import { ShopLogoContext } from "../../core/profile/shopLogoContext";
 import { useShopProfile } from "../../core/profile/useShopProfile";
 import { configuredAppProfile, isCompatibleShopProfile } from "../../core/app/appProfile";
@@ -29,11 +30,11 @@ const IMMERSIVE: readonly string[] = [
 ];
 
 function unsupportedMessage(profileLabel: string): string {
-  return `Cette boutique utilise le profil « ${profileLabel} ». L'interface v2 est réservée aux boutiques Textile et Prêt-à-porter de cette application.`;
+  return `Cette boutique utilise le profil « ${profileLabel} ». L'interface v2 est réservée aux boutiques Textile, Prêt-à-porter et Motos de cette application.`;
 }
 
 /**
- * Coquille de l'interface v2 (Textile, Prêt-à-porter) (`/v2/s/{shopId}/…`). Boutique et rôle lus comme la v1
+ * Coquille de l'interface v2 (Textile, Prêt-à-porter, Motos) (`/v2/s/{shopId}/…`). Boutique et rôle lus comme la v1
  * (`useSignedIn` → adhésion, `useShopProfile` → profil et modules) ; le profil v2 (unités,
  * vocabulaire, thème) est fourni à tous les écrans (`V2ProfileContext`). Une boutique d'un autre
  * profil, ou d'un profil étranger au build, est refusée par un écran clair (fail-fast).
@@ -94,21 +95,23 @@ function V2Frame({ membership }: { membership: ShopMembership }) {
   const active: ActiveShop = { shopId, shopName, role, profile };
   return (
     <V2ProfileContext.Provider value={v2Profile}>
-      <ModulesContext.Provider value={modules}>
-        <ShopLogoContext.Provider value={logo}>
-          {frame(
-            <Outlet context={active} />,
-            <BottomNav
-              items={v2NavItems(shopId)}
-              activeKey={activeV2Tab(pathname, shopId)}
-              onNavigate={(item, event) => {
-                event.preventDefault();
-                void navigate(item.href);
-              }}
-            />,
-          )}
-        </ShopLogoContext.Provider>
-      </ModulesContext.Provider>
+      <ChassisNoticeContext.Provider value={v2Profile.vehicleLine}>
+        <ModulesContext.Provider value={modules}>
+          <ShopLogoContext.Provider value={logo}>
+            {frame(
+              <Outlet context={active} />,
+              <BottomNav
+                items={v2NavItems(shopId)}
+                activeKey={activeV2Tab(pathname, shopId)}
+                onNavigate={(item, event) => {
+                  event.preventDefault();
+                  void navigate(item.href);
+                }}
+              />,
+            )}
+          </ShopLogoContext.Provider>
+        </ModulesContext.Provider>
+      </ChassisNoticeContext.Provider>
     </V2ProfileContext.Provider>
   );
 }

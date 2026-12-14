@@ -3,6 +3,7 @@
  * jour métier, client (`customerKind`, `normalizePhone`), quantité au dixième ; en plus, le
  * **total de ligne** tapé part en `line_total` (T3), le client est facultatif hors crédit et
  * les trois choix de paiement se résolvent sur les modes de la boutique par **famille** (T2).
+ * Une moto (Motos v2) part avec sa couleur et son châssis, au prix total, en prix libre.
  */
 import type { PaymentMode } from "../../core/gateways/catalogContract";
 import type {
@@ -22,6 +23,7 @@ import {
   type V2Line,
   type V2SaleDraft,
 } from "./saleDraft";
+import { vehicleDetails } from "./vehicleLine";
 
 export const MOBILE_MONEY = "mobile money";
 
@@ -55,6 +57,7 @@ function orNull(text: string): string | null {
 function lineInput(line: V2Line): SaleLineInput {
   const quantity = quantityOf(line);
   if (quantity === null) throw new Error("saleCommand : longueur illisible (contrôle sauté ?)");
+  if (line.vehicle) return vehicleInput(line);
   const note = orNull(line.note);
   const base = {
     article_id: line.article.id,
@@ -69,6 +72,18 @@ function lineInput(line: V2Line): SaleLineInput {
   }
   if (line.unitPrice === null) throw new Error("saleCommand : prix vide (contrôle sauté ?)");
   return { ...base, unit_price: line.unitPrice };
+}
+
+/** Une moto : quantité 1, couleur et châssis éventuel, prix total tapé (`line_total`). */
+function vehicleInput(line: V2Line): SaleLineInput {
+  if (line.total === null) throw new Error("saleCommand : prix total vide (contrôle sauté ?)");
+  return {
+    article_id: line.article.id,
+    sale_mode: "unit",
+    quantity: "1",
+    details: vehicleDetails(line),
+    line_total: line.total,
+  };
 }
 
 /** Téléphone facultatif (étape 6 ter) : vide → absent ; tapé → forme E.164 ou erreur. */
@@ -118,14 +133,20 @@ function payments(draft: V2SaleDraft, modes: SaleModes, total: number): SalePaym
   return [{ mode_id: paymentMode(draft.payment, modes).id, amount: total, reference }];
 }
 
+/**
+ * `freePrice` (Motos v2) : `free_price: true`, ni prix minimum ni demande de prix ; absent
+ * ailleurs, le corps reste celui de Textile et Prêt-à-porter.
+ */
 export function buildV2Command(
   draft: V2SaleDraft,
   locationId: string,
   modes: SaleModes,
   now: Date = new Date(),
+  freePrice = false,
 ): RecordSaleCommand {
   const credit = draft.payment === "credit";
   return {
+    ...(freePrice ? { free_price: true } : {}),
     id: draft.saleId,
     location_id: locationId,
     sold_on: businessDay(now),

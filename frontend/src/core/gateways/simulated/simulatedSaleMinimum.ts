@@ -6,12 +6,16 @@
 import { linePriceOf, type RecordSaleCommand, type SaleWarning } from "../salesContract";
 import { requireArticle, type World } from "./world";
 
-/** Accord non exigé : un avertissement par ligne d'un vendeur sous le minimum (comme l'API). */
+/**
+ * Accord non exigé : un avertissement par ligne d'un vendeur sous le minimum (comme l'API) ;
+ * prix libre (`free_price`, v2 Motos) : aucun.
+ */
 export function minimumWarnings(
   world: World,
   shopId: string,
   command: RecordSaleCommand,
 ): SaleWarning[] {
+  if (command.free_price === true) return [];
   if (world.options.roleIn(shopId) === "owner" || world.settings.minPriceRequiresApproval)
     return [];
   return command.lines.flatMap((line, index) => {

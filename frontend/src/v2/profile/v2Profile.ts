@@ -1,12 +1,13 @@
 /**
- * Profils que l'interface v2 sait ouvrir (docs/parcours/pret-a-porter.md) : **un seul code**
- * d'écrans, paramétré ici plutôt que par des `if (profil === …)` dispersés. Textile : mètres et
- * rouleaux, couleurs d'un tissu ; Prêt-à-porter : pièces, références d'un article, « Détail »
- * libre sur la ligne de vente. Ajouter Motos = ajouter une entrée (et ses écarts) ici.
+ * Profils que l'interface v2 sait ouvrir (docs/parcours/pret-a-porter.md, motos.md) : **un seul
+ * code** d'écrans, paramétré ici plutôt que par des `if (profil === …)` dispersés. Textile :
+ * mètres et rouleaux, couleurs d'un tissu ; Prêt-à-porter : pièces, références d'un article,
+ * « Détail » libre sur la ligne de vente ; Motos : une moto par ligne (couleur, châssis), prix
+ * libre, stock lu par lieu.
  */
 import type { SaleMode } from "../../core/gateways/salesContract";
 
-export const V2_PROFILE_CODES = ["textile", "apparel"] as const;
+export const V2_PROFILE_CODES = ["textile", "apparel", "motos"] as const;
 export type V2ProfileCode = (typeof V2_PROFILE_CODES)[number];
 
 /** Mot décliné (« couleur » / « couleurs »). */
@@ -18,6 +19,13 @@ export interface Noun {
 /** Ce que l'on stocke, avec son complément (« du tissu », « de l'article »). */
 export interface ItemNoun extends Noun {
   of: string;
+}
+
+/** Ce que l'on compte à l'unité : la pièce (unité de stock `PIECE`) ou la moto (`UNIT`). */
+export interface Counted extends Noun {
+  unit: "PIECE" | "UNIT";
+  /** « à la pièce », « par moto » (coût d'arrivage). */
+  per: string;
 }
 
 export interface V2Profile {
@@ -35,7 +43,46 @@ export interface V2Profile {
   variant: Noun;
   /** Exemple du champ de recherche du stock. */
   searchHint: string;
+  /** Ce que l'on compte quand `measure` vaut « piece ». */
+  counted: Counted;
+  /**
+   * Ligne d'un véhicule (Motos) : une unité par ligne, couleur au choix, numéro de châssis
+   * facultatif, prix total pré-rempli ; pas de vente sans stock au lieu de vente.
+   */
+  vehicleLine: boolean;
+  /** Couleurs proposées sur la ligne d'un véhicule ; vide hors Motos. */
+  colors: readonly string[];
+  /** Prix libre (`free_price`) : ni prix minimum ni demande de prix au gérant. */
+  freePrice: boolean;
+  /** Stock lu lieu par lieu (choix du lieu en haut de l'écran Stock) ; sinon toute la boutique. */
+  stockByLocation: boolean;
+  /** Vente : chercher une vente par numéro, client ou châssis (gérant). */
+  salesSearch: boolean;
 }
+
+const PIECE: Counted = { unit: "PIECE", one: "pièce", many: "pièces", per: "à la pièce" };
+
+/** Couleurs des motos proposées à la vente (choix dans la liste, docs/parcours/motos.md). */
+export const MOTO_COLORS = [
+  "Rouge",
+  "Noir",
+  "Bleu",
+  "Blanc",
+  "Gris",
+  "Argent",
+  "Vert",
+  "Jaune",
+  "Orange",
+  "Marron",
+] as const;
+
+const PLAIN = {
+  vehicleLine: false,
+  colors: [],
+  freePrice: false,
+  stockByLocation: false,
+  salesSearch: false,
+} as const;
 
 export const V2_PROFILES: Readonly<Record<V2ProfileCode, V2Profile>> = {
   textile: {
@@ -46,6 +93,8 @@ export const V2_PROFILES: Readonly<Record<V2ProfileCode, V2Profile>> = {
     item: { one: "tissu", many: "tissus", of: "du tissu" },
     variant: { one: "couleur", many: "couleurs" },
     searchHint: "Nom du tissu ou de la couleur",
+    counted: PIECE,
+    ...PLAIN,
   },
   apparel: {
     code: "apparel",
@@ -55,6 +104,23 @@ export const V2_PROFILES: Readonly<Record<V2ProfileCode, V2Profile>> = {
     item: { one: "article", many: "articles", of: "de l'article" },
     variant: { one: "référence", many: "références" },
     searchHint: "Nom ou référence",
+    counted: PIECE,
+    ...PLAIN,
+  },
+  motos: {
+    code: "motos",
+    measure: "piece",
+    saleMode: "unit",
+    lineNote: false,
+    item: { one: "modèle", many: "modèles", of: "du modèle" },
+    variant: { one: "modèle", many: "modèles" },
+    searchHint: "Marque ou modèle",
+    counted: { unit: "UNIT", one: "moto", many: "motos", per: "par moto" },
+    vehicleLine: true,
+    colors: MOTO_COLORS,
+    freePrice: true,
+    stockByLocation: true,
+    salesSearch: true,
   },
 };
 

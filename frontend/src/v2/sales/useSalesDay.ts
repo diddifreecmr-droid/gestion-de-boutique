@@ -25,6 +25,17 @@ export function useSalesDay(shopId: string, query: DayQuery): HomeLoad<SalePage>
 }
 
 /**
+ * Recherche d'une vente (Motos, gérant) : `GET /sales?q=` — numéro ou châssis, toutes dates ;
+ * `query` déjà stabilisée et non vide (l'écran n'appelle ce hook qu'en recherchant).
+ */
+export function useSalesSearch(shopId: string, query: string): HomeLoad<SalePage> {
+  const { sales } = useGateways();
+  const q = query.trim();
+  if (q === "") throw new Error("useSalesSearch : recherche vide");
+  return useHomeLoad(`v2-sales-search:${shopId}:${q}`, () => sales.listSales(shopId, { q }, null));
+}
+
+/**
  * Deux lectures réunies : prêtes ensemble, sinon l'état le plus parlant (une coupure ou un
  * refus l'emporte sur une lecture en cours).
  */

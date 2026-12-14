@@ -11,6 +11,7 @@ import { modeText } from "../home/homeSales";
 import { linesSummary } from "../home/homeText";
 import type { V2SalesApi } from "./salesApi";
 import { sellerText, type SaleRefsV2 } from "./salesRefs";
+import { vehicleSummary } from "./soldDetails";
 
 export interface DayQuery {
   /** Jour métier « AAAA-MM-JJ ». */
@@ -37,12 +38,13 @@ export function isCancelled(sale: SaleResult): boolean {
   return sale.status === "cancelled" || sale.cancel_flag !== null;
 }
 
-export function toDaySale(sale: SaleResult, refs: SaleRefsV2): DaySale {
+/** `vehicle` (Motos) : chaque moto avec sa couleur et son châssis, au lieu des quantités. */
+export function toDaySale(sale: SaleResult, refs: SaleRefsV2, vehicle = false): DaySale {
   return {
     id: sale.id,
     number: sale.number,
     soldAt: sale.sold_at,
-    summary: linesSummary(sale.lines),
+    summary: vehicle ? vehicleSummary(sale.lines) : linesSummary(sale.lines),
     mode: modeText(sale, refs.modes),
     seller: refs.role === "owner" ? sellerText(refs, sale.seller_id) : null,
     total: sale.total,

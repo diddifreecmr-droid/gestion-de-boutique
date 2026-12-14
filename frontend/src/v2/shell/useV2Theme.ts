@@ -4,7 +4,7 @@ import type { V2ProfileCode } from "../profile/v2Profile";
 
 /**
  * Couleurs du profil ouvert (`data-app-profile`, tokens.css) : Textile (terre), Prêt-à-porter
- * (violet). Un build de profil les pose déjà au démarrage (`main.tsx`) ; en mode générique (dev,
+ * (violet), Motos (bleu, couleurs par défaut). Un build de profil les pose déjà au démarrage (`main.tsx`) ; en mode générique (dev,
  * tests) la v2 pose celles de la boutique ouverte le temps de son affichage, puis rend la racine
  * telle qu'elle était.
  */
