@@ -92,6 +92,7 @@ def sale_input_of(body: q.SaleCreateRequest) -> SaleInput:
         note=body.note,
         seller_id=optional(UserId, body.seller_id),
         price_request_id=optional(PriceRequestId, body.price_request_id),
+        free_price=body.free_price,
     )
 
 

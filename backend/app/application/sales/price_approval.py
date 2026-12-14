@@ -15,13 +15,19 @@ journalisée « sous le minimum » (sensible), comme celle du propriétaire.
 Le propriétaire vend librement (la demande éventuelle est ignorée). Hors connexion : une vente
 différée d'un vendeur sous le minimum est refusée par `check_minimums` quand l'accord est
 exigé (RG-T18 / OFF-07), acceptée avec avertissement sinon.
+
+**Prix libre** (`free_price`, interface v2 Motos, docs/parcours/motos.md) : choix **explicite**
+de la requête, faux par défaut ; ni avertissement, ni refus, ni demande de prix (un
+`price_request_id` joint est refusé : 400 `VALIDATION_ERROR`, jamais ignoré en silence). La
+vente reste journalisée « sous le minimum » (sensible) si une ligne l'est, pour la traçabilité
+du gérant. Sans ce choix (v1), tout ce qui précède s'applique inchangé.
 """
 
 from collections.abc import Sequence
 from datetime import datetime
 
 from app.application.ports.uow import UnitOfWork
-from app.application.sales.checks import SaleWarning, check_minimums
+from app.application.sales.checks import SaleWarning, below_minimum, check_minimums
 from app.application.sales.lines import minimum_of
 from app.application.sales.return_ports import PriceRequestRepository
 from app.application.security.actor import Actor
@@ -31,6 +37,7 @@ from app.domain.sales.errors import PriceBelowMinimum
 from app.domain.sales.ids import PriceRequestId
 from app.domain.sales.lines import SaleLine
 from app.domain.sales.price_request import PriceRequest, PriceRequestStatus
+from app.domain.shared.errors import ValidationFailed
 
 
 def _problem(request: PriceRequest | None, actor: Actor, now: datetime) -> str | None:
@@ -84,3 +91,16 @@ def approve_minimums(
             )
         used = request
     return used is not None, used, []
+
+
+def free_price(
+    lines: Sequence[tuple[SaleLine, Article]],
+    *,
+    enabled: bool,
+    request_id: PriceRequestId | None,
+) -> tuple[bool, None, list[SaleWarning]]:
+    """Prix libre : (sous le minimum ? pour le journal, aucune demande, aucun avertissement)."""
+    if request_id is not None:
+        msg = "Demande de prix inutile pour une vente à prix libre"
+        raise ValidationFailed(msg, details={"field": "price_request_id"})
+    return bool(below_minimum(lines, enabled=enabled)), None, []

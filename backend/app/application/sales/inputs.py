@@ -65,3 +65,6 @@ class SaleInput:
     """Vendeur attribué : le propriétaire peut en choisir un (CDC § 20.4) ; sinon l'auteur."""
     price_request_id: PriceRequestId | None = None
     """Accord du propriétaire pour un prix sous le minimum (UC-VEN-03, `price_approval.py`)."""
+    free_price: bool = False
+    """Prix libre (interface v2 Motos, motos.md) : aucun contrôle de prix minimum ni demande de
+    prix ; faux par défaut (v1 : minimum et demandes de prix inchangés)."""

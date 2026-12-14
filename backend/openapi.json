@@ -20848,6 +20848,11 @@
             ],
             "title": "Price Request Id"
           },
+          "free_price": {
+            "type": "boolean",
+            "title": "Free Price",
+            "default": false
+          },
           "seller_id": {
             "anyOf": [
               {

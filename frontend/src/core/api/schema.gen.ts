@@ -4685,6 +4685,11 @@ export interface components {
       credit?: components["schemas"]["CreditRequest"] | null;
       /** Price Request Id */
       price_request_id?: string | null;
+      /**
+       * Free Price
+       * @default false
+       */
+      free_price: boolean;
       /** Seller Id */
       seller_id?: string | null;
       /** Note */

@@ -3,8 +3,9 @@
 Dans **une** transaction : numéro `V-000001` (RG-T05), lieu et vendeur (`resolver.py`), client
 (création rapide comprise), lignes à instantanés et **coûts figés** (`lines.py`), paiements,
 contrôles (prix minimum : avertissement par défaut, accord du propriétaire si le réglage
-l'exige, `price_approval.py` ; plafond de crédit : `checks.py`), règles de paiement (`rules.py`),
-châssis réservés (RG-M01), une « Sortie vente » par article (grand livre, RG-T17), journal.
+l'exige, aucun en prix libre `free_price` (v2 Motos), `price_approval.py` ; plafond de
+crédit : `checks.py`), règles de paiement (`rules.py`), châssis réservés (RG-M01), une
+« Sortie vente » par article (grand livre, RG-T17), journal.
 Une vente à crédit publie `CreditSaleRecorded` (créance de T17) ; `remaining` est dans la vue.
 Sans le module `receivables`, une vente (ou un échange) à crédit est refusée : 403
 `MODULE_DISABLED`, `details.module = receivables` (specs § 15.1), avant toute lecture.
@@ -34,7 +35,7 @@ from app.application.sales.checks import CustomerDebt, check_credit_limit
 from app.application.sales.inputs import SaleInput
 from app.application.sales.lines import resolve_line
 from app.application.sales.ports import SaleRepository
-from app.application.sales.price_approval import approve_minimums
+from app.application.sales.price_approval import approve_minimums, free_price
 from app.application.sales.retry import with_sale_retry
 from app.application.sales.return_ports import PriceRequestRepository
 from app.application.sales.stock_exits import post_exits
@@ -131,15 +132,20 @@ class RecordSale:
         settings = ShopSettingsRepository.within(uow).current().values
         profile = profile_for(ShopRepository.within(uow).current().profile_code.value)
         resolved = [resolve_line(uow, item, profile) for item in data.lines]
-        below, request, warnings = approve_minimums(
-            uow,
-            resolved,
-            enabled=settings.min_price_enabled,
-            requires_approval=settings.min_price_requires_approval,
-            actor=actor,
-            request_id=data.price_request_id,
-            now=now,
-        )
+        if data.free_price:  # v2 Motos : prix libre, choix explicite de la requête
+            below, request, warnings = free_price(
+                resolved, enabled=settings.min_price_enabled, request_id=data.price_request_id
+            )
+        else:
+            below, request, warnings = approve_minimums(
+                uow,
+                resolved,
+                enabled=settings.min_price_enabled,
+                requires_approval=settings.min_price_requires_approval,
+                actor=actor,
+                request_id=data.price_request_id,
+                now=now,
+            )
         customer = r.sale_customer(uow, actor, data.customer, now)
         content = SaleContent(
             sold_on=sold_on,
