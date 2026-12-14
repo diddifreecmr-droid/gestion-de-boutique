@@ -10,8 +10,11 @@ import {
   QuantityStepper,
   SegmentedControl,
 } from "../../shared/ui";
+import type { PieceWords } from "../../core/profile/pieceWords";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import { basePriceOf, lineIssues, withV2Mode, type PriceKind, type V2Line } from "./saleDraft";
 import { lineCalc, lineQuantityText } from "./saleText";
+import { LineNote } from "./LineNote";
 import { LineStock } from "./LineStock";
 
 export const VALIDATE_LINE = "Valider l'article";
@@ -44,22 +47,38 @@ function LineCalc({ line }: { line: V2Line }) {
   );
 }
 
+/** « Prix au mètre », « Prix du rouleau », « Prix à la pièce » (Prêt-à-porter). */
+function unitPriceLabel(line: V2Line, words: PieceWords): string {
+  if (line.mode === "meter") return "Prix au mètre";
+  return line.mode === "piece" ? `Prix ${words.of}` : `Prix ${words.per}`;
+}
+
+/** Libellé du compteur : « Rouleaux » (Textile), « Quantité » en pièces (Prêt-à-porter). */
+function counterLabel(line: V2Line, words: PieceWords): string {
+  return line.mode === "unit"
+    ? "Quantité"
+    : words.many.charAt(0).toUpperCase() + words.many.slice(1);
+}
+
 /**
  * Carte ouverte d'un article (étape 3) : « Au mètre / Au rouleau », « Prix saisi » (au mètre ou
- * total, jamais les deux), longueur ou nombre de rouleaux, prix, calcul, « Valider l'article ».
+ * total, jamais les deux), longueur ou nombre de rouleaux (de pièces en Prêt-à-porter), prix,
+ * « Détail » (Prêt-à-porter), calcul, « Valider l'article ».
  * Le ✕ qui retire l'article n'existe que sur la carte ouverte (étape 5 bis).
  */
 export function LineCard(props: LineCardProps) {
   const { line, locationName, showErrors, onChange, onValidate, onRemove } = props;
   const words = usePieceWords();
+  const profile = useV2Profile();
   const titleId = useId();
   const title = line.article.name;
   const issues = lineIssues(line);
   const typedLength = line.length.trim() !== "";
   const lengthError = showErrors || typedLength ? issues.length : undefined;
   const priceError = showErrors ? issues.price : undefined;
+  const noteError = showErrors || line.note !== "" ? issues.note : undefined;
   const base = basePriceOf(line);
-  const unitLabel = line.mode === "meter" ? "Prix au mètre" : `Prix ${words.of}`;
+  const unitLabel = unitPriceLabel(line, words);
   const priceKinds = [
     { value: "unit", label: unitLabel },
     { value: "total", label: "Prix total" },
@@ -100,14 +119,14 @@ export function LineCard(props: LineCardProps) {
         </div>
         <IconButton label={`Retirer ${title}`} icon={X} onClick={onRemove} />
       </div>
-      {line.article.piece !== undefined && (
-        <SegmentedControl
+      {line.mode !== "unit" && line.article.piece !== undefined && (
+        <SegmentedControl<"meter" | "piece">
           label={`Vendre au mètre ou ${words.per}`}
           options={[
             { value: "meter", label: "Au mètre" },
             { value: "piece", label: words.perTitle },
           ]}
-          value={line.mode}
+          value={line.mode === "piece" ? "piece" : "meter"}
           onChange={(mode) => {
             onChange(withV2Mode(line, mode));
           }}
@@ -136,7 +155,7 @@ export function LineCard(props: LineCardProps) {
           />
         ) : (
           <QuantityStepper
-            label={words.many.charAt(0).toUpperCase() + words.many.slice(1)}
+            label={counterLabel(line, words)}
             value={line.quantity}
             onChange={(quantity) => {
               onChange({ ...line, quantity });
@@ -145,6 +164,7 @@ export function LineCard(props: LineCardProps) {
         )}
         {price}
       </div>
+      {profile.lineNote && <LineNote line={line} error={noteError} onChange={onChange} />}
       <LineCalc line={line} />
       <Button variant="secondary" fullWidth icon={Check} onClick={onValidate}>
         {VALIDATE_LINE}

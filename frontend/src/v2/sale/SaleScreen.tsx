@@ -4,6 +4,7 @@ import type { SaleLocation } from "../../core/gateways/catalogContract";
 import type { SaleResult } from "../../core/gateways/salesContract";
 import { FormAlert } from "../../features/auth/FormAlert";
 import { Button, ConfirmDialog, EmptyState } from "../../shared/ui";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import { ArticleSearchDialog } from "./ArticleSearchDialog";
 import { CreditDeposit } from "./CreditDeposit";
 import { LineRows } from "./LineRows";
@@ -45,6 +46,7 @@ export interface SaleScreenProps {
  * le même écran : client (facultatif, sauf au crédit) juste au-dessus du paiement.
  */
 export function SaleScreen({ shopId, location, modes, onRecorded, onExit }: SaleScreenProps) {
+  const profile = useV2Profile();
   const [draft, setDraft] = useState<V2SaleDraft>(newV2Draft);
   const [searching, setSearching] = useState(true);
   const [lineErrors, setLineErrors] = useState(false);
@@ -72,7 +74,7 @@ export function SaleScreen({ shopId, location, modes, onRecorded, onExit }: Sale
     return true;
   };
   const pick = (article: Parameters<typeof newV2Line>[0]) => {
-    const line = newV2Line(article);
+    const line = newV2Line(article, profile.saleMode);
     setLineErrors(false);
     patch({ lines: [line, ...draft.lines], openKey: line.key });
     setSearching(false);

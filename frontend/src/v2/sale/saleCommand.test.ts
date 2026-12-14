@@ -16,18 +16,21 @@ const mode = (id: string, name: string, family: PaymentMode["family"]): PaymentM
 });
 
 const line = (changes: Partial<V2Line> = {}): V2Line => ({
-  ...newV2Line({
-    id: WX.id,
-    name: WX.name,
-    sale_mode: "meter",
-    unit_label: "mètre",
-    base_price: 2500,
-    min_price: null,
-    available: "54.9",
-    sells_without_stock: true,
-    piece: { length_m: "5.49", base_price: 13_000, min_price: null },
-    piece_length_m: "5.49",
-  }),
+  ...newV2Line(
+    {
+      id: WX.id,
+      name: WX.name,
+      sale_mode: "meter",
+      unit_label: "mètre",
+      base_price: 2500,
+      min_price: null,
+      available: "54.9",
+      sells_without_stock: true,
+      piece: { length_m: "5.49", base_price: 13_000, min_price: null },
+      piece_length_m: "5.49",
+    },
+    "meter",
+  ),
   ...changes,
 });
 

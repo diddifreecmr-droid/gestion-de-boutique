@@ -1,8 +1,15 @@
 import type { CatalogArticle } from "../../core/gateways/catalogContract";
-import { meterStock } from "../../features/sales/draft";
+import { meterStock, unitStock } from "../../features/sales/draft";
 import { statusOf, usePieceWords } from "../../features/sales/saleStock";
 import { StockStatusBadge } from "../../features/sales/StockStatusBadge";
 import { stockText } from "../../features/sales/textile";
+import { piecesAmount } from "../profile/amounts";
+
+/** « 54,9 m (≈ 10 rouleaux) » au mètre, « 105 pièces » à l'unité. */
+function stockAmount(article: CatalogArticle, words: ReturnType<typeof usePieceWords>): string {
+  if (article.sale_mode === "unit") return piecesAmount(String(unitStock(article)));
+  return stockText(meterStock(article), article.piece_length_m, words);
+}
 
 /** Stock sous le nom de l'article : chiffre du lieu (gérant) ou pastille seule (vendeur). */
 export function LineStock({
@@ -22,7 +29,7 @@ export function LineStock({
   }
   return (
     <p className="m-0 text-body text-text-muted">
-      Stock à {locationName} : {stockText(meterStock(article), article.piece_length_m, words)}
+      Stock à {locationName} : {stockAmount(article, words)}
     </p>
   );
 }

@@ -11,11 +11,17 @@ export const PAYMENT_LABELS: Record<PaymentChoice, string> = {
   credit: "Crédit",
 };
 
-/** « 3 m » ou « 2 rouleaux » ; `null` tant que la longueur n'est pas lisible. */
+/** « 3 m », « 2 rouleaux » ou « 3 pièces » ; `null` tant que la longueur n'est pas lisible. */
 export function lineQuantityText(line: V2Line, words: PieceWords): string | null {
-  if (line.mode === "piece") return piecesText(line.quantity, words);
+  if (line.mode !== "meter") return piecesText(line.quantity, words);
   const tenths = lineTenths(line);
   return tenths === null ? null : metersText(tenths);
+}
+
+/** Unité du prix dérivé : « /m », « du rouleau », « /pièce ». */
+function perText(line: V2Line, words: PieceWords): string {
+  if (line.mode === "meter") return "/m";
+  return line.mode === "piece" ? ` ${words.of}` : `/${words.one}`;
 }
 
 export interface LineCalc {
@@ -30,7 +36,7 @@ export function lineCalc(line: V2Line, words: PieceWords): LineCalc {
   if (quantity === null) return { detail: null, total };
   if (line.priceKind === "total") {
     const unit = derivedUnitPrice(line);
-    const per = line.mode === "meter" ? "/m" : ` ${words.of}`;
+    const per = perText(line, words);
     return {
       detail: unit === null ? quantity : `${quantity} · ≈ ${formatMoney(unit)}${per}`,
       total,
@@ -40,9 +46,11 @@ export function lineCalc(line: V2Line, words: PieceWords): LineCalc {
   return { detail: `${quantity} × ${formatMoney(line.unitPrice)}`, total };
 }
 
-/** Sous-ligne d'un article validé (3 ter) : le calcul, ou la quantité seule. */
+/** Sous-ligne d'un article validé (3 ter) : le calcul (ou la quantité seule), puis le « Détail ». */
 export function lineSubtitle(line: V2Line, words: PieceWords): string {
-  return lineCalc(line, words).detail ?? "Quantité à préciser";
+  const calc = lineCalc(line, words).detail ?? "Quantité à préciser";
+  const note = line.note.trim();
+  return note === "" ? calc : `${calc} · ${note}`;
 }
 
 /** « 1 article · Espèces », « 2 articles · Crédit ». */

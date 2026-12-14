@@ -4,7 +4,7 @@ import type { CatalogArticle } from "../../core/gateways/catalogContract";
 import { useGateways } from "../../core/gateways/gateways";
 import { SEARCH_LIMIT } from "../../features/sales/ArticlePicker";
 import { articleTitle } from "../../features/sales/articleTitle";
-import { meterStock } from "../../features/sales/draft";
+import { meterStock, unitStock } from "../../features/sales/draft";
 import { statusOf } from "../../features/sales/saleStock";
 import { StockStatusBadge } from "../../features/sales/StockStatusBadge";
 import { metersText } from "../../features/sales/textile";
@@ -19,6 +19,7 @@ import {
   Skeleton,
 } from "../../shared/ui";
 import { useFocusTrap } from "../../shared/ui/useFocusTrap";
+import { piecesAmount } from "../profile/amounts";
 import { SectionHeader } from "../ui/SectionHeader";
 import { foundCount, noMatch } from "./saleText";
 
@@ -44,13 +45,18 @@ function useDebounced(value: string, delay: number): string {
   return settled;
 }
 
-/** Stock du lieu (gérant : « Stock à Boutique : 54,9 m ») ; sans chiffre, la pastille seule. */
+/**
+ * Stock du lieu (gérant : « Stock à Boutique : 54,9 m », « … : 105 pièces » à l'unité) ; sans
+ * chiffre, la pastille seule.
+ */
 function stockOf(article: CatalogArticle, locationName: string) {
   if (article.available === null) {
     return { badge: <StockStatusBadge status={statusOf(article, true)} /> };
   }
-  const stock = meterStock(article);
-  const subtitle = `Stock à ${locationName} : ${metersText(stock)}`;
+  const unit = article.sale_mode === "unit";
+  const stock = unit ? unitStock(article) : meterStock(article);
+  const amount = unit ? piecesAmount(String(stock)) : metersText(stock);
+  const subtitle = `Stock à ${locationName} : ${amount}`;
   return stock > 0 ? { subtitle } : { subtitle, badge: <StockStatusBadge status="out" /> };
 }
 

@@ -1,11 +1,12 @@
 /**
  * Brouillon de la Nouvelle vente v2 (docs/parcours/nouvelle-vente.md). Les lignes reprennent
  * `LineDraft` de la v1 (longueur, pièces, prix de l'unité) et ajoutent le **prix saisi en total
- * de ligne** (étape 3 bis, `line_total` exact). Une seule carte ouverte à la fois (`openKey`).
+ * de ligne** (étape 3 bis, `line_total` exact) et le **« Détail »** libre (Prêt-à-porter,
+ * pret-a-porter.md). Une seule carte ouverte à la fois (`openKey`).
  */
 import { uuidV7 } from "../../core/api/uuidv7";
 import type { CatalogArticle } from "../../core/gateways/catalogContract";
-import type { CustomerSummary } from "../../core/gateways/salesContract";
+import type { CustomerSummary, SaleMode } from "../../core/gateways/salesContract";
 import { linePriceOf } from "../../core/gateways/salesContract";
 import { newLine, pricesOf, withMode, type LineDraft } from "../../features/sales/draft";
 import { lineTenths, lineTotal } from "../../features/sales/lineQuantity";
@@ -15,11 +16,18 @@ import { LENGTH_EMPTY, parseLength, tenthsValue } from "../../features/sales/tex
 export type PriceKind = "unit" | "total";
 
 export interface V2Line extends LineDraft {
-  mode: "meter" | "piece";
+  /** Au mètre ou au rouleau (Textile), à l'unité (Prêt-à-porter : pièces). */
+  mode: SaleMode;
   priceKind: PriceKind;
   /** Total de ligne tapé (« Prix total »), gardé tel quel. */
   total: number | null;
+  /** « Détail » libre (« 2 M, 1 L ») ; vide : aucun. Sans effet sur le stock. */
+  note: string;
 }
+
+/** Longueur du « Détail » admise par le serveur (`lines[].note`). */
+export const NOTE_MAX_LENGTH = 120;
+export const NOTE_TOO_LONG = `Le détail ne doit pas dépasser ${String(NOTE_MAX_LENGTH)} caractères`;
 
 /** Trois choix de paiement (étape 5) ; les modes réels sont résolus à l'envoi. */
 export type PaymentChoice = "cash" | "mobile_money" | "credit";
@@ -68,12 +76,17 @@ export function newV2Draft(): V2SaleDraft {
   };
 }
 
-/** Nouvelle ligne au mètre, prix de base pré-rempli (étape 3) ; un article à l'unité est refusé. */
-export function newV2Line(article: CatalogArticle): V2Line {
-  if (article.sale_mode !== "meter") {
-    throw new Error(`« ${article.name} » ne se vend pas au mètre : hors de la vente Textile`);
+/**
+ * Nouvelle ligne dans le mode de vente du profil (au mètre en Textile, à la pièce en
+ * Prêt-à-porter), prix de base pré-rempli (étape 3) ; un article d'un autre mode est refusé.
+ */
+export function newV2Line(article: CatalogArticle, saleMode: SaleMode): V2Line {
+  if (article.sale_mode !== saleMode) {
+    throw new Error(
+      `« ${article.name} » se vend en mode « ${article.sale_mode} », pas « ${saleMode} » : hors de cette vente`,
+    );
   }
-  return { ...newLine(article), mode: "meter", priceKind: "unit", total: null };
+  return { ...newLine(article), mode: saleMode, priceKind: "unit", total: null, note: "" };
 }
 
 /** Bascule « Au mètre / Au rouleau » : prix de base de l'unité choisie, total à retaper. */
@@ -82,9 +95,9 @@ export function withV2Mode(line: V2Line, mode: "meter" | "piece"): V2Line {
   return { ...line, ...withMode(line, mode), mode, total: null };
 }
 
-/** Quantité envoyée (« 2.5 » au mètre, « 2 » en rouleaux) ; `null` tant qu'elle n'est pas lisible. */
+/** Quantité envoyée (« 2.5 » au mètre, « 2 » en rouleaux ou pièces) ; `null` si illisible. */
 export function quantityOf(line: V2Line): string | null {
-  if (line.mode === "piece") return String(line.quantity);
+  if (line.mode !== "meter") return String(line.quantity);
   const tenths = lineTenths(line);
   return tenths === null ? null : tenthsValue(tenths);
 }
@@ -105,6 +118,7 @@ export function derivedUnitPrice(line: V2Line): number | null {
 export interface LineIssues {
   length?: string;
   price?: string;
+  note?: string;
 }
 
 export const PRICE_EMPTY = "Indiquez le prix";
@@ -120,6 +134,7 @@ export function lineIssues(line: V2Line): LineIssues {
   const price = line.priceKind === "total" ? line.total : line.unitPrice;
   if (price === null) issues.price = PRICE_EMPTY;
   else if (price < 1) issues.price = PRICE_POSITIVE;
+  if (line.note.trim().length > NOTE_MAX_LENGTH) issues.note = NOTE_TOO_LONG;
   return issues;
 }
 

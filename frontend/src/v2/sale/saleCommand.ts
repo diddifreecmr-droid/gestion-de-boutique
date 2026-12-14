@@ -55,7 +55,14 @@ function orNull(text: string): string | null {
 function lineInput(line: V2Line): SaleLineInput {
   const quantity = quantityOf(line);
   if (quantity === null) throw new Error("saleCommand : longueur illisible (contrôle sauté ?)");
-  const base = { article_id: line.article.id, sale_mode: line.mode, quantity, details: [] };
+  const note = orNull(line.note);
+  const base = {
+    article_id: line.article.id,
+    sale_mode: line.mode,
+    quantity,
+    details: [],
+    ...(note === null ? {} : { note }),
+  };
   if (line.priceKind === "total") {
     if (line.total === null) throw new Error("saleCommand : total vide (contrôle sauté ?)");
     return { ...base, line_total: line.total };
@@ -85,7 +92,8 @@ function customerInput(draft: V2SaleDraft): SaleCustomerInput | null {
   }
   const trimmed = name.trim();
   if (trimmed === "") {
-    if (draft.payment === "credit") throw new Error("saleCommand : crédit sans client (contrôle sauté ?)");
+    if (draft.payment === "credit")
+      throw new Error("saleCommand : crédit sans client (contrôle sauté ?)");
     return null;
   }
   return { id: null, name: trimmed, phone, kind: "individual" };

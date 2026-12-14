@@ -28,7 +28,7 @@ const IMMERSIVE: readonly string[] = [
   V2_SEGMENTS.stockInventory,
 ];
 
-export function unsupportedMessage(profileLabel: string): string {
+function unsupportedMessage(profileLabel: string): string {
   return `Cette boutique utilise le profil « ${profileLabel} ». L'interface v2 est réservée aux boutiques Textile et Prêt-à-porter de cette application.`;
 }
 
