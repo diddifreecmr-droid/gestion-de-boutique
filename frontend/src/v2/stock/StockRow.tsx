@@ -40,7 +40,10 @@ function QuantityBadge({ line, quantity }: { line: StockLine; quantity: string }
 function detailFacts(line: StockLine, words: PieceWords, owner: boolean): Fact[] {
   const total = quantityText(line.total, line.unit);
   const facts: Fact[] = [
-    { label: "Stock", value: line.rolls === null ? total : `${stockQuantity(line, words)} (${total})` },
+    {
+      label: "Stock",
+      value: line.rolls === null ? total : `${stockQuantity(line, words)} (${total})`,
+    },
   ];
   const rollLength = rollLengthOf(line);
   if (rollLength !== null) {

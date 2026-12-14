@@ -43,7 +43,11 @@ export function WatchSection({ lines, owner, shopId }: SectionProps) {
   );
 }
 
-function Rows({ items, owner, shopId }: { items: readonly FabricLine[] } & Omit<SectionProps, "lines">) {
+function Rows({
+  items,
+  owner,
+  shopId,
+}: { items: readonly FabricLine[] } & Omit<SectionProps, "lines">) {
   return items.map((item) => (
     <StockRow
       key={item.line.articleId}

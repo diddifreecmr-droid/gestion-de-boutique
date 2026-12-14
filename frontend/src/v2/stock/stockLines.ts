@@ -44,10 +44,7 @@ export type StockFilter = "all" | "low" | "out";
 
 /** Comparaison sans casse ni accents (« popline » trouve « Popline lourd — Bleu ciel »). */
 function fold(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLocaleLowerCase("fr");
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("fr");
 }
 
 export function matchesSearch(line: StockLine, query: string): boolean {

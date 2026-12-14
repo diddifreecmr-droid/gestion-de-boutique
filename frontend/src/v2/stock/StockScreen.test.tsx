@@ -77,15 +77,17 @@ describe("écran Stock v2 du gérant (parcours Stock, Figma S0 / S0 ter)", () =>
     await watchList();
     await user.type(main().getByLabelText(SEARCH_LABEL), "kaki");
     expect(screen.queryByRole("list", { name: WATCH_TITLE })).toBeNull();
-    expect(main().getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-      "Popline lourd",
-    ]);
+    expect(
+      main()
+        .getAllByRole("heading", { level: 2 })
+        .map((h) => h.textContent),
+    ).toEqual(["Popline lourd"]);
     expect(main().getByText("1 couleur", { selector: "span" })).toBeVisible();
     await user.clear(main().getByLabelText(SEARCH_LABEL));
     await user.click(main().getByRole("radio", { name: "Rupture" }));
-    expect(rowTexts(screen.getByRole("list", { name: "Couleurs du tissu Popline lourd" }))).toEqual([
-      "Bleu cielRupture",
-    ]);
+    expect(rowTexts(screen.getByRole("list", { name: "Couleurs du tissu Popline lourd" }))).toEqual(
+      ["Bleu cielRupture"],
+    );
     await user.click(main().getByRole("radio", { name: "Tous" }));
     await user.type(main().getByLabelText(SEARCH_LABEL), "velours");
     expect(main().getByText(noMatch("velours"))).toBeVisible();

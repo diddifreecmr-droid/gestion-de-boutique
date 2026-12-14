@@ -91,7 +91,11 @@ export function fabricColor(fabric: string, color: string): ArticleResponse {
  * Écran Stock v2 (ou un de ses enfants, `path`) d'une boutique Textile ; la matrice du rôle
  * est servie sauf si `extra` remplace la route.
  */
-export function openV2Stock(role: ShopRole, extra: Record<string, Reply | Reply[]> = {}, path = V2_STOCK) {
+export function openV2Stock(
+  role: ShopRole,
+  extra: Record<string, Reply | Reply[]> = {},
+  path = V2_STOCK,
+) {
   const routes = apparelShop("textile", role);
   Object.assign(routes, { [STOCK]: json(200, matrix(role)) }, extra);
   return renderApp(path, routes);
