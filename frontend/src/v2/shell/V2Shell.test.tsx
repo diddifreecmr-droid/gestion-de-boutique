@@ -41,7 +41,8 @@ describe("coquille v2 — en-tête et barre du bas (Figma 02 Accueil)", () => {
     const { user, router } = openTextile("seller");
     await user.click(await screen.findByRole("link", { name: "Créances" }));
     expect(router.state.location.pathname).toBe(`/v2/s/${SHOP_A}/creances`);
-    expect(screen.getByRole("heading", { name: "Créances" })).toBeVisible();
+    // Vendeur : l'onglet Créances est le formulaire de versement (parcours Créances, V0).
+    expect(await screen.findByRole("heading", { name: "Enregistrer un versement" })).toBeVisible();
     expect(nav().getByRole("link", { name: "Créances" })).toHaveAttribute("aria-current", "page");
     expect(nav().getByRole("link", { name: "Accueil" })).not.toHaveAttribute("aria-current");
     await router.navigate(`/v2/s/${SHOP_A}/vente/nouvelle`);
