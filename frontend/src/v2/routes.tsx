@@ -14,13 +14,15 @@ import { V2StockInventoryPage } from "./stock/V2StockInventoryPage";
 import { V2StockPage } from "./stock/V2StockPage";
 import { V2Shell } from "./shell/V2Shell";
 import { V2_ROOT, V2_SEGMENTS } from "./shell/v2Paths";
+import { v2ProfileOf } from "./profile/v2Profile";
 
 /**
- * Routes de l'interface Textile v2 (à placer sous `RequireSession`). Servies seulement au build
- * textile, ou en mode générique (dev, tests) ; jamais dans les builds motos et prêt-à-porter.
+ * Routes de l'interface v2 (à placer sous `RequireSession`), à côté de la v1. Servies aux builds
+ * des profils v2 (textile, prêt-à-porter) et en mode générique (dev, tests) ; jamais au build
+ * motos.
  */
 export function v2RoutesFor(appProfile: AppProfileDefinition | null): RouteObject[] {
-  if (appProfile !== null && appProfile.code !== "textile") return [];
+  if (appProfile !== null && v2ProfileOf(appProfile.code) === null) return [];
   return [
     {
       path: V2_ROOT,

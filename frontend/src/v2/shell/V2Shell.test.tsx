@@ -102,17 +102,21 @@ describe("coquille v2 — tableau de bord réservé au gérant", () => {
   });
 });
 
-describe("coquille v2 — boutiques refusées", () => {
-  it("boutique Prêt-à-porter : écran d'erreur clair, pas de barre du bas", async () => {
-    renderApp(`/v2/s/${SHOP_A}`, apparelShop("apparel", "owner"));
-    expect(
-      await screen.findByRole("heading", { name: "Boutique non prise en charge" }),
-    ).toBeVisible();
-    expect(screen.getByText(/réservée aux boutiques Textile/)).toBeVisible();
-    expect(screen.queryByRole("navigation", { name: "Navigation principale" })).toBeNull();
+describe("coquille v2 — profils", () => {
+  it("boutique Prêt-à-porter : ouverte en violet, barre du bas ; Textile en terre", async () => {
+    const apparel = renderApp(`/v2/s/${SHOP_A}`, apparelShop("apparel", "owner"));
+    expect(await screen.findByRole("heading", { name: "Accueil" })).toBeVisible();
+    expect(screen.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+    expect(document.documentElement.dataset["appProfile"]).toBe("apparel");
+    apparel.unmount();
+    renderApp(`/v2/s/${SHOP_A}`, apparelShop("textile", "owner"));
+    expect(await screen.findByRole("heading", { name: "Accueil" })).toBeVisible();
+    expect(document.documentElement.dataset["appProfile"]).toBe("textile");
   });
+});
 
-  it("boutique Motos (profil par défaut) : même refus", async () => {
+describe("coquille v2 — boutiques refusées", () => {
+  it("boutique Motos (profil par défaut) : écran d'erreur clair, pas de barre du bas", async () => {
     renderApp(`/v2/s/${SHOP_A}`, {
       [ROUTES.refresh]: json(200, tokenBody("t1")),
       [ROUTES.me]: json(200, meBody()),
@@ -120,6 +124,8 @@ describe("coquille v2 — boutiques refusées", () => {
     expect(
       await screen.findByRole("heading", { name: "Boutique non prise en charge" }),
     ).toBeVisible();
+    expect(screen.getByText(/réservée aux boutiques Textile et Prêt-à-porter/)).toBeVisible();
+    expect(screen.queryByRole("navigation", { name: "Navigation principale" })).toBeNull();
   });
 
   it("boutique dont on n'est pas membre : « Page introuvable »", async () => {

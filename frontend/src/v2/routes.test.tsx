@@ -31,7 +31,11 @@ describe("routes v2 selon le profil du build", () => {
     expect(childPaths(APP_PROFILES.textile)).toEqual(EXPECTED);
   });
 
-  it.each(["motos", "apparel"] as const)("build %s : aucune route v2", (code) => {
-    expect(v2RoutesFor(APP_PROFILES[code])).toEqual([]);
+  it("build prêt-à-porter : routes v2 présentes (mêmes écrans, à côté de la v1)", () => {
+    expect(childPaths(APP_PROFILES.apparel)).toEqual(EXPECTED);
+  });
+
+  it("build motos : aucune route v2", () => {
+    expect(v2RoutesFor(APP_PROFILES.motos)).toEqual([]);
   });
 });
