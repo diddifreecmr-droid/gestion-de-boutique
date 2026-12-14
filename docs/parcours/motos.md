@@ -4,7 +4,9 @@ Décidé avec le client le 2026-12-14. Les Motos **réutilisent l'interface v2 T
 document ne décrit que ce qui diffère. Tout écran non cité ici est identique à son parcours
 Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bord.md`, `plus.md`).
 
-> Statut : **décidé et dessiné, pas encore codé.** Maquettes : page Figma « Écrans — Motos »
+> Statut : **codé (M2, M3 du plan `docs/specs/textile-v2-plan.md`), à côté de la v1** — l'app
+> Motos (`npm run dev:motos`) sert la v2 sur `/v2/s/:shopId`, la v1 reste inchangée ; les
+> déplacements (M4) restent à faire. Maquettes : page Figma « Écrans — Motos »
 > (nœud `83:4932`, mode de thème « Motos ») : cadres **Parcours — Nouvelle vente (Motos)**
 > `83:4933`, **Parcours — Stock (Motos)** `83:5400` et **Parcours — Ventes (Motos)** `89:2663`
 > (liste, recherche par châssis, détail d'une vente), copies des parcours Textile avec les écarts
