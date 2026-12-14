@@ -25,7 +25,8 @@ boutique ; Garoua-Boulaï et Ngaoundéré, entrepôts). Reprend l'idée du cahie
 
 ## Accès
 
-- Gérant : « Plus » → **Déplacements**.
+- Gérant : « Plus » → **Déplacements** : la liste, avec le bouton **« Nouveau déplacement »**
+  (libellés explicites : jamais « Nouveau » seul).
 - Comptable : entrée **« Déplacements »** de son menu.
 - **Pas de bouton sur l'écran Stock** (décision client du 2026-12-14 : le Stock est déjà assez
   chargé ; les déplacements se lancent depuis « Plus »).
