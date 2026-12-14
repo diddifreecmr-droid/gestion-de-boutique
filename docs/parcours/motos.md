@@ -53,7 +53,9 @@ Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bor
 - **Ajouter un article** : marque, modèle, cylindrée (facultatif), prix de vente, coût
   (facultatif). Pas de catégorie. Pas de pastille ni de longueur.
 - **Arrivage** : même écran que Textile (coûts répartis, crédit fournisseur), lignes en nombre
-  de motos par modèle ; reçu à Garoua (lieu de réception actuel).
+  de motos par modèle ; **lieu de réception au choix** : Garoua par défaut, ou Garoua-Boulaï,
+  ou Ngaoundéré.
+- **Déplacements entre lieux** : voir `docs/parcours/deplacements.md`.
 - **Inventaire** : comptage en motos, même parcours que Textile.
 
 ## Rôles hors v2
