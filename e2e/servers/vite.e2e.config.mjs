@@ -22,8 +22,14 @@ function requiredPort(name) {
 const frontendPort = requiredPort("E2E_FRONTEND_PORT");
 const backendPort = requiredPort("E2E_BACKEND_PORT");
 
-export default {
-  ...frontendConfig,
+if (typeof frontendConfig !== "function") {
+  throw new Error("frontend/vite.config.ts : fonction defineConfig(({ mode }) => …) attendue");
+}
+
+// La configuration du frontend dépend du mode (`--mode textile`) : on l'appelle avec le même
+// environnement que Vite, puis on remplace seulement `server`.
+export default (env) => ({
+  ...frontendConfig(env),
   root: fileURLToPath(new URL("../../frontend/", import.meta.url)),
   // Cache de pré-bundling séparé : ne touche pas celui du serveur de développement.
   cacheDir: fileURLToPath(new URL("../node_modules/.vite-e2e/", import.meta.url)),
@@ -34,4 +40,4 @@ export default {
     strictPort: true,
     proxy: { "/api": `http://127.0.0.1:${String(backendPort)}` },
   },
-};
+});

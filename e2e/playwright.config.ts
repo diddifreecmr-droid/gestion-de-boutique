@@ -17,6 +17,7 @@ import {
   FRONTEND_PORT,
   FRONTEND_URL,
   MOBILE_ONLY,
+  SEED_FILE,
   UV_BIN,
 } from "./support/env";
 
@@ -68,7 +69,8 @@ export default defineConfig({
   webServer: [
     {
       name: "backend",
-      command: `"${UV_BIN}" run --frozen uvicorn app.bootstrap.container:build_app --factory --host 127.0.0.1 --port ${String(BACKEND_PORT)} --log-level warning`,
+      // Amorçage dans le processus (mémoire) : servers/seeded_backend.py, comptes écrits dans SEED_FILE.
+      command: `"${UV_BIN}" run --frozen python ../e2e/servers/seeded_backend.py --port ${String(BACKEND_PORT)} --seed-file "${SEED_FILE}"`,
       cwd: "../backend",
       url: `${BACKEND_URL}${API_PREFIX}/health`,
       reuseExistingServer: false,
@@ -84,11 +86,14 @@ export default defineConfig({
         AUTH_RATE_LIMIT_ENABLED: "false",
         LOG_LEVEL: "WARNING",
         PYTHONUTF8: "1",
+        PYTHONPATH: ".",
       },
     },
     {
       name: "frontend",
-      command: "node node_modules/vite/bin/vite.js --config ../e2e/servers/vite.e2e.config.mjs",
+      // Mode « textile » (npm run dev:textile) : l'interface v2 est celle de l'app Textile.
+      command:
+        "node node_modules/vite/bin/vite.js --mode textile --config ../e2e/servers/vite.e2e.config.mjs",
       cwd: "../frontend",
       url: `${FRONTEND_URL}/connexion`,
       reuseExistingServer: false,

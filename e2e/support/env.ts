@@ -1,3 +1,6 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 /**
  * Réglages de l'environnement E2E, lus une fois et validés (fail-fast).
  *
@@ -34,3 +37,9 @@ export const BACKEND_URL = `http://127.0.0.1:${String(BACKEND_PORT)}`;
 
 /** Mot d'étiquette : tests propres au téléphone, exclus du projet ordinateur. */
 export const MOBILE_ONLY = "@mobile-only";
+
+/**
+ * Comptes amorcés par servers/seeded_backend.py (JSON, codes aléatoires du lancement). Hors
+ * dépôt (dossier temporaire du système) et hors `test-results/` que Playwright vide.
+ */
+export const SEED_FILE = join(tmpdir(), `gestion-boutique-e2e-seed-${String(BACKEND_PORT)}.json`);
