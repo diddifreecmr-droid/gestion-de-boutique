@@ -18,6 +18,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 | B8 | Dépense sans catégorie (« Divers ») | T16 | fait (42ff076) |
 | B9 | Tableau de bord : par vendeur, tissus les plus vendus | T15 | fait (514f9e6) |
 | B10 | Stock lisible par le vendeur en profil Textile (quantités sans coûts) : lever `OWNER_ONLY_STOCK` pour `STOCK_READ` seulement, décision parcours 2026-12-12 | T7 | fait (b6ffc51) |
+| B11 | Téléphone du client facultatif (client créé avec une vente à crédit ou une dette ajoutée) : domaine, résolveur (fusion par téléphone seulement s'il est donné), migration 0028 (`phone` nullable, `released`), réponses `phone: null`, reçus et fiche sans « Appeler » ; import Excel : téléphone toujours obligatoire | T4, T13 | fait (ca14264, 0d429d9, 989bd1a, 7c2014b) |
 
 ## Frontend (@frontend), dans `frontend/src/v2/`
 
