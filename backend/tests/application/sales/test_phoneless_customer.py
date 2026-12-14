@@ -47,3 +47,18 @@ def test_known_phone_reuses_and_missing_name_is_refused() -> None:
     with pytest.raises(ValidationFailed) as refused:
         _credit(world, seller, article, CustomerInput(phone="690000001"))
     assert refused.value.details == {"field": "customer"}
+
+
+def test_cash_sale_accepts_an_optional_customer() -> None:
+    """Nouvelle vente § 5 : le nom du client est facultatif au comptant / Mobile Money."""
+    world, owner, seller, article = _world()
+    line = world.line(article, 300_000)
+    named, _ = world.record(seller, line, customer=CustomerInput(name="Awa"))
+    called, _ = world.record(seller, line, customer=CustomerInput(name="Moussa", phone="690000002"))
+    anonymous, _ = world.record(seller, line)
+    assert named.sale.content.customer_id is not None
+    assert called.sale.content.customer_id is not None
+    assert anonymous.sale.content.customer_id is None
+    found = {c.details.name: c for c in world.sales.customers.search(owner, "")}
+    assert found["Awa"].details.phone is None
+    assert found["Moussa"].details.phone is not None
