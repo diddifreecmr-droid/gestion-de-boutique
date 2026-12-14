@@ -37,6 +37,8 @@ function Line({ line }: { line: ReceiptLine }) {
           {detailText(detail)}
         </p>
       ))}
+      {/* « Détail » libre de la ligne (Prêt-à-porter : « 2 M, 1 L »). */}
+      {(line.note ?? "") !== "" && <p className="receipt__detail">{line.note}</p>}
       <Row
         label={`${line.quantity_label} × ${formatMoney(line.unit_price)}`}
         value={formatMoney(line.line_total)}

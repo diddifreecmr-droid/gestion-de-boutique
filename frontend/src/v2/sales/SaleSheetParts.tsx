@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { SaleResult } from "../../core/gateways/salesContract";
-import { quantityText } from "../../features/stock/quantities";
+import { amountText } from "../profile/amounts";
 import { formatDate, formatMoney } from "../../shared/format";
 import { SummaryCard } from "../../shared/ui";
 import { modeText } from "../home/homeSales";
@@ -8,7 +8,10 @@ import type { SaleRefsV2 } from "./salesRefs";
 
 export const NO_PAYMENT_YET = "Aucun paiement à la vente.";
 
-/** Articles de la vente : nom, quantité × prix du mètre, total de ligne ; aucun coût (T5). */
+/**
+ * Articles de la vente : nom, quantité × prix de l'unité, « Détail » libre (Prêt-à-porter),
+ * total de ligne ; aucun coût (T5).
+ */
 export function SaleLines({ sale }: { sale: SaleResult }) {
   const id = useId();
   return (
@@ -30,8 +33,11 @@ export function SaleLines({ sale }: { sale: SaleResult }) {
               <strong className="shrink-0 tabular-nums">{formatMoney(line.line_total)}</strong>
             </p>
             <p className="m-0 text-body text-text-muted">
-              {quantityText(line.stock_quantity, line.stock_unit)} × {formatMoney(line.unit_price)}
+              {amountText(line.stock_quantity, line.stock_unit)} × {formatMoney(line.unit_price)}
             </p>
+            {(line.note ?? "") !== "" && (
+              <p className="m-0 text-body text-text-muted">Détail : {line.note}</p>
+            )}
           </li>
         ))}
       </ul>
