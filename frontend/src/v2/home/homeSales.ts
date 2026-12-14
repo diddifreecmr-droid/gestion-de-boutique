@@ -41,7 +41,8 @@ export const UNKNOWN_MODE = "Mode inconnu";
 export const NO_PAYMENT = "Sans paiement";
 export const UNKNOWN_SELLER = "Vendeur inconnu";
 
-function modeText(sale: SaleResult, modes: ReadonlyMap<string, string>): string {
+/** « Espèces », « Crédit », « Espèces + Orange Money » : le vrai nom de chaque mode (décision 2). */
+export function modeText(sale: SaleResult, modes: ReadonlyMap<string, string>): string {
   if (sale.kind === "credit") return CREDIT_MODE;
   if (sale.payments.length === 0) return NO_PAYMENT;
   const names = sale.payments.map((payment) => modes.get(payment.mode_id) ?? UNKNOWN_MODE);

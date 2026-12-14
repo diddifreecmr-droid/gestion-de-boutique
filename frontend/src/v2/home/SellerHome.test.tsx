@@ -67,6 +67,8 @@ describe("accueil v2 du vendeur (parcours Accueil, Figma A0)", () => {
     await user.click(await screen.findByRole("button", { name: "Tout voir" }));
     expect(router.state.location.pathname).toBe(`${V2_HOME}/ventes`);
     await router.navigate(V2_HOME);
+    // L'écran Ventes a aussi « Nouvelle vente » : attendre l'accueil avant de cliquer.
+    await recent();
     await user.click(await screen.findByRole("button", { name: "Nouvelle vente" }));
     expect(router.state.location.pathname).toBe(`${V2_HOME}/vente/nouvelle`);
   });
