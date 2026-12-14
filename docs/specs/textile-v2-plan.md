@@ -64,3 +64,4 @@ suite complète `uv run pytest` verte à chaque tâche.
 |---|---|---|
 | L1 | Libellés explicites partout (verbe + objet : « Toutes les ventes », « Imprimer le reçu », « Abandonner la vente »…) sur les écrans Textile et Prêt-à-porter, Figma et code. Décision client du 2026-12-14 : ce qui est déjà fait reste tel quel jusqu'à la livraison | à faire |
 | L2 | Hors connexion partielle : une réussite d'une autre requête remet l'état « en ligne » et relit encore une fois le bloc en échec (quelques lectures de trop, plus de boucle depuis `a6d286e`). Fonder le retour en ligne sur une vraie reconnexion | à faire |
+| L3 | Deux connexions simultanées au même compte : la 2ᵉ reçoit 409 `VERSION_CONFLICT` (« L'élément a été modifié entre-temps »), `backend/app/application/identity/use_cases/login.py:98-100`. Trouvé par l'E2E (`login-concurrency.spec.ts`, en `test.fail`) ; les tests se connectent un par un en attendant | à faire |
