@@ -54,7 +54,9 @@ def test_released_is_copied_phone_becomes_optional_and_downgrade_guards(tmp_path
         states = (_released(connection, active), _released(connection, withdrawn))
         inspector = sa.inspect(connection)
         phone = {c["name"]: c for c in inspector.get_columns("customer")}["phone"]
-        uniques = {u["name"]: u["column_names"] for u in inspector.get_unique_constraints("customer")}
+        uniques = {
+            u["name"]: u["column_names"] for u in inspector.get_unique_constraints("customer")
+        }
         phoneless = _customer(connection, None, None)
     assert states == (False, True)
     assert phone["nullable"] is True

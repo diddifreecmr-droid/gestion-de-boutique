@@ -4,8 +4,8 @@ réservations de châssis, signalements, impressions de reçus.
 - `customer` : téléphone E.164 **facultatif** (migration 0028, B11), unique par boutique
   s'il est présent (`customer_phone`, sur `phone_key` : copie du téléphone, `NULL` sans numéro
   ou une fois le client désactivé par l'annulation de son import — QC-6, migration 0020 ;
-  `released` dit lequel des deux, migration 0028) ; `search_key` (nom plié + chiffres du téléphone) et `sort_key` calculés par
-  le domaine (recherche portable).
+  `released` dit lequel des deux, migration 0028) ; `search_key` (nom plié + chiffres du
+  téléphone) et `sort_key` calculés par le domaine (recherche portable).
 - `sale` : numéro unique (`sale_number`) ; totaux recopiés pour les rapports (la vérité reste
   les lignes et les paiements) ; `sold_at` = instant de la vente (ordre des listes).
 - `sale_line`, `sold_detail`, `sale_payment` : enfants **réécrits** avec la vente (verrou

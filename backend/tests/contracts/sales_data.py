@@ -25,9 +25,7 @@ SELLER = Performer(UserId.new(), "seller", DEVICE)
 ARTICLE = ArticleId.new()
 
 
-def customer(
-    shop_id: ShopId, phone: str | None = "690000000", name: str = "Moussa A."
-) -> Customer:
+def customer(shop_id: ShopId, phone: str | None = "690000000", name: str = "Moussa A.") -> Customer:
     details = CustomerDetails(
         name=name,
         phone=None if phone is None else PhoneNumber.parse(phone),

@@ -38,9 +38,11 @@ def upgrade() -> None:
 
 
 def _require_every_phone() -> None:
-    missing = op.get_bind().execute(
-        sa.text("SELECT COUNT(*) FROM customer WHERE phone IS NULL")
-    ).scalar_one()
+    missing = (
+        op.get_bind()
+        .execute(sa.text("SELECT COUNT(*) FROM customer WHERE phone IS NULL"))
+        .scalar_one()
+    )
     if missing:
         msg = (
             f"Retour arrière de 0028 impossible : {missing} client(s) sans numéro ;"
