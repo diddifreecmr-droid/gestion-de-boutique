@@ -4,7 +4,11 @@ Décidé avec le client le 2026-12-12. Le Prêt-à-porter **réutilise l'interfa
 document ne décrit que ce qui diffère. Tout écran non cité ici est identique à son parcours
 Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bord.md`, `plus.md`).
 
-> Statut : **décidé et dessiné, pas encore codé.** Maquettes : page Figma « Écrans — Prêt-à-porter »
+> Statut : **codé (2026-12-14)**, à côté de la v1 : v2 sur `/v2/s/:shopId` de l'app Prêt-à-porter
+> (`npm run dev:apparel`), paramétrée par `frontend/src/v2/profile/` ; « Détail » = `lines[].note`
+> (120 caractères, migration 0029). Écarts : la référence nomme la déclinaison (« Chemise homme —
+> Gris », rangée sous « Chemise homme ») et le formulaire suit Figma (alerte stock bas, pas de
+> coût : le coût vient des arrivages). Maquettes : page Figma « Écrans — Prêt-à-porter »
 > (nœud `72:4932`, mode de thème « Prêt-à-porter ») : cadres **Parcours — Nouvelle vente
 > (Prêt-à-porter)** `72:4933` et **Parcours — Stock (Prêt-à-porter)** `72:5400`, copies des
 > parcours Textile avec les écarts ci-dessous ; les autres écrans sont identiques à Textile. Code après validation de la v2 Textile, en

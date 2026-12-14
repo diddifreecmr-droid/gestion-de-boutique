@@ -47,8 +47,8 @@ suite complète `uv run pytest` verte à chaque tâche.
 | # | Tâche | Parcours | État |
 |---|---|---|---|
 | P1 | Page Figma « Écrans — Prêt-à-porter » : Nouvelle vente, Stock, Arrivage en violet | pret-a-porter | fait (Figma `72:4932`) |
-| P2 | v2 paramétrable par profil (`textile \| apparel`) : thème, vocabulaire, unité de quantité | pret-a-porter | à faire (après Q2) |
-| P3 | Champ « Détail » de ligne (serveur si absent + v2) | pret-a-porter | à faire |
+| P2 | v2 paramétrable par profil (`textile \| apparel`) : thème, vocabulaire, unité de quantité | pret-a-porter | fait (2838652, ef62c8d, 9c60088, 2a5482a, 92c6eb2, ff7b4fb ; config `src/v2/profile/` ; `npm run dev:apparel` sert la v2 sur `/v2` ; E2E 2c99ada) |
+| P3 | Champ « Détail » de ligne (serveur si absent + v2) | pret-a-porter | fait (2c5441a : `lines[].note`, migration 0029 ; 9c60088, 02184b2 : carte, ligne repliée, reçu, fiche) |
 
 ## Motos (après validation de la v2 Textile)
 
