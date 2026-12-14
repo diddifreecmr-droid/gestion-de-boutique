@@ -1,0 +1,59 @@
+# Parcours — Motos (écarts par rapport à Textile)
+
+Décidé avec le client le 2026-12-14. Les Motos **réutilisent l'interface v2 Textile** ; ce
+document ne décrit que ce qui diffère. Tout écran non cité ici est identique à son parcours
+Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bord.md`, `plus.md`).
+
+> Statut : **décidé, maquettes en cours, pas encore codé.** Maquettes : page Figma
+> « Écrans — Motos » (mode de thème « Motos »). Code après validation de la v2 Textile, en
+> rendant la v2 paramétrable par profil (`textile | apparel | motos`), sans duplication.
+
+## Principes
+
+- **Mêmes écrans v2** que Textile pour le gérant et le vendeur : Accueil, Nouvelle vente,
+  Ventes, Stock, Créances, Tableau de bord, Plus.
+- **Couleurs** : bleu Motos (`#0B5D7A`, déjà la couleur par défaut de `tokens.css`), même
+  typographie, mêmes composants.
+- **Un article = marque + modèle** (+ cylindrée et catégorie facultatives), règle déjà codée.
+- **On vend à l'unité : une moto par ligne de vente.**
+
+## Nouvelle vente (écart)
+
+- La recherche en fenêtre affiche les modèles avec le **nombre de motos en stock à Garoua**.
+  **Pas de vente sans stock** (règle actuelle gardée) : un modèle à 0 est marqué « Rupture » et
+  ne peut pas être ajouté.
+- Carte d'une moto : **couleur** (choix), **numéro de châssis** (facultatif ; s'il est saisi,
+  il doit être unique), **numéro de moteur** (facultatif), **prix total** de la ligne.
+- **Prix libre, comme Textile** : le prix de base est proposé, le vendeur le modifie. Plus de
+  prix minimum ni de demande de prix au gérant dans la v2 Motos.
+- Quantité : toujours 1 par ligne ; vendre deux motos du même modèle = deux lignes (chacune
+  son châssis).
+- Tout le reste est identique : carte en haut, une seule carte ouverte, Espèces / Mobile Money
+  / Crédit, client créé à la volée, acompte.
+
+## Ventes, détail d'une vente (écart)
+
+- La ligne repliée et le reçu montrent **couleur et châssis** (« Châssis non saisi » sinon).
+- Recherche par numéro de châssis dans la liste des ventes du gérant.
+
+## Stock (écart)
+
+- Quantités **en motos** ; « À surveiller » en haut ; vendeur sans boutons, coûts ni filtre.
+- **Trois lieux** gardés (Garoua-Boulaï, Ngaoundéré : entrepôts ; Garoua : boutique). La liste
+  montre le stock de Garoua et le total ; la fiche d'un modèle détaille par lieu.
+- **Ajouter un article** : marque, modèle, cylindrée (facultatif), catégorie, prix de vente,
+  coût (facultatif). Pas de pastille ni de longueur.
+- **Arrivage** : même écran que Textile (coûts répartis, crédit fournisseur), lignes en nombre
+  de motos par modèle ; reçu à Garoua (lieu de réception actuel).
+- **Inventaire** : comptage en motos, même parcours que Textile.
+
+## Rôles hors v2
+
+- **Comptable** (achats, stock, déplacements entre lieux, dépenses) : écrans actuels gardés,
+  seulement restylés.
+- **Chauffeur / camions** : module à venir, hors de ce chantier.
+
+## Écarts serveur à prévoir (au codage)
+
+- Châssis facultatif à la vente pour les Motos v2 (unique s'il est saisi).
+- Prix total libre pour les Motos v2 : pas de contrôle de prix minimum ni de demande de prix.
