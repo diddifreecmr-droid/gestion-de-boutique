@@ -24,10 +24,15 @@ export interface V2Line extends LineDraft {
 /** Trois choix de paiement (étape 5) ; les modes réels sont résolus à l'envoi. */
 export type PaymentChoice = "cash" | "mobile_money" | "credit";
 
-export interface CreditCustomer {
+/** Le numéro du client se saisit en Mobile Money (il sert aussi au paiement) et au crédit. */
+export const asksPhone = (payment: PaymentChoice) => payment !== "cash";
+
+/** Client de la vente (étape 5) : facultatif, sauf au crédit. */
+export interface SaleCustomer {
   /** Nom tapé, ou nom du client choisi. */
   name: string;
-  /** Téléphone pour cette vente (client existant : sa fiche, modifiable ici). */
+  /** Numéro pour cette vente (client existant : sa fiche, modifiable ici) ; en Mobile Money,
+   * c'est aussi le numéro du paiement. */
   phone: string;
   existing: CustomerSummary | null;
   /** Vrai dès qu'un client est choisi ou « Ajouter « nom » » appuyé : les propositions se taisent. */
@@ -41,13 +46,11 @@ export interface V2SaleDraft {
   /** Carte ouverte (une seule), `null` quand toutes les lignes sont validées. */
   openKey: string | null;
   payment: PaymentChoice;
-  /** Numéro ou référence Mobile Money (facultatif). */
-  reference: string;
-  customer: CreditCustomer;
+  customer: SaleCustomer;
   deposit: number | null;
 }
 
-export const EMPTY_CUSTOMER: CreditCustomer = {
+export const EMPTY_CUSTOMER: SaleCustomer = {
   name: "",
   phone: "",
   existing: null,
@@ -60,7 +63,6 @@ export function newV2Draft(): V2SaleDraft {
     lines: [],
     openKey: null,
     payment: "cash",
-    reference: "",
     customer: EMPTY_CUSTOMER,
     deposit: null,
   };

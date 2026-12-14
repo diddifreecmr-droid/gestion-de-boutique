@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AlertTriangle, CheckCircle2, CirclePlus, Printer } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CirclePlus, FileText, Printer } from "lucide-react";
 import { useGateways } from "../../core/gateways/gateways";
 import type { SaleResult } from "../../core/gateways/salesContract";
 import { formatMoney } from "../../shared/format";
@@ -16,10 +16,15 @@ export interface SaleConfirmationProps {
   /** Ouvre la vue d'impression du reçu (TR-18). */
   onPrint: () => void;
   onNewSale: () => void;
+  /** Ouvre la fiche de cette vente (v2 : « Voir le détail de la vente ») ; absent : pas de bouton. */
+  onDetail?: (() => void) | undefined;
 }
 
+export const SALE_DETAIL = "Voir le détail de la vente";
+
 /** Écran de confirmation (UC-VEN-01 étape 7) : numéro, total, Imprimer, Partager, Nouvelle vente. */
-export function SaleConfirmation({ shopId, sale, onPrint, onNewSale }: SaleConfirmationProps) {
+export function SaleConfirmation(props: SaleConfirmationProps) {
+  const { shopId, sale, onPrint, onNewSale, onDetail } = props;
   const { sales } = useGateways();
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -84,6 +89,11 @@ export function SaleConfirmation({ shopId, sale, onPrint, onNewSale }: SaleConfi
           load={async () => ({ kind: "sale", receipt: await sales.receipt(shopId, sale.id) })}
         />
       </div>
+      {onDetail !== undefined && (
+        <Button variant="secondary" icon={FileText} fullWidth onClick={onDetail}>
+          {SALE_DETAIL}
+        </Button>
+      )}
       {sale.kind === "credit" && sale.customer_id !== null && (
         <CreditIdPhoto shopId={shopId} customerId={sale.customer_id} />
       )}

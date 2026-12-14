@@ -1,27 +1,34 @@
 import { Banknote, Clock, Wallet } from "lucide-react";
 import { ChoiceChips, TextField, type ChoiceOption } from "../../shared/ui";
 import type { SaleModes } from "./saleCommand";
-import type { PaymentChoice } from "./saleDraft";
+import { asksPhone, type PaymentChoice } from "./saleDraft";
 import { PAYMENT_LABELS } from "./saleText";
 
 export const PAYMENT_LABEL = "Paiement";
-export const MOBILE_MONEY_REFERENCE = "Numéro Mobile Money (facultatif)";
+export const CUSTOMER_PHONE = "Numéro du client (facultatif)";
+export const NEW_PHONE_HINT = "9 chiffres, ex. 6 90 00 00 00";
+export const EXISTING_PHONE_HINT =
+  "Numéro de la fiche du client. Modifiez-le ici, pour cette vente seulement.";
 
 export interface PaymentChoiceProps {
   modes: SaleModes;
   value: PaymentChoice;
-  reference: string;
+  phone: string;
+  /** Vrai quand le numéro vient de la fiche d'un client existant (étape 6 bis). */
+  existingCustomer: boolean;
+  phoneError?: string | undefined;
   onChange: (payment: PaymentChoice) => void;
-  onReference: (reference: string) => void;
+  onPhone: (phone: string) => void;
 }
 
 /**
  * Paiement (étape 5) : Espèces (d'office), Mobile Money, Crédit. Mobile Money n'est proposé
- * que si la boutique a un mode de cette famille ; son numéro est facultatif (pas de distinction
- * Orange / MTN à la saisie, décision du 2026-12-12).
+ * que si la boutique a un mode de cette famille. En Mobile Money ou au crédit, un seul champ
+ * « Numéro du client (facultatif) » : en Mobile Money, c'est aussi le numéro du paiement (pas de
+ * distinction Orange / MTN, décision du 2026-12-12).
  */
 export function PaymentChoiceChips(props: PaymentChoiceProps) {
-  const { modes, value, reference, onChange, onReference } = props;
+  const { modes, value, phone, existingCustomer, phoneError, onChange, onPhone } = props;
   const options: ChoiceOption<PaymentChoice>[] = [
     { value: "cash", label: PAYMENT_LABELS.cash, icon: Banknote },
     ...(modes.mobileMoney === null
@@ -38,15 +45,17 @@ export function PaymentChoiceChips(props: PaymentChoiceProps) {
         value={value}
         onChange={onChange}
       />
-      {value === "mobile_money" && (
+      {asksPhone(value) && (
         <TextField
-          label={MOBILE_MONEY_REFERENCE}
+          label={CUSTOMER_PHONE}
           type="tel"
           inputMode="tel"
           autoComplete="off"
-          value={reference}
+          hint={existingCustomer ? EXISTING_PHONE_HINT : NEW_PHONE_HINT}
+          value={phone}
+          error={phoneError}
           onChange={(event) => {
-            onReference(event.target.value);
+            onPhone(event.target.value);
           }}
         />
       )}

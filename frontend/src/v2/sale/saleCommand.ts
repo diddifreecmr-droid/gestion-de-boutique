@@ -1,8 +1,8 @@
 /**
  * Brouillon v2 → corps de `POST /shops/{id}/sales`. Mêmes règles que la v1 (`buildCommand`) :
  * jour métier, client (`customerKind`, `normalizePhone`), quantité au dixième ; en plus, le
- * **total de ligne** tapé part en `line_total` (T3) et les trois choix de paiement se
- * résolvent sur les modes de la boutique par **famille** (T2).
+ * **total de ligne** tapé part en `line_total` (T3), le client est facultatif hors crédit et
+ * les trois choix de paiement se résolvent sur les modes de la boutique par **famille** (T2).
  */
 import type { PaymentMode } from "../../core/gateways/catalogContract";
 import type {
@@ -15,6 +15,7 @@ import { businessDay, customerKind } from "../../features/sales/buildCommand";
 import { isCash } from "../../features/sales/paymentChoices";
 import { normalizePhone } from "../../features/sales/phone";
 import {
+  asksPhone,
   quantityOf,
   saleTotal,
   type PaymentChoice,
@@ -71,19 +72,23 @@ export function customerPhone(raw: string): string | null {
   return phone;
 }
 
-function customerInput(draft: V2SaleDraft): SaleCustomerInput {
-  const { name, phone, existing } = draft.customer;
+/**
+ * Client de la vente (étape 5) : nom vide → sans client (comptant, Mobile Money ; le crédit est
+ * bloqué avant par les contrôles). Le numéro ne part que s'il est saisi à l'écran (Mobile Money,
+ * crédit).
+ */
+function customerInput(draft: V2SaleDraft): SaleCustomerInput | null {
+  const { name, phone: typed, existing } = draft.customer;
+  const phone = asksPhone(draft.payment) ? customerPhone(typed) : null;
   if (existing !== null) {
-    return {
-      id: existing.id,
-      name: existing.name,
-      phone: customerPhone(phone),
-      kind: customerKind(existing.kind),
-    };
+    return { id: existing.id, name: existing.name, phone, kind: customerKind(existing.kind) };
   }
   const trimmed = name.trim();
-  if (trimmed === "") throw new Error("saleCommand : client sans nom (contrôle sauté ?)");
-  return { id: null, name: trimmed, phone: customerPhone(phone), kind: "individual" };
+  if (trimmed === "") {
+    if (draft.payment === "credit") throw new Error("saleCommand : crédit sans client (contrôle sauté ?)");
+    return null;
+  }
+  return { id: null, name: trimmed, phone, kind: "individual" };
 }
 
 function paymentMode(choice: PaymentChoice, modes: SaleModes): PaymentMode {
@@ -100,7 +105,8 @@ function payments(draft: V2SaleDraft, modes: SaleModes, total: number): SalePaym
     const deposit = draft.deposit ?? 0;
     return deposit === 0 ? [] : [{ mode_id: modes.cash.id, amount: deposit, reference: null }];
   }
-  const reference = draft.payment === "mobile_money" ? orNull(draft.reference) : null;
+  // Mobile Money : le numéro du client est aussi celui du paiement (un seul champ, étape 5).
+  const reference = draft.payment === "mobile_money" ? orNull(draft.customer.phone) : null;
   return [{ mode_id: paymentMode(draft.payment, modes).id, amount: total, reference }];
 }
 
@@ -116,7 +122,7 @@ export function buildV2Command(
     location_id: locationId,
     sold_on: businessDay(now),
     kind: credit ? "credit" : "cash",
-    customer: credit ? customerInput(draft) : null,
+    customer: customerInput(draft),
     lines: draft.lines.map(lineInput),
     payments: payments(draft, modes, saleTotal(draft.lines)),
     credit: credit ? { reminder_on: null, terms: null, guarantor: null } : null,

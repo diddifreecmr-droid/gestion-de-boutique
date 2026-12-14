@@ -1,11 +1,12 @@
 /**
  * Contrôles de la vente entière avant l'envoi (le serveur reste juge) : carte ouverte complète
- * validée d'office, carte incomplète bloquante, client du crédit, acompte. Les messages se
+ * validée d'office, carte incomplète bloquante, numéro du client (Mobile Money, crédit), nom
+ * obligatoire au crédit, acompte. Les messages se
  * posent sous le champ concerné ; `FIX_FIELDS` coiffe le tout (`role="alert"`).
  */
 import { formatMoney } from "../../shared/format";
 import { normalizePhone } from "../../features/sales/phone";
-import { lineComplete, saleTotal, type V2SaleDraft } from "./saleDraft";
+import { asksPhone, lineComplete, saleTotal, type V2SaleDraft } from "./saleDraft";
 
 export const FIX_FIELDS = "La vente n'est pas enregistrée : corrigez les champs signalés.";
 export const NO_LINE = "Ajoutez au moins un article.";
@@ -40,10 +41,12 @@ export function saleIssues(draft: V2SaleDraft): SaleIssues {
   if (draft.lines.length === 0) issues.summary = NO_LINE;
   const open = draft.lines.find((line) => line.key === draft.openKey);
   if (open !== undefined && !lineComplete(open)) issues.summary = OPEN_LINE_INCOMPLETE;
-  if (draft.payment === "credit") {
-    if (draft.customer.name.trim() === "") issues.customerName = NAME_REQUIRED;
+  if (asksPhone(draft.payment)) {
     const phone = phoneIssue(draft.customer.phone);
     if (phone !== undefined) issues.customerPhone = phone;
+  }
+  if (draft.payment === "credit") {
+    if (draft.customer.name.trim() === "") issues.customerName = NAME_REQUIRED;
     const deposit = depositIssue(draft.deposit, saleTotal(draft.lines));
     if (deposit !== undefined) issues.deposit = deposit;
   }

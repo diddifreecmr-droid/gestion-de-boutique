@@ -44,16 +44,18 @@ describe("Nouvelle vente v2 — paiement (parcours étapes 5 à 6 ter)", () => {
     });
   });
 
-  it("Mobile Money : numéro facultatif en référence, mode de la famille mobile_money", async () => {
+  it("Mobile Money sans nom : le numéro du client part en référence, vente sans client", async () => {
     const { user, recordSale } = await openWithLine();
     await user.click(payment("Mobile Money"));
-    await user.type(screen.getByLabelText("Numéro Mobile Money (facultatif)"), "690112233");
+    await user.type(screen.getByLabelText("Numéro du client (facultatif)"), "690112233");
     expect(plain(total()?.textContent ?? "")).toContain("1 article · Mobile Money");
     await user.click(validateSale());
     await screen.findByRole("heading", { name: /V-000001/ });
-    expect(sentSale(recordSale).payments).toEqual([
-      { mode_id: "pm-orange", amount: 7500, reference: "690112233" },
-    ]);
+    expect(sentSale(recordSale)).toMatchObject({
+      kind: "cash",
+      customer: null,
+      payments: [{ mode_id: "pm-orange", amount: 7500, reference: "690112233" }],
+    });
   });
 
   it("Crédit, nouveau client créé avec la vente, acompte : reste à payer, client en ligne", async () => {
@@ -63,7 +65,7 @@ describe("Nouvelle vente v2 — paiement (parcours étapes 5 à 6 ter)", () => {
     const suggestions = await screen.findByRole("list", { name: "Clients proposés" });
     await user.click(within(suggestions).getByRole("button", { name: /Ajouter « Ibrahim »/ }));
     expect(screen.getByText("Nouveau client")).toBeVisible();
-    await user.type(screen.getByLabelText("Téléphone (facultatif)"), "690112233");
+    await user.type(screen.getByLabelText("Numéro du client (facultatif)"), "690112233");
     await user.type(priceField("Acompte versé aujourd'hui"), "2000");
     expect(plain(screen.getByText("Reste à payer").closest("p")?.textContent ?? "")).toBe(
       `Reste à payer${money(5500)}`,
@@ -86,7 +88,7 @@ describe("Nouvelle vente v2 — paiement (parcours étapes 5 à 6 ter)", () => {
     await user.type(screen.getByLabelText("Nom du client"), "mou");
     await user.click(await screen.findByRole("button", { name: /Moussa Abdou/ }));
     expect(screen.getByLabelText("Nom du client")).toHaveValue("Moussa Abdou");
-    expect(screen.getByLabelText("Téléphone (facultatif)")).toHaveValue("+237690000000");
+    expect(screen.getByLabelText("Numéro du client (facultatif)")).toHaveValue("+237690000000");
     expect(screen.getByText("Client existant")).toBeVisible();
     await user.click(validateSale());
     await screen.findByRole("heading", { name: /V-000001/ });
@@ -105,7 +107,7 @@ describe("Nouvelle vente v2 — paiement (parcours étapes 5 à 6 ter)", () => {
     expect(screen.getByText(NAME_REQUIRED)).toBeVisible();
     await user.type(screen.getByLabelText("Nom du client"), "Ali");
     await user.click(await screen.findByRole("button", { name: /Ajouter « Ali »/ }));
-    await user.type(screen.getByLabelText("Téléphone (facultatif)"), "12");
+    await user.type(screen.getByLabelText("Numéro du client (facultatif)"), "12");
     await user.type(priceField("Acompte versé aujourd'hui"), "9000");
     await user.click(validateSale());
     expect(screen.getByText(PHONE_INVALID)).toBeVisible();

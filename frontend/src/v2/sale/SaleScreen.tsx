@@ -5,9 +5,10 @@ import type { SaleResult } from "../../core/gateways/salesContract";
 import { FormAlert } from "../../features/auth/FormAlert";
 import { Button, ConfirmDialog, EmptyState } from "../../shared/ui";
 import { ArticleSearchDialog } from "./ArticleSearchDialog";
-import { CreditCustomerFields } from "./CreditCustomer";
+import { CreditDeposit } from "./CreditDeposit";
 import { LineRows } from "./LineRows";
 import { PaymentChoiceChips } from "./PaymentChoice";
+import { SaleCustomerField } from "./SaleCustomer";
 import type { SaleModes } from "./saleCommand";
 import { saleIssues } from "./saleChecks";
 import {
@@ -41,7 +42,7 @@ export interface SaleScreenProps {
  * Écran unique de la vente (docs/parcours/nouvelle-vente.md) : la fenêtre de recherche s'ouvre
  * d'office ; l'article choisi s'ouvre en carte **en haut**, au-dessus des lignes validées ; une
  * seule carte ouverte, « Ajouter un article » grisé tant qu'elle l'est ; paiement et total sur
- * le même écran.
+ * le même écran : client (facultatif, sauf au crédit) juste au-dessus du paiement.
  */
 export function SaleScreen({ shopId, location, modes, onRecorded, onExit }: SaleScreenProps) {
   const [draft, setDraft] = useState<V2SaleDraft>(newV2Draft);
@@ -121,31 +122,33 @@ export function SaleScreen({ shopId, location, modes, onRecorded, onExit }: Sale
             }}
             onRemove={removeLine}
           />
+          <SaleCustomerField
+            shopId={shopId}
+            value={draft.customer}
+            required={draft.payment === "credit"}
+            error={issues.customerName}
+            onChange={(customer) => {
+              patch({ customer });
+            }}
+          />
           <PaymentChoiceChips
             modes={modes}
             value={draft.payment}
-            reference={draft.reference}
+            phone={draft.customer.phone}
+            existingCustomer={draft.customer.existing !== null}
+            phoneError={issues.customerPhone}
             onChange={(payment) => {
               patch({ payment });
             }}
-            onReference={(reference) => {
-              patch({ reference });
+            onPhone={(phone) => {
+              patch({ customer: { ...draft.customer, phone } });
             }}
           />
           {draft.payment === "credit" && (
-            <CreditCustomerFields
-              shopId={shopId}
-              value={draft.customer}
+            <CreditDeposit
               deposit={draft.deposit}
               total={total}
-              errors={{
-                name: issues.customerName,
-                phone: issues.customerPhone,
-                deposit: issues.deposit,
-              }}
-              onChange={(customer) => {
-                patch({ customer });
-              }}
+              error={issues.deposit}
               onDeposit={(deposit) => {
                 patch({ deposit });
               }}
