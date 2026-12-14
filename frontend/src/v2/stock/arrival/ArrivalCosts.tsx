@@ -4,13 +4,11 @@ import { SectionHeader } from "../../ui/SectionHeader";
 import type { ArrivalCosting } from "./arrivalCosting";
 import type { ArrivalDraft, SupplierPayment } from "./arrivalDraft";
 import { finalCostText } from "./arrivalText";
+import { useArrivalVocab } from "./arrivalVocab";
 
 export const COSTS_TITLE = "Coûts";
 export const COST_AMOUNT_LABEL = "Montant";
 export const COST_NOTE_LABEL = "Notes (facultatif)";
-export const COSTS_HINT =
-  "Transport, portage, manutention… ajoutés au coût au mètre de chaque tissu, selon la valeur du lot.";
-export const FINAL_COST_TITLE = "Coût au mètre, coûts compris";
 export const PAYMENT_TITLE = "Paiement du fournisseur";
 export const PAYMENT_LABEL = "Paiement du fournisseur";
 export const PAID_FULL = "Payé en entier";
@@ -38,13 +36,14 @@ export interface ArrivalCostsProps {
  */
 export function ArrivalCosts({ draft, costing, errors, onChange }: ArrivalCostsProps) {
   const remaining = Math.max(0, costing.total - (draft.deposit ?? 0));
+  const vocab = useArrivalVocab();
   return (
     <>
       <section aria-label={COSTS_TITLE} className="flex flex-col gap-4">
         <SectionHeader title={COSTS_TITLE} />
         <AmountField
           label={COST_AMOUNT_LABEL}
-          hint={COSTS_HINT}
+          hint={vocab.costsHint}
           value={draft.costAmount}
           error={errors.costAmount}
           onChange={(costAmount) => {
@@ -61,16 +60,16 @@ export function ArrivalCosts({ draft, costing, errors, onChange }: ArrivalCostsP
         />
         {costing.fees > 0 && costing.lines.length > 0 && (
           <section
-            aria-label={FINAL_COST_TITLE}
+            aria-label={vocab.finalCostTitle}
             className="flex flex-col gap-2 rounded-lg bg-surface p-4 shadow-card"
           >
-            <h3 className="m-0 text-label font-semibold text-text">{FINAL_COST_TITLE}</h3>
+            <h3 className="m-0 text-label font-semibold text-text">{vocab.finalCostTitle}</h3>
             <dl className="m-0 flex flex-col gap-2">
               {costing.lines.map((line) => (
                 <div key={line.key} className="flex items-baseline justify-between gap-4">
                   <dt className="text-body text-text-muted">{line.name}</dt>
                   <dd className="m-0 text-right text-body tabular-nums text-text">
-                    {finalCostText(line)}
+                    {finalCostText(line, vocab.measure)}
                   </dd>
                 </div>
               ))}

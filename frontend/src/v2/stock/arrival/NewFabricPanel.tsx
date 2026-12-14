@@ -5,7 +5,9 @@ import { SaleTopBar } from "../../sale/SaleTopBar";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { NewArticleForm } from "../NewArticleForm";
 import { ARRIVAL_TITLE } from "./arrivalText";
+import { useArrivalVocab } from "./arrivalVocab";
 
+/** Titre Textile (`arrivalVocab(textile).newFileTitle`) ; à la pièce, « Nouvelle fiche article ». */
 export const NEW_FABRIC_TITLE = "Nouvelle fiche tissu";
 export const CREATE_AND_ADD = "Créer et ajouter à l'arrivage";
 export const BACK_TO_SEARCH = "Revenir à la recherche";
@@ -25,11 +27,12 @@ export interface NewFabricPanelProps {
  * revient à l'arrivage avec la carte du tissu ouverte.
  */
 export function NewFabricPanel({ shopId, fabric, onCreated, onBack }: NewFabricPanelProps) {
+  const title = useArrivalVocab().newFileTitle;
   return (
     <>
       <SaleTopBar title={ARRIVAL_TITLE} onBack={onBack} />
-      <section aria-label={NEW_FABRIC_TITLE} className="flex flex-col gap-4">
-        <SectionHeader title={NEW_FABRIC_TITLE} />
+      <section aria-label={title} className="flex flex-col gap-4">
+        <SectionHeader title={title} />
         <NewArticleForm
           shopId={shopId}
           initial={{ fabric }}

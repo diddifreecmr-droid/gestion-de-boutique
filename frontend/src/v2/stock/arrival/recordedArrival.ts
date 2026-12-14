@@ -23,7 +23,10 @@ export function recordedArrivalOfState(state: unknown): RecordedArrival | null {
   const number: unknown = Reflect.get(value, "number");
   const fabrics: unknown = Reflect.get(value, "fabrics");
   const meters: unknown = Reflect.get(value, "meters");
+  // État laissé avant l'arrivage à la pièce : sans unité, c'étaient des mètres.
+  const unit: unknown = Reflect.get(value, "unit") ?? "METER";
   if (
+    (unit !== "METER" && unit !== "PIECE") ||
     typeof number !== "string" ||
     typeof fabrics !== "number" ||
     !Number.isSafeInteger(fabrics) ||
@@ -31,5 +34,5 @@ export function recordedArrivalOfState(state: unknown): RecordedArrival | null {
   ) {
     throw new Error("État de navigation « recordedArrival » invalide");
   }
-  return { number, fabrics, meters };
+  return { number, fabrics, meters, unit };
 }

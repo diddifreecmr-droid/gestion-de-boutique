@@ -14,10 +14,8 @@ import {
   ABANDON_RESTART,
   changesText,
   CONTINUE_OPEN,
-  COUNT_SEARCH_LABEL,
   FIX_COUNTS,
   IN_PROGRESS,
-  INVENTORY_INTRO,
   INVENTORY_TITLE,
   LEAVE_LABEL,
   LEAVE_TEXT,
@@ -25,6 +23,7 @@ import {
   NO_CHANGE,
   validateLabel,
 } from "./inventoryText";
+import { useInventoryVocab } from "./inventoryVocab";
 import { useInventorySession, type Notice } from "./useInventorySession";
 
 export interface InventoryScreenProps {
@@ -80,6 +79,7 @@ function SessionNotice({ notice, busy, onContinue, onAbandon }: NoticeProps) {
  */
 export function InventoryScreen(props: InventoryScreenProps) {
   const { shopId, lines, locationId, gateway, services, words, onValidated, onExit } = props;
+  const vocab = useInventoryVocab();
   const rows = useMemo(() => countRows(lines), [lines]);
   const initial = useMemo(() => initialDrafts(rows), [rows]);
   const [drafts, setDrafts] = useState<Drafts>(initial);
@@ -102,9 +102,9 @@ export function InventoryScreen(props: InventoryScreenProps) {
           else onExit();
         }}
       />
-      <p className="m-0 text-body text-text-muted">{INVENTORY_INTRO}</p>
+      <p className="m-0 text-body text-text-muted">{vocab.intro}</p>
       <SearchField
-        label={COUNT_SEARCH_LABEL}
+        label={vocab.searchLabel}
         placeholder="Nom ou référence"
         value={query}
         onChange={setQuery}

@@ -60,7 +60,7 @@ function RecordedMessage({ recorded }: { recorded: RecordedArrival }) {
       <CircleCheck aria-hidden="true" className="size-6 shrink-0" />
       <p className="m-0 flex flex-col">
         <span className="text-label font-semibold">
-          {recordedText(recorded.fabrics, recorded.meters)}
+          {recordedText(recorded.fabrics, recorded.meters, recorded.unit)}
         </span>
         <span className="text-body">{`Bon ${recorded.number} · les quantités sont à jour.`}</span>
       </p>

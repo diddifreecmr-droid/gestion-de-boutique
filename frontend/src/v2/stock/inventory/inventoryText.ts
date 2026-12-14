@@ -1,15 +1,20 @@
 /** Textes de l'inventaire v2 (docs/parcours/stock.md, étapes 5 à 5 ter ; Figma S5). */
 import type { PieceWords } from "../../../core/profile/pieceWords";
-import { quantityText, rollsText, signedQuantityText } from "../../../features/stock/quantities";
+import { rollsText, signedQuantityText } from "../../../features/stock/quantities";
+import { amountText } from "../../profile/amounts";
 import { OUT_OF_STOCK } from "../stockText";
 import { splitRolls } from "./inventoryCounts";
+import { V2_PROFILES } from "../../profile/v2Profile";
+import { inventoryVocab } from "./inventoryVocab";
+
+const TEXTILE = inventoryVocab(V2_PROFILES.textile);
 
 export const INVENTORY_TITLE = "Inventaire";
-export const INVENTORY_INTRO =
-  "Comptez et corrigez les quantités. Pour un seul tissu, cherchez-le.";
-export const COUNT_SEARCH_LABEL = "Rechercher un tissu";
+/** Mots Textile ; ceux de la boutique ouverte : `useInventoryVocab`. */
+export const INVENTORY_INTRO = TEXTILE.intro;
+export const COUNT_SEARCH_LABEL = TEXTILE.searchLabel;
 export const ROLLS_UNIT = "roul.";
-export const METRES_UNIT = "m";
+export const METRES_UNIT = TEXTILE.countUnit;
 export const NO_CHANGE = "Aucune quantité modifiée";
 export const FIX_COUNTS = "Corrigez les quantités signalées";
 export const CONFIRM_TITLE = "Confirmer l'inventaire ?";
@@ -33,7 +38,7 @@ export const GLOBAL_REASON = "Inventaire";
 const plural = (n: number, one: string, many: string) => (n > 1 ? many : one);
 
 /** Nom accessible de la liste d'un tissu (« Comptage du tissu Djampar »). */
-export const countListLabel = (fabric: string) => `Comptage du tissu ${fabric}`;
+export const countListLabel = TEXTILE.listLabel;
 
 /** « Valider l'inventaire (2) ». */
 export function validateLabel(changes: number): string {
@@ -51,21 +56,23 @@ export function modifiedText(changes: number): string {
   return `${String(changes)} ${plural(changes, "article modifié", "articles modifiés")} :`;
 }
 
-/** « Écart : −8 m » (le signe se lit sans la couleur). */
+/** « Écart : −8 m », « Écart : +2 pièces » (le signe se lit sans la couleur). */
 export function gapText(gap: string, unit: string): string {
-  return `Écart : ${signedQuantityText(gap, unit)}`;
+  if (unit === "METER") return `Écart : ${signedQuantityText(gap, unit)}`;
+  const text = amountText(gap, unit);
+  return `Écart : ${Number(gap) > 0 ? `+${text}` : text}`;
 }
 
-/** « 6 rouleaux + 12 m » quand la longueur du rouleau est connue, sinon « 118 m ». */
+/** « 6 rouleaux + 12 m » quand la longueur du rouleau est connue, sinon « 118 m », « 60 pièces ». */
 export function quantityWithRolls(
   value: string,
   rollLength: string | null,
   unit: string,
   words: PieceWords,
 ): string {
-  if (rollLength === null) return quantityText(value, unit);
+  if (rollLength === null) return amountText(value, unit);
   const rolls = splitRolls(value, rollLength);
-  return rolls.count === 0 ? quantityText(rolls.rest, unit) : rollsText(rolls, unit, words);
+  return rolls.count === 0 ? amountText(rolls.rest, unit) : rollsText(rolls, unit, words);
 }
 
 /** Sous-ligne d'une ligne comptée : « Stock : 6 rouleaux + 20 m », « Stock : Rupture ». */

@@ -2,6 +2,7 @@ import { priceGapText, type PriceGap } from "../../../features/purchasing/priceG
 import { ConfirmDialog } from "../../../shared/ui";
 import type { ArrivalLine } from "./arrivalDraft";
 import { ABANDON_TITLE, abandonText } from "./arrivalText";
+import { useArrivalVocab } from "./arrivalVocab";
 
 export const PRICE_GAP_TITLE = "Prix très différent du dernier arrivage";
 export const CONFIRM_PRICES = "Confirmer les prix";
@@ -24,6 +25,7 @@ export interface ArrivalDialogsProps {
  */
 export function ArrivalDialogs(props: ArrivalDialogsProps) {
   const { lines, leaving, onAbandon, onStay, gaps, onConfirmGaps, onFixGaps } = props;
+  const vocab = useArrivalVocab();
   return (
     <>
       <ConfirmDialog
@@ -34,7 +36,7 @@ export function ArrivalDialogs(props: ArrivalDialogsProps) {
         onConfirm={onAbandon}
         onCancel={onStay}
       >
-        {abandonText(lines.length)}
+        {abandonText(lines.length, vocab)}
       </ConfirmDialog>
       <ConfirmDialog
         open={gaps !== null}
@@ -46,7 +48,7 @@ export function ArrivalDialogs(props: ArrivalDialogsProps) {
       >
         {(gaps ?? []).map((gap) => (
           <p key={gap.line} className="m-0">
-            {`${lines[gap.line]?.article.name ?? "Tissu"} : ${priceGapText(gap)}`}
+            {`${lines[gap.line]?.article.name ?? "Article"} : ${priceGapText(gap)}`}
           </p>
         ))}
       </ConfirmDialog>

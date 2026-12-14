@@ -12,7 +12,7 @@ import type {
 } from "../../../core/gateways/purchasingContract";
 import { parseEntryQuantity } from "../../../features/purchasing/units";
 import { arrivalCosting } from "./arrivalCosting";
-import type { ArrivalDraft, ArrivalLine } from "./arrivalDraft";
+import { typedQuantity, type ArrivalDraft, type ArrivalLine } from "./arrivalDraft";
 
 export const COSTS_LABEL = "Coûts";
 
@@ -28,14 +28,10 @@ function lineRequest(line: ArrivalLine): LineRequest {
       line_total: line.lotPrice,
     };
   }
-  const quantity = parseEntryQuantity(line.meters, "METER");
+  const unit = line.mode === "piece" ? "PIECE" : "METER";
+  const quantity = parseEntryQuantity(typedQuantity(line), unit);
   if (!quantity.ok) throw new Error(`Quantité illisible : ${quantity.error} (contrôle sauté ?)`);
-  return {
-    article_id: line.article.id,
-    quantity: quantity.value,
-    unit: "METER",
-    line_total: line.lotPrice,
-  };
+  return { article_id: line.article.id, quantity: quantity.value, unit, line_total: line.lotPrice };
 }
 
 /** Les coûts, s'il y en a : un seul frais « other », libellé = notes ou « Coûts ». */
@@ -62,7 +58,7 @@ export function buildArrivalBody(
   confirmPriceGap: boolean,
 ): PurchaseCreate {
   if (draft.supplier === null) throw new Error("Arrivage sans fournisseur (contrôle sauté ?)");
-  if (draft.lines.length === 0) throw new Error("Arrivage sans tissu (contrôle sauté ?)");
+  if (draft.lines.length === 0) throw new Error("Arrivage sans article (contrôle sauté ?)");
   const fees = feeRequests(draft);
   const costing = arrivalCosting(draft.lines, draft.costAmount ?? 0);
   return {
@@ -90,23 +86,31 @@ export function sumQuantities(values: readonly string[]): string {
   return `${String(total / 1000n)}.${String(total % 1000n).padStart(3, "0")}`;
 }
 
+/** Unités de stock qu'un arrivage v2 fait entrer : mètres (Textile) ou pièces (Prêt-à-porter). */
+export type RecordedUnit = "METER" | "PIECE";
+
 /** Ce que la liste du stock annonce après l'enregistrement (étape 4 bis). */
 export interface RecordedArrival {
   number: string;
+  /** Nombre d'articles (tissus, articles) de l'arrivage. */
   fabrics: number;
-  /** Mètres entrés en stock (chaîne décimale servie). */
+  /** Quantité entrée en stock, dans `unit` (chaîne décimale servie). */
   meters: string;
+  unit: RecordedUnit;
 }
 
 export function recordedArrivalOf(purchase: Purchase): RecordedArrival {
-  for (const line of purchase.lines) {
-    if (line.stock_unit !== "METER") {
-      throw new Error(`Arrivage ${purchase.number} : ligne hors mètre (${line.stock_unit})`);
-    }
+  const units = new Set(purchase.lines.map((line) => line.stock_unit));
+  const [unit] = [...units];
+  if (units.size !== 1 || (unit !== "METER" && unit !== "PIECE")) {
+    throw new Error(
+      `Arrivage ${purchase.number} : unités de stock inattendues (${[...units].join(", ")})`,
+    );
   }
   return {
     number: purchase.number,
     fabrics: purchase.lines.length,
     meters: sumQuantities(purchase.lines.map((line) => line.stock_quantity)),
+    unit,
   };
 }

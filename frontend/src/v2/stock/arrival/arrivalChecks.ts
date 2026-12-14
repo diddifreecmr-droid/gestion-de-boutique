@@ -10,10 +10,9 @@ import {
   COST_AMOUNT_REQUIRED,
   DEPOSIT_TOO_HIGH,
   FIX_FIELDS,
-  NO_LINE,
-  OPEN_LINE_INCOMPLETE,
   SUPPLIER_REQUIRED,
 } from "./arrivalText";
+import { ARRIVAL_VOCAB, type ArrivalVocab } from "./arrivalVocab";
 
 export interface ArrivalIssues {
   supplier?: string;
@@ -24,7 +23,11 @@ export interface ArrivalIssues {
   summary?: string;
 }
 
-export function arrivalIssues(draft: ArrivalDraft, today: string): ArrivalIssues {
+export function arrivalIssues(
+  draft: ArrivalDraft,
+  today: string,
+  vocab: ArrivalVocab = ARRIVAL_VOCAB.meter,
+): ArrivalIssues {
   const issues: ArrivalIssues = {};
   if (draft.supplier === null) issues.supplier = SUPPLIER_REQUIRED;
   const date = dateProblem(draft.date, today, true);
@@ -33,9 +36,10 @@ export function arrivalIssues(draft: ArrivalDraft, today: string): ArrivalIssues
     issues.costAmount = COST_AMOUNT_REQUIRED;
   }
   const open = draft.lines.find((line) => line.key === draft.openKey);
-  if (draft.lines.length === 0) issues.summary = NO_LINE;
-  else if (open !== undefined && !arrivalLineComplete(open)) issues.summary = OPEN_LINE_INCOMPLETE;
-  else if (draft.payment === "credit") {
+  if (draft.lines.length === 0) issues.summary = vocab.noLine;
+  else if (open !== undefined && !arrivalLineComplete(open)) {
+    issues.summary = vocab.openLineIncomplete;
+  } else if (draft.payment === "credit") {
     const total = arrivalCosting(draft.lines, draft.costAmount ?? 0).total;
     if ((draft.deposit ?? 0) > total) issues.deposit = DEPOSIT_TOO_HIGH;
   }

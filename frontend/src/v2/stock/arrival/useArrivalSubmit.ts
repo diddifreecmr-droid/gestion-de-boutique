@@ -6,6 +6,7 @@ import { asError } from "../../../features/sales/asError";
 import { arrivalIssues, blocking } from "./arrivalChecks";
 import { buildArrivalBody } from "./arrivalCommand";
 import { arrivalLineComplete, type ArrivalDraft } from "./arrivalDraft";
+import { useArrivalVocab } from "./arrivalVocab";
 
 interface Options {
   shopId: string;
@@ -28,6 +29,7 @@ interface Options {
  */
 export function useArrivalSubmit(options: Options) {
   const { shopId, gateway, cashModeId, today, draft, setDraft, onRecorded } = options;
+  const vocab = useArrivalVocab();
   const [submitting, setSubmitting] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export function useArrivalSubmit(options: Options) {
     const open = draft.lines.find((line) => line.key === draft.openKey);
     const sent =
       open !== undefined && arrivalLineComplete(open) ? { ...draft, openKey: null } : draft;
-    const issues = arrivalIssues(sent, today);
+    const issues = arrivalIssues(sent, today, vocab);
     if (blocking(issues)) {
       setMessage(issues.summary ?? null);
       return;

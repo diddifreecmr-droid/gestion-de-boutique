@@ -16,7 +16,8 @@ import { ArrivalDialogs } from "./ArrivalDialogs";
 import { arrivalArticleOfCreated, type ArrivalArticle } from "./arrivalDraft";
 import { ArrivalLineRows } from "./ArrivalLineRows";
 import { ArrivalSearch } from "./ArrivalSearch";
-import { ADD_FABRIC, ARRIVAL_TITLE, NO_FABRIC_YET, VALIDATE_FIRST } from "./arrivalText";
+import { ARRIVAL_TITLE } from "./arrivalText";
+import { useArrivalVocab } from "./arrivalVocab";
 import { ArrivalTotalBar } from "./ArrivalTotalBar";
 import { NewFabricPanel } from "./NewFabricPanel";
 import { SupplierBlock } from "./SupplierBlock";
@@ -43,6 +44,7 @@ export interface ArrivalScreenProps {
  */
 export function ArrivalScreen(props: ArrivalScreenProps) {
   const { shopId, gateway, cashModeId, location, today, onRecorded, onExit } = props;
+  const vocab = useArrivalVocab();
   const lines = useArrivalLines(today);
   const { draft, patch, open } = lines;
   const [suppliers, setSuppliers] = useState<readonly Supplier[]>(props.suppliers);
@@ -60,7 +62,7 @@ export function ArrivalScreen(props: ArrivalScreenProps) {
     onRecorded,
   });
   const costing = arrivalCosting(draft.lines, draft.costAmount ?? 0);
-  const issues = submit.showErrors ? arrivalIssues(draft, today) : {};
+  const issues = submit.showErrors ? arrivalIssues(draft, today, vocab) : {};
   const headerIssue = issues.supplier !== undefined || issues.date !== undefined;
   const add = (article: ArrivalArticle) => {
     lines.add(article);
@@ -75,7 +77,7 @@ export function ArrivalScreen(props: ArrivalScreenProps) {
         shopId={shopId}
         fabric={creating}
         onCreated={(article) => {
-          add(arrivalArticleOfCreated(article));
+          add(arrivalArticleOfCreated(article, vocab.measure));
         }}
         onBack={() => {
           setCreating(null);
@@ -93,9 +95,9 @@ export function ArrivalScreen(props: ArrivalScreenProps) {
       onClick={() => {
         setSearching(true);
       }}
-      {...(open === undefined ? {} : { disabledReason: VALIDATE_FIRST })}
+      {...(open === undefined ? {} : { disabledReason: vocab.validateFirst })}
     >
-      {ADD_FABRIC}
+      {vocab.addItem}
     </Button>
   );
 
@@ -134,7 +136,7 @@ export function ArrivalScreen(props: ArrivalScreenProps) {
         }}
       />
       {draft.lines.length === 0 ? (
-        <EmptyState icon={PackageOpen} message={NO_FABRIC_YET} action={addButton} />
+        <EmptyState icon={PackageOpen} message={vocab.noItemYet} action={addButton} />
       ) : (
         <>
           {addButton}

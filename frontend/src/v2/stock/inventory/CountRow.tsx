@@ -1,7 +1,8 @@
 import { useId } from "react";
 import type { PieceWords } from "../../../core/profile/pieceWords";
 import { changeOf, type CountDraft, type CountRow as Row } from "./inventoryCounts";
-import { gapText, METRES_UNIT, ROLLS_UNIT, stockText } from "./inventoryText";
+import { gapText, ROLLS_UNIT, stockText } from "./inventoryText";
+import { useInventoryVocab } from "./inventoryVocab";
 
 interface CountInputProps {
   /** Nom accessible (« Djampar — Rouge : mètres »). */
@@ -69,6 +70,7 @@ export interface CountRowProps {
  */
 export function CountRow({ row, title, draft, initial, words, onChange }: CountRowProps) {
   const errorId = useId();
+  const vocab = useInventoryVocab();
   const change = changeOf(row, draft);
   const invalid = change.kind === "invalid";
   const { name, unit } = row.line;
@@ -108,14 +110,14 @@ export function CountRow({ row, title, draft, initial, words, onChange }: CountR
         />
       )}
       <CountInput
-        label={`${name} : mètres`}
-        unit={METRES_UNIT}
+        label={vocab.countLabel(name)}
+        unit={vocab.countUnit}
         value={draft.metres}
         edited={draft.metres !== initial.metres}
         invalid={invalid}
         errorId={errorId}
-        inputMode="decimal"
-        wide={false}
+        inputMode={unit === "METER" ? "decimal" : "numeric"}
+        wide={unit !== "METER"}
         onChange={(metres) => {
           onChange({ ...draft, metres });
         }}

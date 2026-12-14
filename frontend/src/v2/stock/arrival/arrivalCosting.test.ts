@@ -6,6 +6,7 @@ import { newArrivalLine, type ArrivalArticle } from "./arrivalDraft";
 const TERGAL: ArrivalArticle = {
   id: "a1",
   name: "Tergal — Gris",
+  measure: "meter",
   rollLength: "30.0",
   salePrice: 1500,
   catalog: null,
@@ -13,6 +14,7 @@ const TERGAL: ArrivalArticle = {
 const WAX: ArrivalArticle = {
   id: "a2",
   name: "Wax",
+  measure: "meter",
   rollLength: null,
   salePrice: null,
   catalog: null,

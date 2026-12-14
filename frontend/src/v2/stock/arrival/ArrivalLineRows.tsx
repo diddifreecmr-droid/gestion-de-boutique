@@ -4,7 +4,8 @@ import { ListCard, ListCardRow } from "../../../shared/ui";
 import type { ArrivalCosting } from "./arrivalCosting";
 import type { ArrivalLine } from "./arrivalDraft";
 import { ArrivalLineCard } from "./ArrivalLineCard";
-import { LINES_LABEL, lineSubtitle } from "./arrivalText";
+import { lineSubtitle } from "./arrivalText";
+import { useArrivalVocab } from "./arrivalVocab";
 
 export interface ArrivalLineRowsProps {
   lines: readonly ArrivalLine[];
@@ -27,6 +28,7 @@ export function ArrivalLineRows(props: ArrivalLineRowsProps) {
   const { lines, openKey, locationName, costing, showErrors } = props;
   const { onChange, onOpen, onValidate, onRemove } = props;
   const words = usePieceWords();
+  const label = useArrivalVocab().linesLabel;
   const costed = new Map(costing.lines.map((line) => [line.key, line]));
   const blocks: ReactNode[] = [];
   let group: ArrivalLine[] = [];
@@ -35,7 +37,7 @@ export function ArrivalLineRows(props: ArrivalLineRowsProps) {
     const rows = group;
     group = [];
     blocks.push(
-      <ListCard key={`rows-${rows[0]?.key ?? ""}`} label={LINES_LABEL}>
+      <ListCard key={`rows-${rows[0]?.key ?? ""}`} label={label}>
         {rows.map((line) => (
           <ListCardRow
             key={line.key}

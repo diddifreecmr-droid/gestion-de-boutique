@@ -1,7 +1,8 @@
 import type { SaleLocation } from "../../../core/gateways/catalogContract";
 import { ArticleSearchDialog } from "../../sale/ArticleSearchDialog";
 import { arrivalArticleOf, type ArrivalArticle, type ArrivalLine } from "./arrivalDraft";
-import { ADD_FABRIC, createFabricLabel, fabricNameOf } from "./arrivalText";
+import { createFabricLabel, fabricNameOf } from "./arrivalText";
+import { useArrivalVocab } from "./arrivalVocab";
 
 export interface ArrivalSearchProps {
   shopId: string;
@@ -21,19 +22,20 @@ export interface ArrivalSearchProps {
  */
 export function ArrivalSearch(props: ArrivalSearchProps) {
   const { shopId, location, lines, onPick, onCreate, onClose } = props;
+  const vocab = useArrivalVocab();
   return (
     <ArticleSearchDialog
-      title={ADD_FABRIC}
+      title={vocab.addItem}
       shopId={shopId}
       locationId={location.id}
       locationName={location.name}
       excluded={lines.map((line) => line.article.id)}
       onPick={(article) => {
-        onPick(arrivalArticleOf(article));
+        onPick(arrivalArticleOf(article, vocab.measure));
       }}
       onClose={onClose}
       onCreate={{
-        label: createFabricLabel,
+        label: (query) => createFabricLabel(query, vocab),
         run: (query) => {
           onCreate(fabricNameOf(query));
         },
