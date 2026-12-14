@@ -84,6 +84,8 @@ export function InventoryCounting(props: InventoryCountingProps) {
           version: current.version,
           reasons: own,
           global_reason: global === "" ? null : global,
+          // Valeur par défaut du serveur, explicite pour le type généré (comptage aveugle v1).
+          uncounted_as_theoretical: false,
         });
       },
       (validated) => {

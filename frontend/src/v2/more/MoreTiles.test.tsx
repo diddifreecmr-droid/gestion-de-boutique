@@ -88,5 +88,5 @@ describe("Plus v2 — Mon compte (P10)", () => {
 });
 
 function plainText(element: HTMLElement): string {
-  return (element.textContent ?? "").replace(/\s+/g, " ").trim();
+  return element.textContent.replace(/\s+/g, " ").trim();
 }

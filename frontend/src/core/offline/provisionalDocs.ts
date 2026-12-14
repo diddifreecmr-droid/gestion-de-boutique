@@ -112,7 +112,8 @@ export function provisionalExpense(body: ExpenseCreate, doc: ProvisionalDoc): Ex
     number: doc.number,
     spent_on: body.spent_on ?? doc.today,
     amount: body.amount,
-    category_id: body.category_id,
+    // Sans catégorie : le serveur la range dans « Divers » (B8) ; inconnue hors ligne.
+    category_id: body.category_id ?? "",
     payment_mode_id: body.payment_mode_id ?? "",
     tags: [],
     description: body.description ?? null,
