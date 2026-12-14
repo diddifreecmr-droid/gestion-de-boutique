@@ -31,7 +31,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 | F6 | Stock : arrivage | stock | fait (514f9e6 + e553f72) |
 | F7 | Stock : inventaire | stock | fait (6ec745a) |
 | F8 | Créances vendeur et gérant | creances | fait (1dae944) |
-| F9 | Tableau de bord téléphone + ordinateur, dépenses | tableau-de-bord | à faire (après B3, B8, B9) |
+| F9 | Tableau de bord téléphone + ordinateur, dépenses | tableau-de-bord | fait (4530cf2) |
 | F10 | Plus : fournisseurs, dépenses, réglages, vendeurs, compte | plus | fait (3f2909e) |
 
 ## Contrôle (@qa)
