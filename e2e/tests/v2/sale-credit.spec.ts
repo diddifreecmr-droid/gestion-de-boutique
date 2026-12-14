@@ -35,20 +35,20 @@ test("crédit + acompte : client neuf, reste visible dans les Créances du géra
   expect(await blockingViolations(page)).toEqual([]);
 });
 
-test("crédit : nouveau client SANS numéro (« Téléphone (facultatif) »)", async ({
+test("crédit : nouveau client SANS numéro (« Téléphone (facultatif) », B11)", async ({
   page,
   textileShop,
 }, info) => {
-  test.fail(
-    true,
-    "BUG : nouvelle-vente.md § 6 ter dit « numéro facultatif » et l'écran l'affiche, mais le " +
-      "backend refuse (« Nom et téléphone du client obligatoires », " +
-      "backend/app/application/sales/resolver.py:94).",
-  );
+  const name = `Sans numéro ${unique(info)}`;
   await signIn(page, textileShop.sellerPhone, textileShop.sellerPin);
   await page.goto(v2(textileShop, "vente/nouvelle"));
   await addFabricLine(page, SATIN.query, SATIN.article, "1");
-  await creditCustomer(page, { name: `Sans numéro ${unique(info)}` }, "0");
+  await creditCustomer(page, { name }, "0");
   await page.getByRole("button", { name: "Valider la vente" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Vente enregistrée/ })).toBeVisible();
+
+  await switchTo(page, textileShop.ownerPhone, textileShop.ownerPin);
+  await page.goto(v2(textileShop, "creances"));
+  const debtors = page.getByRole("list", { name: "Clients qui doivent" });
+  await expect(debtors.getByRole("button", { name: new RegExp(`^${name} `) })).toBeVisible();
 });

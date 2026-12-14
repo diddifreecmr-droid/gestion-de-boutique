@@ -84,9 +84,6 @@ après l'autre.
 
 ## Défauts connus (`test.fail`)
 
-- **Client à crédit sans numéro** (`tests/v2/sale-credit.spec.ts`) : l'écran dit « Téléphone
-  (facultatif) » (nouvelle-vente.md § 6 ter) mais le backend refuse
-  (`backend/app/application/sales/resolver.py:94`).
 - **Connexions simultanées** (`tests/v2/login-concurrency.spec.ts`) : 409 `VERSION_CONFLICT`
   (`backend/app/application/identity/use_cases/login.py:98-100`).
 
