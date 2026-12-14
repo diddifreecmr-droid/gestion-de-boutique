@@ -25,8 +25,10 @@ boutique ; Garoua-Boulaï et Ngaoundéré, entrepôts). Reprend l'idée du cahie
 
 ## Accès
 
-- Gérant : « Plus » → **Déplacements** ; bouton **« Déplacer »** sur l'écran Stock.
-- Comptable : entrée **« Déplacements »** de son menu ; bouton « Déplacer » sur le Stock.
+- Gérant : « Plus » → **Déplacements**.
+- Comptable : entrée **« Déplacements »** de son menu.
+- **Pas de bouton sur l'écran Stock** (décision client du 2026-12-14 : le Stock est déjà assez
+  chargé ; les déplacements se lancent depuis « Plus »).
 
 ## 1. Créer un déplacement
 
