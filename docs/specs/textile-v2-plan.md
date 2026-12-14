@@ -26,7 +26,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 | F1 | Coquille v2 (route `/v2/s/:shopId`, en-tête, barre du bas, rôles) + composants Figma manquants | tous | fait (25dca6d) |
 | F2 | Accueil vendeur / gérant | accueil | fait (d4d4669) |
 | F3 | Nouvelle vente | nouvelle-vente | fait (0eb6206) |
-| F4 | Ventes + signalement | ventes | à faire (après B3) |
+| F4 | Ventes + signalement | ventes | fait (`1397814`) |
 | F5 | Stock : liste, nouvel article | stock | fait (1ffbd1d) |
 | F6 | Stock : arrivage | stock | fait (514f9e6 + e553f72) |
 | F7 | Stock : inventaire | stock | fait (6ec745a) |
@@ -63,3 +63,4 @@ suite complète `uv run pytest` verte à chaque tâche.
 | # | Tâche | État |
 |---|---|---|
 | L1 | Libellés explicites partout (verbe + objet : « Toutes les ventes », « Imprimer le reçu », « Abandonner la vente »…) sur les écrans Textile et Prêt-à-porter, Figma et code. Décision client du 2026-12-14 : ce qui est déjà fait reste tel quel jusqu'à la livraison | à faire |
+| L2 | Hors connexion partielle : une réussite d'une autre requête remet l'état « en ligne » et relit encore une fois le bloc en échec (quelques lectures de trop, plus de boucle depuis `a6d286e`). Fonder le retour en ligne sur une vraie reconnexion | à faire |
