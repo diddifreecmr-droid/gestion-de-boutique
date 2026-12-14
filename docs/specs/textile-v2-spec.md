@@ -12,8 +12,9 @@ tags: [frontend, backend, textile, v2, additive]
 
 Construire une **nouvelle interface Textile (v2)** qui implémente les 7 parcours validés avec le
 client (`docs/parcours/*.md`) et les maquettes Figma `2xutM8bYzuZth76XGofYq5`, **à côté** de
-l'interface actuelle, sans la modifier. Quand le client valide la v2, elle remplace l'ancienne,
-puis on l'étend aux profils Motos et Prêt-à-porter.
+l'interface actuelle, sans la modifier. Le client a validé la v2 le 2026-12-14 et **garde les deux
+interfaces** (v1 par défaut, v2 à `/v2/s/:shopId`) ; on l'étend aux profils Motos et Prêt-à-porter
+de la même façon, sans remplacer leur v1 (décision 3, § 11).
 
 Le serveur n'est modifié **que par ajouts** : nouveaux champs facultatifs, nouvelles routes,
 nouvelles migrations. Aucune route ni règle existante ne change de comportement.
@@ -247,6 +248,8 @@ Erreurs : codes métier existants (`shared/errors.py`), 422 explicite, jamais d'
    tant que le gérant n'a rien décidé.
 2. **Orange Money et MTN ne sont pas masqués** : chaque vente affiche son mode réel ; les filtres
    et totaux « Mobile Money » regroupent Orange Money, MTN et Mobile Money (famille de mode).
+3. **Pas de bascule** (2026-12-14) : la v2 Textile est validée mais **ne remplace pas** la v1 ; les
+   deux restent accessibles. Même règle pour Prêt-à-porter et Motos.
 
 ## 12. Questions ouvertes
 
