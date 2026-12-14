@@ -102,6 +102,12 @@ ROWS: Mapping[str, tuple[Cell, ...]] = {
             Cell("POST /sales/{sale_id}/cancel-flag", "Y---", V2)),
     # Textile v2 T11/T12 (parcours Créances) : tout vendeur encaisse le crédit de n'importe
     # quel client, même celui d'un autre vendeur (V2) ; comptable et chauffeur refusés.
+    # Motos v2 M4 (Lot 2, « Créer et réceptionner un déplacement » : Tout | — | Tout | —) ;
+    # annuler : comptable sur son déplacement (celui de la recette est le sien), le jour même.
+    "M32": tuple(Cell(r, "Y-Y-") for r in (
+        "GET /transfers", "POST /transfers", "GET /transfers/{transfer_id}",
+        "POST /transfers/{transfer_id}/receive")),
+    "M33": (Cell("POST /transfers/{transfer_id}/cancel", "Y-Y-"),),
     "T11": (Cell("POST /customers/{customer_id}/payments", "YY--"),
             Cell("POST /customers/{customer_id}/payments", "YY--",
                  {"customer_id": "customer_seller2"})),
@@ -110,5 +116,6 @@ ROWS: Mapping[str, tuple[Cell, ...]] = {
 # Préparation propre à une ligne (avant toute requête).
 SETUP: Mapping[str, Callable[[Side], None]] = {"M17": lambda side: approval(side, True)}
 
-# Lignes § 4.2 hors Lot 1 : aucune route ne doit exister sans ses droits.
-LOT2_PATHS = ("/transfers", "/trucks", "/drivers", "/trips", "/payroll", "/imports")
+# Lignes § 4.2 hors Lot 1 : aucune route ne doit exister sans ses droits (`/transfers` :
+# ouvertes par la v2 Motos, M4, lignes M32 et M33 ci-dessus).
+LOT2_PATHS = ("/trucks", "/drivers", "/trips", "/payroll", "/imports")

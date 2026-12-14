@@ -56,7 +56,10 @@ def test_every_successful_write_is_journaled(world: World) -> None:
         if journal_size(side) <= before and route not in NOT_JOURNALED:
             silent.append(route)
     assert silent == [], silent
-    assert len(exercised) >= len(writes) - 8, sorted(set(writes) - set(exercised))
+    # 9 : un déplacement se reçoit **ou** s'annule (M4) — l'annulation, après la réception,
+    # est refusée (422) ; elle est journalisée « sensible » (tests/http/stock/test_transfers_http).
+    assert len(exercised) >= len(writes) - 9, sorted(set(writes) - set(exercised))
+    assert "POST /transfers/{transfer_id}/receive" in exercised
     assert denied_count(side) == 0
 
 

@@ -18,6 +18,7 @@ PARAMS = {
     "mode_id": "cash", "category_id": "fuel", "inventory_id": "inventory",
     "report_id": "report", "request_id": "price_request", "reminder_id": "reminder",
     "alert_id": "alert", "entity_id": "sale_seller", "user_id": "seller2",
+    "transfer_id": "transfer",
 }  # fmt: skip
 CONSTANTS = {"metric": "sales", "entity_type": "sale", "fabric": "Djampar"}
 _PARAM = re.compile(r"\{(\w+)\}")

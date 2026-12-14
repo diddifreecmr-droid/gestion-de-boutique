@@ -136,11 +136,17 @@ def _seed(side: Side) -> None:
 
 
 def _extras(side: Side) -> None:
-    """Objets visés par les routes à identifiant : inventaire, signalement, demande de prix…"""
+    """Objets visés par les routes à identifiant : inventaire, déplacement, signalement, demande
+    de prix…"""
     owner, seller = side.owner, side.sessions["seller"]
     inventory = side.ok("POST", "/inventories", side.sessions["accountant"],
                         json={"location_id": side.ids["ngaoundéré"]})  # fmt: skip
     side.ids["inventory"] = inventory["id"]
+    transfer = side.ok("POST", "/transfers", side.sessions["accountant"], json={
+        "from_location_id": side.ids["garoua"], "to_location_id": side.ids["garoua-boulaï"],
+        "lines": [{"article_id": side.ids["article"], "quantity": "1"}],
+    })  # fmt: skip
+    side.ids["transfer"] = transfer["id"]
     sale = side.ids["sale_seller"]
     report = side.ok("POST", f"/sales/{sale}/error-reports", seller, json={"description": "prix"})
     side.ids["report"] = report["id"]

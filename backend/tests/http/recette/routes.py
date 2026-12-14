@@ -17,6 +17,11 @@ def _article(side: Side) -> dict[str, Any]:
     return {"fields": {**HJ["fields"], "model": unique("HJ")}}
 
 
+def _receive(side: Side) -> dict[str, Any]:
+    version = side.version(f"/transfers/{side.ids['transfer']}")
+    return {"version": version, "lines": [{"article_id": side.ids["article"], "quantity": "1"}]}
+
+
 SHOP_ROUTES: Mapping[str, Body | None] = {
     "GET /audit": None,
     "GET /audit/entities/{entity_type}/{entity_id}": None,
@@ -82,6 +87,14 @@ SHOP_ROUTES: Mapping[str, Body | None] = {
     "POST /inventories/{inventory_id}/validate": versioned(
         "/inventories/{inventory_id}", global_reason="comptage"),
     "POST /inventories/{inventory_id}/abandon": versioned("/inventories/{inventory_id}"),
+    # Motos v2 M4 : déplacements (le déplacement de la recette part de Garoua, 1 moto)
+    "GET /transfers": None,
+    "POST /transfers": lambda s: {
+        "from_location_id": s.ids["garoua"], "to_location_id": s.ids["garoua-boulaï"],
+        "lines": [{"article_id": s.ids["article"], "quantity": "1"}]},
+    "GET /transfers/{transfer_id}": None,
+    "POST /transfers/{transfer_id}/receive": _receive,
+    "POST /transfers/{transfer_id}/cancel": versioned("/transfers/{transfer_id}"),
 }  # fmt: skip
 
 
