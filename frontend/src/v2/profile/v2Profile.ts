@@ -3,7 +3,7 @@
  * code** d'écrans, paramétré ici plutôt que par des `if (profil === …)` dispersés. Textile :
  * mètres et rouleaux, couleurs d'un tissu ; Prêt-à-porter : pièces, références d'un article,
  * « Détail » libre sur la ligne de vente ; Motos : une moto par ligne (couleur, châssis), prix
- * libre, stock lu par lieu.
+ * libre, stock lu par lieu, déplacements entre lieux.
  */
 import type { SaleMode } from "../../core/gateways/salesContract";
 
@@ -58,6 +58,8 @@ export interface V2Profile {
   stockByLocation: boolean;
   /** Vente : chercher une vente par numéro, client ou châssis (gérant). */
   salesSearch: boolean;
+  /** Déplacements de stock entre lieux (deplacements.md) : tuile du Plus, gérant et comptable. */
+  transfers: boolean;
 }
 
 const PIECE: Counted = { unit: "PIECE", one: "pièce", many: "pièces", per: "à la pièce" };
@@ -82,6 +84,7 @@ const PLAIN = {
   freePrice: false,
   stockByLocation: false,
   salesSearch: false,
+  transfers: false,
 } as const;
 
 export const V2_PROFILES: Readonly<Record<V2ProfileCode, V2Profile>> = {
@@ -121,6 +124,7 @@ export const V2_PROFILES: Readonly<Record<V2ProfileCode, V2Profile>> = {
     freePrice: true,
     stockByLocation: true,
     salesSearch: true,
+    transfers: true,
   },
 };
 

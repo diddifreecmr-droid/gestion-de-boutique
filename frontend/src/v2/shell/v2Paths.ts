@@ -17,6 +17,7 @@ export const V2_SEGMENTS = {
   moreSettings: "plus/reglages",
   moreShop: "plus/reglages/boutique",
   moreSellers: "plus/reglages/vendeurs",
+  moreTransfers: "plus/deplacements",
   account: "plus/compte",
   dashboard: "tableau-de-bord",
 } as const;

@@ -10,6 +10,8 @@ export const DASHBOARD = "Tableau de bord";
 export const SUPPLIERS = "Arrivages et fournisseurs";
 export const EXPENSES = "Dépenses";
 export const SETTINGS = "Réglages";
+export const TRANSFERS = "Déplacements";
+export const TRANSFERS_DETAIL = "Motos envoyées d'un lieu à un autre";
 
 /* Vendeur (P0 bis) et réglages (P6). */
 export const ACCOUNT = "Mon compte";

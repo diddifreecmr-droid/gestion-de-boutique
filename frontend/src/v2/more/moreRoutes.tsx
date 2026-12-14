@@ -1,5 +1,7 @@
 import type { RouteObject } from "react-router";
 import { V2_SEGMENTS } from "../shell/v2Paths";
+import { TransfersOnly } from "../transfers/TransfersOnly";
+import { TransfersPage } from "../transfers/TransfersPage";
 import { ExpensesPage } from "./ExpensesPage";
 import { MoreTiles } from "./MoreTiles";
 import { OwnerOnly } from "./OwnerOnly";
@@ -21,7 +23,7 @@ function under(segment: string): string {
 /**
  * Écrans de l'onglet Plus (docs/parcours/plus.md), enfants de `V2MorePage` : les tuiles,
  * puis — gérant seulement — fournisseurs, dépenses, réglages (boutique, vendeurs) ; « Mon
- * compte » pour tous. Clients, Journal et Import n'ont pas d'adresse ici (masqués, T20).
+ * compte » pour tous ; déplacements (Motos) au gérant et au comptable. Clients, Journal et Import n'ont pas d'adresse ici (masqués, T20).
  */
 export const moreRoutes: RouteObject[] = [
   { index: true, element: <MoreTiles /> },
@@ -63,6 +65,14 @@ export const moreRoutes: RouteObject[] = [
       <OwnerOnly>
         <SellersPage />
       </OwnerOnly>
+    ),
+  },
+  {
+    path: under(V2_SEGMENTS.moreTransfers),
+    element: (
+      <TransfersOnly>
+        <TransfersPage />
+      </TransfersOnly>
     ),
   },
   { path: under(V2_SEGMENTS.account), element: <V2AccountPage /> },
