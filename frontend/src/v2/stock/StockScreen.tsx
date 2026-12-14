@@ -3,6 +3,8 @@ import { CircleCheck, PackageOpen } from "lucide-react";
 import { useLocation } from "react-router";
 import { ChoiceChips, EmptyState, SearchField, type ChoiceOption } from "../../shared/ui";
 import { HomePending } from "../home/HomePending";
+import { useV2Profile } from "../profile/v2ProfileContext";
+import { stockSearchLabel } from "../profile/v2Words";
 import { recordedText } from "./arrival/arrivalText";
 import { recordedArrivalOfState, type RecordedArrival } from "./arrival/recordedArrival";
 import { createdArticleOf, type CreatedArticle } from "./createdArticle";
@@ -15,7 +17,6 @@ import { useStockMatrix } from "./useStockMatrix";
 
 export type StockScreenRole = "owner" | "seller";
 
-export const SEARCH_LABEL = "Rechercher un tissu";
 export const FILTER_LABEL = "Afficher";
 export const STOCK_OFFLINE = "Connexion nécessaire pour afficher le stock.";
 export const STOCK_FAILED = "Stock indisponible";
@@ -74,6 +75,7 @@ function RecordedMessage({ recorded }: { recorded: RecordedArrival }) {
  */
 export function StockScreen({ shopId, role }: { shopId: string; role: StockScreenRole }) {
   const owner = role === "owner";
+  const profile = useV2Profile();
   const { load, retry } = useStockMatrix(shopId, role);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StockFilter>("all");
@@ -90,8 +92,8 @@ export function StockScreen({ shopId, role }: { shopId: string; role: StockScree
       {inventoried !== null && <RecordedInventoryMessage recorded={inventoried} />}
       {owner && <StockActions shopId={shopId} />}
       <SearchField
-        label={SEARCH_LABEL}
-        placeholder="Nom du tissu ou de la couleur"
+        label={stockSearchLabel(profile)}
+        placeholder={profile.searchHint}
         value={query}
         onChange={setQuery}
       />

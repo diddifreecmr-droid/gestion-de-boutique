@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { AlertCircle, Check } from "lucide-react";
 import { appCatalogAdmin } from "../../core/gateways/catalogAdminContext";
-import { useActivePieceWords } from "../../core/profile/activeProfile";
 import { useServices } from "../../core/services/servicesContext";
 import type { SubmitFailure } from "../../features/catalog/catalogErrors";
 import { useCatalogSubmit } from "../../features/catalog/useCatalogSubmit";
-import { ActionBar, AmountField, Button, TextField } from "../../shared/ui";
+import { ActionBar, Button } from "../../shared/ui";
+import { useV2Profile } from "../profile/v2ProfileContext";
+import { ApparelFields, TextileFields } from "./ArticleFields";
 import {
   draftErrors,
   EMPTY_DRAFT,
@@ -15,8 +16,6 @@ import {
 } from "./newArticleDraft";
 
 export const SAVE_LABEL = "Enregistrer l'article";
-export const FABRIC_HINT = "Un tissu existant ou un nouveau nom";
-export const THRESHOLD_HINT = "Pastille « Stock bas » sous cette quantité";
 
 /** Refus du serveur en une phrase ; un conflit de version est impossible à la création. */
 function failureText(failure: SubmitFailure): string {
@@ -41,16 +40,16 @@ export interface NewArticleFormProps {
 
 /**
  * Formulaire « Nouvel article » (Figma S6) : tissu, couleur, longueur d'un rouleau, prix de
- * vente au mètre, alerte stock bas. Un seul envoi à la fois ; le refus du serveur est annoncé
+ * vente au mètre, alerte stock bas ; Prêt-à-porter : article, référence, prix à la pièce, alerte. Un seul envoi à la fois ; le refus du serveur est annoncé
  * (`role="alert"`) et la saisie reste.
  */
 export function NewArticleForm({ shopId, onSaved, initial, saveLabel }: NewArticleFormProps) {
   const gateway = appCatalogAdmin(useServices());
   const submit = useCatalogSubmit();
-  const words = useActivePieceWords();
+  const profile = useV2Profile();
   const [draft, setDraft] = useState<ArticleDraft>({ ...EMPTY_DRAFT, ...initial });
   const [checked, setChecked] = useState(false);
-  const errors = checked ? draftErrors(draft) : {};
+  const errors = checked ? draftErrors(draft, profile) : {};
   const set = (patch: Partial<ArticleDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
   };
@@ -58,8 +57,8 @@ export function NewArticleForm({ shopId, onSaved, initial, saveLabel }: NewArtic
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     setChecked(true);
-    if (Object.keys(draftErrors(draft)).length > 0) return;
-    void submit.run(() => saveArticle(gateway, shopId, draft), onSaved);
+    if (Object.keys(draftErrors(draft, profile)).length > 0) return;
+    void submit.run(() => saveArticle(gateway, shopId, draft, profile), onSaved);
   }
 
   return (
@@ -69,57 +68,11 @@ export function NewArticleForm({ shopId, onSaved, initial, saveLabel }: NewArtic
       className="flex flex-col gap-4"
       onSubmit={onSubmit}
     >
-      <TextField
-        label="Tissu"
-        hint={FABRIC_HINT}
-        autoComplete="off"
-        value={draft.fabric}
-        error={errors.fabric}
-        onChange={(event) => {
-          set({ fabric: event.target.value });
-        }}
-      />
-      <TextField
-        label="Couleur"
-        autoComplete="off"
-        value={draft.color}
-        error={errors.color}
-        onChange={(event) => {
-          set({ color: event.target.value });
-        }}
-      />
-      <TextField
-        label={`Longueur ${words.of} (facultatif)`}
-        hint={`Pour compter le stock en ${words.many} ; vide : tissu vendu au mètre seulement`}
-        inputMode="decimal"
-        autoComplete="off"
-        suffix="m"
-        value={draft.rollLength}
-        error={errors.rollLength}
-        onChange={(event) => {
-          set({ rollLength: event.target.value });
-        }}
-      />
-      <AmountField
-        label="Prix de vente au mètre"
-        value={draft.price}
-        error={errors.price}
-        onChange={(price) => {
-          set({ price });
-        }}
-      />
-      <TextField
-        label="Alerte stock bas (facultatif)"
-        hint={THRESHOLD_HINT}
-        inputMode="decimal"
-        autoComplete="off"
-        suffix="m"
-        value={draft.threshold}
-        error={errors.threshold}
-        onChange={(event) => {
-          set({ threshold: event.target.value });
-        }}
-      />
+      {profile.measure === "meter" ? (
+        <TextileFields draft={draft} errors={errors} set={set} />
+      ) : (
+        <ApparelFields draft={draft} errors={errors} set={set} />
+      )}
       {submit.failure !== null && (
         <p role="alert" className="m-0 flex items-start gap-1 text-body text-danger-text">
           <AlertCircle aria-hidden="true" className="size-6 shrink-0" />

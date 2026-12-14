@@ -2,14 +2,15 @@ import { useId } from "react";
 import { PackageCheck, SearchX } from "lucide-react";
 import type { StockLine } from "../../features/stock/stockView";
 import { EmptyState, ListCard } from "../../shared/ui";
+import { nounCount, variantsOf } from "../profile/v2Profile";
+import { useV2Profile } from "../profile/v2ProfileContext";
+import { noItemMatch, nothingToWatch } from "../profile/v2Words";
 import { SectionHeader } from "../ui/SectionHeader";
 import { fabricGroups, toWatch, type FabricLine } from "./stockLines";
 import { StockRow } from "./StockRow";
-import { colorsCount, noMatch } from "./stockText";
 
 export const WATCH_TITLE = "À surveiller";
 export const LOOSE_TITLE = "Autres articles";
-export const NO_WATCH = "Aucun tissu en rupture ni en stock bas";
 
 interface SectionProps {
   lines: readonly StockLine[];
@@ -20,12 +21,13 @@ interface SectionProps {
 /** « À surveiller » en tête de liste : ruptures puis stock bas ; rien à surveiller : une phrase. */
 export function WatchSection({ lines, owner, shopId }: SectionProps) {
   const id = useId();
+  const profile = useV2Profile();
   const watched = toWatch(lines);
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
       <SectionHeader id={id} title={WATCH_TITLE} />
       {watched.length === 0 ? (
-        <EmptyState icon={PackageCheck} message={NO_WATCH} />
+        <EmptyState icon={PackageCheck} message={nothingToWatch(profile)} />
       ) : (
         <ListCard label={WATCH_TITLE}>
           {watched.map((line) => (
@@ -60,11 +62,15 @@ function Rows({
 }
 
 /**
- * La liste par tissu → couleurs (Figma S0) : un bloc par tissu avec son nombre de couleurs,
- * puis « Autres articles » pour ceux hors nomenclature. Recherche sans résultat : une phrase.
+ * La liste par tissu → couleurs (Figma S0 ; Prêt-à-porter : article → références) : un bloc par
+ * nom avec son nombre de déclinaisons, puis « Autres articles » pour ceux hors nomenclature.
+ * Recherche sans résultat : une phrase.
  */
 export function FabricSections({ lines, owner, shopId, query }: SectionProps & { query: string }) {
-  if (lines.length === 0) return <EmptyState icon={SearchX} message={noMatch(query)} />;
+  const profile = useV2Profile();
+  if (lines.length === 0) {
+    return <EmptyState icon={SearchX} message={noItemMatch(profile, query)} />;
+  }
   const groups = fabricGroups(lines);
   const loose = groups.filter((group) => group.fabric === null).flatMap((group) => group.items);
   return (
@@ -72,8 +78,11 @@ export function FabricSections({ lines, owner, shopId, query }: SectionProps & {
       {groups.map((group) =>
         group.fabric === null ? null : (
           <section key={group.fabric} aria-label={group.fabric} className="flex flex-col gap-2">
-            <SectionHeader title={group.fabric} meta={colorsCount(group.items.length)} />
-            <ListCard label={`Couleurs du tissu ${group.fabric}`}>
+            <SectionHeader
+              title={group.fabric}
+              meta={nounCount(group.items.length, profile.variant)}
+            />
+            <ListCard label={variantsOf(profile, group.fabric)}>
               <Rows items={group.items} owner={owner} shopId={shopId} />
             </ListCard>
           </section>

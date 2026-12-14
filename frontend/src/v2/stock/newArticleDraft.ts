@@ -3,7 +3,8 @@
  * rouleau, prix de vente au mètre, alerte stock bas. Le serveur crée l'article « Tissu —
  * Couleur » (`POST /articles/fabrics`) ; si le tissu existe déjà, la couleur lui est ajoutée
  * (`POST /articles/fabrics/{tissu}/colors`) et reprend ses réglages. Ces règles disent tout de
- * suite quoi corriger ; le serveur reste juge.
+ * suite quoi corriger ; le serveur reste juge. Prêt-à-porter : `apparelArticle.ts` (même
+ * brouillon, `fabric` = nom de l'article, `color` = référence).
  */
 import { ApiError } from "../../core/api/errors";
 import type {
@@ -14,6 +15,8 @@ import type {
 } from "../../core/gateways/catalogAdminContract";
 import { thresholdError, thresholdValue } from "../../features/catalog/extraValues";
 import { colorOf } from "../../features/catalog/fabricGroups";
+import type { V2Profile } from "../profile/v2Profile";
+import { apparelErrors, saveApparelArticle } from "./apparelArticle";
 import type { CreatedArticle } from "./createdArticle";
 
 export interface ArticleDraft {
@@ -44,7 +47,8 @@ export const PRICE_REQUIRED = "Indiquez le prix de vente au mètre";
 
 const LENGTH = /^\d+([.,]\d{1,2})?$/;
 
-export function draftErrors(draft: ArticleDraft): DraftErrors {
+export function draftErrors(draft: ArticleDraft, profile: V2Profile): DraftErrors {
+  if (profile.measure === "piece") return apparelErrors(draft);
   const errors: DraftErrors = {};
   if (draft.fabric.trim() === "") errors.fabric = FABRIC_REQUIRED;
   if (draft.color.trim() === "") errors.color = COLOR_REQUIRED;
@@ -102,7 +106,9 @@ export async function saveArticle(
   gateway: CatalogAdminGateway,
   shopId: string,
   draft: ArticleDraft,
+  profile: V2Profile,
 ): Promise<SavedArticle> {
+  if (profile.measure === "piece") return saveApparelArticle(gateway, shopId, draft);
   const body = draftBody(draft);
   try {
     const created = await gateway.createFabric(shopId, body);

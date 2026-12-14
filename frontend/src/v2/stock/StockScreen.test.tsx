@@ -6,9 +6,14 @@ import { plain } from "../../testing/renderSale";
 import { ADD_ARTICLE, DO_INVENTORY, NEW_ARRIVAL } from "./StockActions";
 import { matrix, openV2Stock, STOCK, V2_STOCK } from "./stockFixtures";
 import { HISTORY } from "./StockRow";
-import { FILTER_LABEL, NO_ARTICLE, SEARCH_LABEL, STOCK_FAILED } from "./StockScreen";
-import { NO_WATCH, WATCH_TITLE } from "./StockSections";
-import { noMatch } from "./stockText";
+import { V2_PROFILES } from "../profile/v2Profile";
+import { noItemMatch, nothingToWatch, stockSearchLabel } from "../profile/v2Words";
+import { FILTER_LABEL, NO_ARTICLE, STOCK_FAILED } from "./StockScreen";
+import { WATCH_TITLE } from "./StockSections";
+
+const SEARCH_LABEL = stockSearchLabel(V2_PROFILES.textile);
+const NO_WATCH = nothingToWatch(V2_PROFILES.textile);
+const noMatch = (query: string) => noItemMatch(V2_PROFILES.textile, query);
 
 beforeEach(() => {
   window.localStorage.clear();
