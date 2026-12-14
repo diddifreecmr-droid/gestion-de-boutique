@@ -17,7 +17,8 @@ Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bor
   Ventes, Stock, Créances, Tableau de bord, Plus.
 - **Couleurs** : bleu Motos (`#0B5D7A`, déjà la couleur par défaut de `tokens.css`), même
   typographie, mêmes composants.
-- **Un article = marque + modèle** (+ cylindrée et catégorie facultatives), règle déjà codée.
+- **Un article = marque + modèle** (+ cylindrée facultative). **Pas de catégorie affichée**
+  (décision client du 2026-12-14).
 - **On vend à l'unité : une moto par ligne de vente.**
 
 ## Nouvelle vente (écart)
@@ -26,7 +27,8 @@ Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bor
   **Pas de vente sans stock** (règle actuelle gardée) : un modèle à 0 est marqué « Rupture » et
   ne peut pas être ajouté.
 - Carte d'une moto : **couleur** (choix), **numéro de châssis** (facultatif ; s'il est saisi,
-  il doit être unique), **numéro de moteur** (facultatif), **prix total** de la ligne.
+  il doit être unique), **prix total** de la ligne. **Pas de numéro de moteur** : au plus le
+  châssis (décision client du 2026-12-14).
 - **Prix libre, comme Textile** : le prix de base est proposé, le vendeur le modifie. Plus de
   prix minimum ni de demande de prix au gérant dans la v2 Motos.
 - Quantité : toujours 1 par ligne ; vendre deux motos du même modèle = deux lignes (chacune
@@ -44,8 +46,8 @@ Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bor
 - Quantités **en motos** ; « À surveiller » en haut ; vendeur sans boutons, coûts ni filtre.
 - **Trois lieux** gardés (Garoua-Boulaï, Ngaoundéré : entrepôts ; Garoua : boutique). La liste
   montre le stock de Garoua et le total ; la fiche d'un modèle détaille par lieu.
-- **Ajouter un article** : marque, modèle, cylindrée (facultatif), catégorie, prix de vente,
-  coût (facultatif). Pas de pastille ni de longueur.
+- **Ajouter un article** : marque, modèle, cylindrée (facultatif), prix de vente, coût
+  (facultatif). Pas de catégorie. Pas de pastille ni de longueur.
 - **Arrivage** : même écran que Textile (coûts répartis, crédit fournisseur), lignes en nombre
   de motos par modèle ; reçu à Garoua (lieu de réception actuel).
 - **Inventaire** : comptage en motos, même parcours que Textile.
