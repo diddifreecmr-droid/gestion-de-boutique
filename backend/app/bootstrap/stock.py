@@ -1,4 +1,5 @@
-"""Assemblage du module Stock (T14) : grand livre, ajustements, inventaires, lectures.
+"""Assemblage du module Stock (T14) : grand livre, ajustements, inventaires, déplacements
+(Motos v2 M4), lectures.
 
 - Un seul `StockLedger` par application : les modules Achats (T15), Ventes (T16) et
   Déplacements (Lot 2) le reçoivent de `StockModule.ledger` pour poster leurs mouvements dans
@@ -20,6 +21,9 @@ from app.application.stock.use_cases.record_adjustment import RecordAdjustment
 from app.application.stock.use_cases.stock_history import ReadArticleMovements, ReadDamagedStock
 from app.application.stock.use_cases.stock_matrix import ReadStockMatrix
 from app.application.stock.use_cases.stock_value import ReadStockValue
+from app.application.stock.use_cases.transfer_create import CreateTransfer
+from app.application.stock.use_cases.transfer_read import GetTransfer, ListTransfers
+from app.application.stock.use_cases.transfer_receive import CancelTransfer, ReceiveTransfer
 from app.bootstrap.identity import IdentityModule
 from app.interface.http.routes.stock_components import StockComponents
 
@@ -46,6 +50,11 @@ def build_stock(identity: IdentityModule) -> StockModule:
         validate_inventory=ValidateInventory(uows, policy, ledger, clock),
         abandon_inventory=AbandonInventory(uows, policy, clock),
         preview_inventory=PreviewInventory(uows, policy),
+        create_transfer=CreateTransfer(uows, policy, ledger, clock),
+        list_transfers=ListTransfers(uows, policy, clock),
+        get_transfer=GetTransfer(uows, policy, clock),
+        receive_transfer=ReceiveTransfer(uows, policy, ledger, clock),
+        cancel_transfer=CancelTransfer(uows, policy, ledger, clock),
         guard=identity.auth.guard,
     )
     return StockModule(ledger=ledger, http=http)

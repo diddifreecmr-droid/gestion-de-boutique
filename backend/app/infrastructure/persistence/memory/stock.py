@@ -1,5 +1,6 @@
 """Adaptateurs mémoire du stock (T14) : projection, grand livre (ajout seul), ajustements,
-inventaires. Même sémantique que l'adaptateur SQL (`tests/contracts/test_stock_contract.py`).
+inventaires, déplacements. Même sémantique que l'adaptateur SQL
+(`tests/contracts/test_stock_contract.py`, `test_transfers_contract.py`).
 
 Concurrence : la projection est un agrégat versionné ; deux transactions qui la modifient
 s'excluent au `commit` (`VersionConflict`), deux créations du même couple article x lieu par la
@@ -16,15 +17,23 @@ from app.application.stock.ports import (
     InventoryRepository,
     StockLevelRepository,
     StockMovementLog,
+    TransferRepository,
     movement_position,
 )
 from app.domain.catalog.ids import ArticleId
 from app.domain.shops.ids import LocationId
 from app.domain.stock.adjustment import Adjustment
-from app.domain.stock.ids import AdjustmentId, InventoryId, StockLevelId, StockMovementId
+from app.domain.stock.ids import (
+    AdjustmentId,
+    InventoryId,
+    StockLevelId,
+    StockMovementId,
+    TransferId,
+)
 from app.domain.stock.inventory import Inventory
 from app.domain.stock.level import StockLevel
 from app.domain.stock.movement import StockMovement
+from app.domain.stock.transfer import Transfer
 from app.domain.stock.values import MovementType
 from app.infrastructure.persistence.memory.database import Row
 from app.infrastructure.persistence.memory.shop_store import MemoryShopStore
@@ -115,9 +124,17 @@ class MemoryInventoryRepository(_Listing[InventoryId, Inventory], InventoryRepos
         return [inventory for inventory in found if inventory.started_at >= since]
 
 
+class MemoryTransferRepository(_Listing[TransferId, Transfer], TransferRepository):
+    table = "stock_transfers"
+
+    def list_all(self) -> list[Transfer]:
+        return self._sorted(key=lambda t: (t.created_at, t.id))[::-1]
+
+
 MEMORY_STOCK_REPOSITORIES = (
     MemoryStockLevelRepository,
     MemoryStockMovementLog,
     MemoryAdjustmentRepository,
     MemoryInventoryRepository,
+    MemoryTransferRepository,
 )

@@ -10,6 +10,9 @@ from app.application.stock.use_cases.record_adjustment import RecordAdjustment
 from app.application.stock.use_cases.stock_history import ReadArticleMovements, ReadDamagedStock
 from app.application.stock.use_cases.stock_matrix import ReadStockMatrix
 from app.application.stock.use_cases.stock_value import ReadStockValue
+from app.application.stock.use_cases.transfer_create import CreateTransfer
+from app.application.stock.use_cases.transfer_read import GetTransfer, ListTransfers
+from app.application.stock.use_cases.transfer_receive import CancelTransfer, ReceiveTransfer
 from app.interface.http.security import AuthGuard
 
 
@@ -26,4 +29,9 @@ class StockComponents:
     validate_inventory: ValidateInventory
     abandon_inventory: AbandonInventory
     preview_inventory: PreviewInventory
+    create_transfer: CreateTransfer
+    list_transfers: ListTransfers
+    get_transfer: GetTransfer
+    receive_transfer: ReceiveTransfer
+    cancel_transfer: CancelTransfer
     guard: AuthGuard

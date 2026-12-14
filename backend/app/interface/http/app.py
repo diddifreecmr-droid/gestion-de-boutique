@@ -43,6 +43,7 @@ from app.interface.http.routes.stock_components import StockComponents
 from app.interface.http.routes.suppliers import build_suppliers_router
 from app.interface.http.routes.sync import build_sync_router
 from app.interface.http.routes.sync_components import SyncComponents
+from app.interface.http.routes.transfers import build_transfers_router
 
 
 def create_app(
@@ -94,6 +95,7 @@ def create_app(
     if stock is not None:
         shop.include(build_stock_router(stock), Module.CATALOG)
         shop.include(build_inventories_router(stock), Module.CATALOG)
+        shop.include(build_transfers_router(stock), Module.CATALOG)
     if purchasing is not None:
         shop.include(build_suppliers_router(purchasing), Module.PURCHASES)
         shop.include(build_purchases_router(purchasing), Module.PURCHASES)

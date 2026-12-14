@@ -32,6 +32,7 @@ from app.infrastructure.persistence.sqlalchemy.stock import (
     optional_quantity,
     quantity,
 )
+from app.infrastructure.persistence.sqlalchemy.transfers import SqlTransferRepository
 
 
 def _uuid(value: EntityId | None) -> UUID | None:
@@ -170,4 +171,5 @@ SQL_STOCK_REPOSITORIES = (
     SqlStockMovementLog,
     SqlAdjustmentRepository,
     SqlInventoryRepository,
+    SqlTransferRepository,
 )

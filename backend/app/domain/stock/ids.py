@@ -25,3 +25,9 @@ class InventoryId(EntityId):
     """Inventaire d'un lieu (UC-STK-07)."""
 
     __slots__ = ()
+
+
+class TransferId(EntityId):
+    """Déplacement de stock entre deux lieux (parcours Déplacements, Motos v2 M4)."""
+
+    __slots__ = ()

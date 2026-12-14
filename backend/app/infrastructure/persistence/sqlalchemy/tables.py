@@ -4,11 +4,11 @@ Les tables métier rejoignent `metadata` (`schema.py`) avec leur module : `table
 (comptes, sessions, comptes commerçants), `tables_shops` (socle des boutiques) depuis T10,
 `tables_catalog`, `tables_expenses`, `tables_stock`, `tables_purchasing`, `tables_sales` et
 `tables_sales_returns`, `tables_receivables`, `tables_sync` (T13 à T23), `tables_attachments`,
-`tables_imports` (T32), importés ici pour que ce module expose **tout** le schéma ; chaque
-ajout s'accompagne d'une migration. Conventions (specs § 5.1) : identifiants UUIDv7 fournis
-par l'application (`sa.Uuid`, natif sur PostgreSQL, `CHAR(32)` ailleurs), `shop_id` en tête
-des index, `version` pour le verrou optimiste, `BIGINT` pour les compteurs et montants. Aucun
-trigger ni procédure.
+`tables_imports` (T32), `tables_transfers` (Motos v2 M4), importés ici pour que ce module
+expose **tout** le schéma ; chaque ajout s'accompagne d'une migration. Conventions
+(specs § 5.1) : identifiants UUIDv7 fournis par l'application (`sa.Uuid`, natif sur
+PostgreSQL, `CHAR(32)` ailleurs), `shop_id` en tête des index, `version` pour le verrou
+optimiste, `BIGINT` pour les compteurs et montants. Aucun trigger ni procédure.
 """
 
 import sqlalchemy as sa
@@ -34,6 +34,9 @@ from app.infrastructure.persistence.sqlalchemy import (
 from app.infrastructure.persistence.sqlalchemy import tables_shops as tables_shops
 from app.infrastructure.persistence.sqlalchemy import tables_stock as tables_stock
 from app.infrastructure.persistence.sqlalchemy import tables_sync as tables_sync
+from app.infrastructure.persistence.sqlalchemy import (
+    tables_transfers as tables_transfers,
+)
 from app.infrastructure.persistence.sqlalchemy.schema import NAMING_CONVENTION, metadata
 
 __all__ = [

@@ -5,6 +5,7 @@
   couple → `Duplicate` sur cette contrainte, rejouée comme un conflit de version.
 - `StockMovementLog` : grand livre **en ajout seul** (ni `update` ni suppression, comme le
   journal) ; écrit uniquement par `StockLedger`, dans la transaction du document source.
+- `TransferRepository` : déplacements entre lieux (Motos v2 M4), du plus récent au plus ancien.
 - `InventoryRepository` : `INVENTORY_OPEN_LOCATION` = « un seul inventaire en cours par lieu »
   (clé `NULL` une fois validé ou abandonné, comme `alert_active_dedup`).
 """
@@ -22,10 +23,17 @@ from app.application.shops.ports import ShopRecordRepository
 from app.domain.catalog.ids import ArticleId
 from app.domain.shops.ids import LocationId
 from app.domain.stock.adjustment import Adjustment
-from app.domain.stock.ids import AdjustmentId, InventoryId, StockLevelId, StockMovementId
+from app.domain.stock.ids import (
+    AdjustmentId,
+    InventoryId,
+    StockLevelId,
+    StockMovementId,
+    TransferId,
+)
 from app.domain.stock.inventory import Inventory
 from app.domain.stock.level import StockLevel
 from app.domain.stock.movement import StockMovement
+from app.domain.stock.transfer import Transfer
 from app.domain.stock.values import MovementType
 
 STOCK_LEVEL_KEY = "stock_level_article_location"
@@ -115,3 +123,9 @@ class InventoryRepository(ShopRecordRepository[InventoryId, Inventory]):
     def started_since(self, since: datetime) -> list[Inventory]:
         """Inventaires lancés à partir de `since` (tous statuts), du plus ancien au plus récent
         (annulation d'un import : un inventaire qui compte un article du lot la bloque)."""
+
+
+class TransferRepository(ShopRecordRepository[TransferId, Transfer]):
+    @abstractmethod
+    def list_all(self) -> list[Transfer]:
+        """Tous les déplacements de la boutique, du plus récent au plus ancien (création, id)."""
