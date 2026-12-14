@@ -6,6 +6,7 @@ import { formatMoney } from "../../shared/format";
 import { Button, ChoiceChips, EmptyState, Skeleton } from "../../shared/ui";
 import { useLoad } from "../expenses/useLoad";
 import { debtsOf, originText } from "./receivableRules";
+import { nameAndPhone } from "../customers/customerFields";
 
 export interface CustomerDebtsProps {
   shopId: string;
@@ -42,7 +43,7 @@ export function CustomerDebts({
   return (
     <>
       <p className="m-0 text-lead break-words text-text">
-        {customer.name} — {customer.phone}
+        {nameAndPhone(customer.name, customer.phone)}
       </p>
       {change}
       {debts.length > 1 && (

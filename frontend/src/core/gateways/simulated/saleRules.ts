@@ -52,13 +52,11 @@ export function checkShape(command: RecordSaleCommand): void {
   if (command.kind === "credit") {
     const customer = command.customer;
     const blank = (text: string | null | undefined) => (text ?? "").trim() === "";
-    // Client existant (`id`, comme l'échange à crédit) ou création rapide (nom et téléphone).
+    // Client existant (`id`, comme l'échange à crédit) ou création rapide (nom ; téléphone
+    // facultatif, B11 — comme le serveur).
     const known = customer !== null && customer !== undefined && !blank(customer.id);
-    if (
-      !known &&
-      (customer === null || customer === undefined || blank(customer.name) || blank(customer.phone))
-    ) {
-      invalid("Client obligatoire (nom et téléphone) pour une vente à crédit", "customer");
+    if (!known && (customer === null || customer === undefined || blank(customer.name))) {
+      invalid("Nom du client obligatoire", "customer");
     }
   }
 }

@@ -60,6 +60,8 @@ export const lastPaymentText = (on: string) => `dernier versement le ${formatDat
 
 /* Fiche d'un client (G1). */
 export const CALL = "Appeler";
+/** Client sans numéro (B11) : affiché à la place du téléphone, aucun bouton « Appeler ». */
+export const NO_PHONE = "Sans numéro";
 export const CREDITS_LABEL = "Achats à crédit";
 export const PAYMENTS_LABEL = "Versements";
 export const NO_CREDIT = "Aucun achat à crédit en cours.";

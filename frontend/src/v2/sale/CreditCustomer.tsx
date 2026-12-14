@@ -47,11 +47,11 @@ function Suggestions({
           <ListCardRow
             key={customer.id}
             title={customer.name}
-            subtitle={customer.phone}
+            subtitle={customer.phone ?? "Sans numéro"}
             onOpen={() => {
               onChange({
                 name: customer.name,
-                phone: customer.phone,
+                phone: customer.phone ?? "",
                 existing: customer,
                 chosen: true,
               });

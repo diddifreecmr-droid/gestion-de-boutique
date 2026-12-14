@@ -9,6 +9,7 @@ import { formatDate, formatMoney, formatTime } from "../../../shared/format";
 import { DEFAULT_PRINTING } from "../../receivables/receipt/printing";
 import { printProfileOf } from "../receipt/printProfile";
 import { charsPerLine, type PdfLine, type PdfPage } from "./pdfDocument";
+import { nameAndPhone } from "../../customers/customerFields";
 
 export interface ReceiptPdfModel {
   page: PdfPage;
@@ -113,7 +114,7 @@ export function saleReceiptModel(receipt: Receipt): ReceiptPdfModel {
   out.text(`Le ${formatDate(receipt.sold_at)} à ${formatTime(receipt.sold_at)}`);
   out.text(`${receipt.seller_role_label} : ${receipt.seller_name}`);
   if (receipt.customer !== null) {
-    out.text(`Client : ${receipt.customer.name} — ${receipt.customer.phone}`);
+    out.text(`Client : ${nameAndPhone(receipt.customer.name, receipt.customer.phone)}`);
   }
   out.rule();
   for (const line of receipt.lines) {
@@ -148,7 +149,7 @@ export function installmentReceiptModel(receipt: InstallmentReceipt): ReceiptPdf
   out.center("Reçu de versement", true);
   out.text(`N° ${receipt.number}`);
   out.text(`Le ${formatDate(receipt.paid_on)}`);
-  out.text(`Client : ${receipt.customer_name} — ${receipt.customer_phone}`);
+  out.text(`Client : ${nameAndPhone(receipt.customer_name, receipt.customer_phone)}`);
   if (receipt.sale_number !== null) out.text(`Vente : ${receipt.sale_number}`);
   out.rule();
   out.row("Versement", formatMoney(receipt.amount), true);

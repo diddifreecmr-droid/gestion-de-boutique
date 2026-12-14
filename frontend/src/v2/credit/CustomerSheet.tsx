@@ -16,6 +16,7 @@ import {
   DUE_LABEL,
   NO_CREDIT,
   NO_PAYMENT,
+  NO_PHONE,
   PAYMENT_TITLE,
   PAYMENTS_LABEL,
   SHEET_FAILED,
@@ -90,15 +91,17 @@ export function CustomerSheet({ shopId, customer, credits, onBack, onPay }: Cust
             <span className="text-amount font-bold tabular-nums text-credit-text">
               {formatMoney(load.value.total_due)}
             </span>
-            <span className="text-body text-text-muted">{customer.phone}</span>
+            <span className="text-body text-text-muted">{customer.phone ?? NO_PHONE}</span>
           </p>
-          <a
-            href={`tel:${customer.phone}`}
-            className={buttonClasses("secondary", "md", true, false)}
-          >
-            <Phone aria-hidden="true" className="size-6" />
-            {CALL}
-          </a>
+          {customer.phone !== null && (
+            <a
+              href={`tel:${customer.phone}`}
+              className={buttonClasses("secondary", "md", true, false)}
+            >
+              <Phone aria-hidden="true" className="size-6" />
+              {CALL}
+            </a>
+          )}
         </section>
       )}
       <SectionHeader title={CREDITS_LABEL} />

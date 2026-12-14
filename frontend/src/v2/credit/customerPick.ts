@@ -6,7 +6,8 @@ import { customerKind } from "../../features/sales/buildCommand";
 export interface PickedCustomer {
   id: string;
   name: string;
-  phone: string;
+  /** `null` : client sans numéro (B11). */
+  phone: string | null;
   kind: CustomerKind;
 }
 

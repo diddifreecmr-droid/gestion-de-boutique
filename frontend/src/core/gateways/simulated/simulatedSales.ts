@@ -86,7 +86,7 @@ export function createSimulatedSales(world: World): SalesGateway {
         .filter(
           (customer) =>
             normalize(customer.name).includes(text) ||
-            (digits.length >= 3 && customer.phone.includes(digits)),
+            (digits.length >= 3 && customer.phone !== null && customer.phone.includes(digits)),
         )
         .map((customer) => {
           const summary: Partial<typeof customer> = { ...customer };

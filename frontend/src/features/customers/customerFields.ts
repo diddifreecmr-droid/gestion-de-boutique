@@ -27,7 +27,7 @@ export const EMPTY_CUSTOMER: CustomerFields = {
 export function fieldsOf(customer: Customer): CustomerFields {
   return {
     name: customer.name,
-    phone: customer.phone,
+    phone: customer.phone ?? "", // client sans numéro (B11) : champ vide
     kind: customer.kind === "company" ? "company" : "individual",
     city: customer.city ?? "",
     address: customer.address ?? "",
@@ -66,4 +66,9 @@ export function patchBody(before: Customer, fields: CustomerFields): CustomerCha
   if (fields.address.trim() !== old.address) patch.address = orNull(fields.address);
   if (fields.note.trim() !== old.note) patch.note = orNull(fields.note);
   return patch;
+}
+
+/** Nom puis téléphone (« Awa — +237… ») ; le nom seul pour un client sans numéro (B11). */
+export function nameAndPhone(name: string, phone: string | null): string {
+  return phone === null ? name : `${name} — ${phone}`;
 }

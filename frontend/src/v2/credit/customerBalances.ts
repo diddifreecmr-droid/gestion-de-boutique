@@ -8,7 +8,8 @@ import type { Receivable } from "../../core/gateways/receivablesContract";
 export interface CustomerBalance {
   id: string;
   name: string;
-  phone: string;
+  /** `null` : client sans numéro (B11). */
+  phone: string | null;
   /** Somme des restes de ses créances en cours. */
   due: number;
   /** Ancienneté de sa plus vieille créance en cours. */
@@ -62,7 +63,7 @@ export function matchesQuery(balance: CustomerBalance, query: string): boolean {
   if (q === "") return true;
   const digits = q.replace(/\D/g, "");
   if (digits !== "" && digits === q.replace(/\s/g, "")) {
-    return balance.phone.replace(/\D/g, "").includes(digits);
+    return balance.phone !== null && balance.phone.replace(/\D/g, "").includes(digits);
   }
   return fold(balance.name).includes(fold(q));
 }

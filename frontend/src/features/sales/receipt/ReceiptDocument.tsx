@@ -1,6 +1,7 @@
 import type { Receipt, ReceiptLine } from "../../../core/gateways/salesContract";
 import { formatDate, formatMoney, formatTime } from "../../../shared/format";
 import { pageRules, printProfileOf } from "./printProfile";
+import { nameAndPhone } from "../../customers/customerFields";
 
 const Rule = () => <hr className="receipt__rule" />;
 
@@ -87,9 +88,7 @@ export function ReceiptDocument({ receipt }: { receipt: Receipt }) {
         {receipt.seller_role_label} : {receipt.seller_name}
       </p>
       {receipt.customer !== null && (
-        <p>
-          Client : {receipt.customer.name} — {receipt.customer.phone}
-        </p>
+        <p>Client : {nameAndPhone(receipt.customer.name, receipt.customer.phone)}</p>
       )}
       <Rule />
       <ul aria-label="Articles">

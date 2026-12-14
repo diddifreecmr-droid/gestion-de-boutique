@@ -2,6 +2,7 @@ import type { InstallmentReceipt } from "../../../core/gateways/receivablesContr
 import { formatDate, formatMoney } from "../../../shared/format";
 import { pageRules, printProfileOf } from "../../sales/receipt/printProfile";
 import { DEFAULT_PRINTING } from "./printing";
+import { nameAndPhone } from "../../customers/customerFields";
 
 function Row({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
@@ -32,9 +33,7 @@ export function InstallmentReceiptDocument({ receipt }: { receipt: InstallmentRe
       <p className="receipt__title receipt__center">Reçu de versement</p>
       <p>N° {receipt.number}</p>
       <p>Le {formatDate(receipt.paid_on)}</p>
-      <p>
-        Client : {receipt.customer_name} — {receipt.customer_phone}
-      </p>
+      <p>Client : {nameAndPhone(receipt.customer_name, receipt.customer_phone)}</p>
       {receipt.sale_number !== null && <p>Vente : {receipt.sale_number}</p>}
       <hr className="receipt__rule" />
       <Row label="Versement" value={formatMoney(receipt.amount)} className="receipt__total" />

@@ -15,6 +15,7 @@ import { InstallmentConfirmation } from "./InstallmentConfirmation";
 import { InstallmentForm } from "./InstallmentForm";
 import { InstallmentReceiptPrint } from "./InstallmentReceiptPrint";
 import type { ScreenProps } from "./receivablesNav";
+import { nameAndPhone } from "../customers/customerFields";
 
 const TITLE = "Enregistrer un versement";
 
@@ -35,7 +36,7 @@ function KnownReceivable({
     <>
       <h1 className="m-0 text-title font-bold text-text">{TITLE}</h1>
       <p className="m-0 text-lead break-words text-text">
-        {loaded.value.customer.name} — {loaded.value.customer.phone}
+        {nameAndPhone(loaded.value.customer.name, loaded.value.customer.phone)}
       </p>
       {form(loaded.value)}
     </>

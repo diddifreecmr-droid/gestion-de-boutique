@@ -65,7 +65,8 @@ function SettledRows({
 }
 
 function subtitleOf(balance: CustomerBalance): string {
-  const parts = [balance.phone, sinceText(balance.sinceDays)];
+  const parts = balance.phone === null ? [] : [balance.phone]; // sans numéro (B11) : rien
+  parts.push(sinceText(balance.sinceDays));
   if (balance.lastPaymentOn !== null) parts.push(lastPaymentText(balance.lastPaymentOn));
   return parts.join(" · ");
 }

@@ -2399,7 +2399,7 @@ export interface components {
       /** Name */
       name: string;
       /** Phone */
-      phone: string;
+      phone: string | null;
     };
     /** CustomerResponse */
     CustomerResponse: {
@@ -2408,7 +2408,7 @@ export interface components {
       /** Name */
       name: string;
       /** Phone */
-      phone: string;
+      phone: string | null;
       /** Kind */
       kind: string;
       /** City */
@@ -3188,7 +3188,7 @@ export interface components {
       /** Customer Name */
       customer_name: string;
       /** Customer Phone */
-      customer_phone: string;
+      customer_phone: string | null;
       /** Amount */
       amount: number;
       /** Mode Name */
@@ -4314,7 +4314,7 @@ export interface components {
       /** Name */
       name: string;
       /** Phone */
-      phone: string;
+      phone: string | null;
     };
     /**
      * ReceiptFormat

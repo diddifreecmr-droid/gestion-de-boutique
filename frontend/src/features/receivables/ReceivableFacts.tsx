@@ -47,7 +47,7 @@ export function ReceivableFacts({
       {closing !== null && <p className="m-0 text-body text-text">{closing}</p>}
       <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg bg-surface p-4 text-body shadow-card">
         <Fact label="Client" value={receivable.customer.name} />
-        <Fact label="Téléphone" value={receivable.customer.phone} />
+        <Fact label="Téléphone" value={receivable.customer.phone ?? "Sans numéro"} />
         <Fact label="Origine" value={originText(receivable)} />
         {receivable.sale_total !== null && receivable.paid_at_sale > 0 && (
           <Fact label="Acompte à la vente" value={formatMoney(receivable.paid_at_sale)} />

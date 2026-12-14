@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { nameAndPhone } from "../../features/customers/customerFields";
 import { receivable } from "../../testing/receivables";
 import { customerBalances, matchesQuery } from "./customerBalances";
 import { V120, V124, V131 } from "./creditFixtures";
@@ -30,5 +31,22 @@ describe("customerBalances : une ligne par client, reste décroissant", () => {
     expect(matchesQuery(aminata, "677 12")).toBe(true);
     expect(matchesQuery(aminata, "Moussa")).toBe(false);
     expect(matchesQuery(aminata, "  ")).toBe(true);
+  });
+
+  it("client sans numéro (B11) : trouvé par son nom, jamais par des chiffres", () => {
+    const base = receivable({ id: "awa" });
+    const phoneless = { ...base, customer: { ...base.customer, phone: null } };
+    const [awa] = customerBalances([phoneless]);
+    if (awa === undefined) throw new Error("Aucune ligne");
+    expect(awa.phone).toBeNull();
+    expect(matchesQuery(awa, base.customer.name)).toBe(true);
+    expect(matchesQuery(awa, "690")).toBe(false);
+  });
+});
+
+describe("nameAndPhone : ligne « Client » des reçus", () => {
+  it("nom — téléphone, ou le nom seul sans numéro", () => {
+    expect(nameAndPhone("Awa", "+237690000000")).toBe("Awa — +237690000000");
+    expect(nameAndPhone("Awa", null)).toBe("Awa");
   });
 });
