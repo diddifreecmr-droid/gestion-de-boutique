@@ -1,7 +1,7 @@
 /**
  * Stock lu **lieu par lieu** (Motos v2, docs/parcours/motos.md « Stock », Figma « Variante —
- * stock par lieu ») : en haut, le choix du lieu (dans l'ordre réglé de la boutique, puis
- * « Tous » ; Garoua d'office) ; la liste montre la quantité vendable de ce lieu et sa pastille, calculée comme
+ * stock par lieu ») : en haut, le choix du lieu (la boutique d'abord, puis les autres lieux dans
+ * l'ordre réglé, puis « Tous » : Garoua · Garoua-Boulaï · Ngaoundéré · Tous ; Garoua d'office) ; la liste montre la quantité vendable de ce lieu et sa pastille, calculée comme
  * le serveur (`out` à 0 ou moins, `low` strictement sous le seuil, sinon `ok`). « Tous » : la
  * ligne de la matrice telle quelle (total de la boutique).
  */
@@ -16,12 +16,14 @@ export interface PlaceChoice {
   label: string;
 }
 
-/** Lieux de la matrice (mêmes colonnes sur chaque ligne, ordre du serveur), puis « Tous ». */
+/** Lieux de la matrice (mêmes colonnes sur chaque ligne) : boutiques, autres lieux, « Tous ». */
 export function placeChoices(lines: readonly StockLine[]): PlaceChoice[] {
   const [first] = lines;
   if (first === undefined) return [];
+  const shops = first.places.filter((place) => place.pointOfSale);
+  const others = first.places.filter((place) => !place.pointOfSale);
   return [
-    ...first.places.map((place) => ({ value: place.locationId, label: place.name })),
+    ...[...shops, ...others].map((place) => ({ value: place.locationId, label: place.name })),
     { value: ALL_PLACES, label: ALL_PLACES_LABEL },
   ];
 }

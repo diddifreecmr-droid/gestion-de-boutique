@@ -40,7 +40,8 @@ function QuantityBadge({ line, quantity }: { line: StockLine; quantity: string }
 
 /** Stock d'un lieu à la fois (Motos) : « Garoua : 3 motos », « Garoua-Boulaï : 12 motos »… */
 function placeFacts(line: StockLine): Fact[] {
-  return line.places.map((place) => ({
+  const ordered = [...line.places].sort((a, b) => Number(b.pointOfSale) - Number(a.pointOfSale));
+  return ordered.map((place) => ({
     label: `Stock à ${place.name}`,
     value: amountText(place.sellable, line.unit),
   }));
