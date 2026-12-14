@@ -57,7 +57,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 | M1 | Page Figma « Écrans — Motos » : Nouvelle vente, Stock (+ variante par lieu), Ventes, Déplacements | motos, deplacements | fait (Figma `83:4932`) |
 | M2 | v2 paramétrable pour `motos` : thème bleu, une moto par ligne, châssis facultatif, prix libre, stock par lieu | motos | fait (06eedc9, 289bf36, cce189a, 33dd2b2 ; entrée `motos` de `src/v2/profile/v2Profile.ts` ; `npm run dev:motos` sert la v2 sur `/v2`, v1 inchangée ; E2E projet `v2-motos` 1e002b5) |
 | M3 | Serveur : châssis facultatif, prix libre sans minimum, lieu de réception d'arrivage au choix | motos | fait (93033ed, 4c68736 ; sans migration). Prix libre : drapeau **explicite** `free_price: true` de `POST /sales` (absent ou `null` = faux) — ni contrôle du minimum ni demande de prix, une `price_request_id` jointe est refusée (400) ; seule la v2 Motos l'envoie, la v1 Motos garde minimum et demandes de prix, Textile et Prêt-à-porter v2 n'envoient rien. Châssis facultatif et unique (409 `DUPLICATE` avec `sale_number`) et `location_id` d'arrivage existaient : vérifiés par `tests/http/sales/test_motos_v2_http.py` ; stock par lieu lu dans la matrice `GET /stock` |
-| M4 | Déplacements en deux temps (serveur + écrans gérant et comptable) | deplacements | à faire |
+| M4 | Déplacements en deux temps (serveur + écrans gérant et comptable) | deplacements | fait (3fd6014, 8b68679, 0a2406f, ba36e0d, 0f27656, a9f5d01, 0fff0c8 e2e) |
 
 ## Après la livraison
 

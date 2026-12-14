@@ -4,13 +4,19 @@ Décidé avec le client le 2026-12-14. Concerne le profil **Motos** (trois lieux
 boutique ; Garoua-Boulaï et Ngaoundéré, entrepôts). Reprend l'idée du cahier des charges
 (Lot 2), simplifiée, **sans lien avec les camions** pour l'instant.
 
-> Statut : **décidé et dessiné, pas encore codé.** Maquettes : page Figma « Écrans — Motos »
+> Statut : **codé (v2 M4, 2026-12-14), à côté de la v1.** Serveur : `/shops/{id}/transfers`
+> (créer, lister, lire, recevoir, annuler ; migration 0030 ; droits gérant + comptable, annulation
+> du comptable limitée à ses déplacements du jour). Écrans v2 Motos : Plus → Déplacements (gérant :
+> tuile ; comptable : ligne de son Plus). Pas encore fait : la mention « En route vers … » de
+> l'écran Stock (`96:6772`).
+>
+> Maquettes : page Figma « Écrans — Motos »
 > (nœud `83:4932`), cadre **Parcours — Déplacements de stock (Motos)** `94:8338` : seule entrée
 > Plus → Déplacements `94:8903`, créer `95:3878` / `95:4234` / `95:4654`,
 > plus que le stock `95:5082`, créé `96:3984`, liste `96:4538`, recevoir `96:4955`, reçu en
 > partie `96:5352` / `96:5697`, annuler `96:6210`, stock par lieu « En route » `96:6772`.
 > Lieu de réception de l'arrivage : cadre **Parcours — Stock (Motos)** `83:5400`, écrans
-> `83:5524` et `83:5635`. Code après validation de la v2.
+> `83:5524` et `83:5635`.
 
 ## Règles
 
