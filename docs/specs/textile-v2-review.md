@@ -16,7 +16,7 @@ boutons changés (L1 après livraison).
 | Créances (vendeur), versement | `59:3300` | Modes de paiement en grille, icône Smartphone | Oui, comme la vente (8dbba70) ; idem paiement fournisseur |
 | 08 Plus | `13:761` | Libellés des tuiles demi-gras au lieu de gras ; pictogramme 40 px au lieu de 48 ; icônes ChartNoAxesColumn / Truck au lieu de LayoutGrid / ShoppingCart | Oui (8dbba70) |
 | 07 Tableau de bord (téléphone) | `13:684` | 7e barre (aujourd'hui) poussée hors de la carte par son montant ; barres de 24 px au lieu de 28 ; « en FCFA » coupé | Oui (8dbba70) |
-| Tableau de bord (ordinateur) | D0 `64:4307` | Contenu limité à 600 px : chiffres coupés, barres sur les blocs voisins | Oui : 1216 px sur ordinateur (8dbba70, ajusté ensuite) |
+| Tableau de bord (ordinateur) | D0 `64:4307` | Contenu limité à 600 px : chiffres coupés, barres sur les blocs voisins | Oui : 1216 px sur ordinateur (8dbba70, 801fd62) |
 | 05 Stock | `12:385` | Aucun écart d'aspect hors points ci-dessous | — |
 
 ## Écarts laissés, avec la raison
