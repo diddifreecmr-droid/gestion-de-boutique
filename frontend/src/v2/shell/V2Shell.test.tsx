@@ -1,8 +1,10 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { apparelShop, type ShopRole } from "../../testing/apparelShop";
+import { dashboardBody, weekBody } from "../../testing/dashboard";
+import { expensesFor } from "../dashboard/dashboardFixtures";
 import { axeViolations } from "../../testing/axe";
-import { json, meBody, ROUTES, SHOP_A, tokenBody } from "../../testing/fakeApi";
+import { json, meBody, type Reply, ROUTES, SHOP_A, tokenBody } from "../../testing/fakeApi";
 import { renderApp } from "../../testing/renderApp";
 
 const nav = () => within(screen.getByRole("navigation", { name: "Navigation principale" }));
@@ -10,6 +12,24 @@ const header = () => within(screen.getByRole("banner"));
 
 function openTextile(role: ShopRole, path = `/v2/s/${SHOP_A}`) {
   return renderApp(path, apparelShop("textile", role));
+}
+
+/** Comme le serveur : la série jour par jour n'est servie que pour 2 jours ou plus (semaine v2). */
+function withWeekSeries(routes: Record<string, Reply | Reply[]>): Record<string, Reply | Reply[]> {
+  return new Proxy(routes, {
+    get(target, key) {
+      if (typeof key !== "string") return Reflect.get(target, key) as unknown;
+      if (key.includes("/dashboard?") && key.includes("period=custom")) {
+        return json(200, dashboardBody({ series: weekBody().series }));
+      }
+      // Blocs du tableau de bord : sans réponse, l'app se croit hors ligne et relit sans fin.
+      if (key.includes("/suppliers")) return json(200, { items: [], next_cursor: null });
+      if (key.includes("/expenses?")) {
+        return json(200, expensesFor([])(new URLSearchParams(key.split("?")[1])));
+      }
+      return Reflect.get(target, key) as unknown;
+    },
+  });
 }
 
 describe("coquille v2 — en-tête et barre du bas (Figma 02 Accueil)", () => {
@@ -64,8 +84,11 @@ describe("coquille v2 — en-tête et barre du bas (Figma 02 Accueil)", () => {
 
 describe("coquille v2 — tableau de bord réservé au gérant", () => {
   it("gérant : tableau de bord affiché, onglet Plus allumé", async () => {
-    openTextile("owner", `/v2/s/${SHOP_A}/tableau-de-bord`);
-    expect(await screen.findByRole("heading", { name: "Tableau de bord" })).toBeVisible();
+    renderApp(`/v2/s/${SHOP_A}/tableau-de-bord`, withWeekSeries(apparelShop("textile", "owner")));
+    // Le titre de la barre est recréé pendant le chargement : on attend qu'il soit stable.
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
+    });
     expect(nav().getByRole("link", { name: "Plus" })).toHaveAttribute("aria-current", "page");
   });
 
