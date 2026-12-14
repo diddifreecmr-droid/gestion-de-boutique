@@ -48,13 +48,20 @@ vente ne sont plus proposés.
 - **4 bis.** La nouvelle carte s'ouvre **en haut, au-dessus des lignes repliées** : pas besoin de défiler
   pour la valider (décision du 2026-12-12). **Une seule carte ouverte à la fois.**
 
-**5. Paiement, sur le même écran** : trois choix, **Espèces** (d'office), **Mobile Money**, **Crédit**.
-- **Mobile Money** : champ « Numéro Mobile Money (facultatif) ». Pas de distinction Orange / MTN.
+**5. Client et paiement, sur le même écran** (changement du 2026-12-14, après validation de la v2) :
+- **Champ « Nom du client (facultatif) » toujours visible, juste au-dessus du moyen de paiement**,
+  quel que soit le paiement. Mêmes propositions pendant la frappe qu'au crédit (étape 6). Vide :
+  vente sans client (comptant ou Mobile Money).
+- Puis trois choix, **Espèces** (d'office), **Mobile Money**, **Crédit**.
+- **Champ « Numéro du client (facultatif) »** visible dès que **Mobile Money** ou **Crédit** est
+  choisi. En Mobile Money, ce numéro sert aussi de numéro du paiement : un seul champ numéro à
+  l'écran (il remplace l'ancien « Numéro Mobile Money »). Pas de distinction Orange / MTN.
 - **5 bis. Modifier un article** : toucher une ligne repliée la rouvre en carte, à sa place ;
   « Valider l'article » la replie. Le ✕ pour **retirer** l'article est sur la carte ouverte (pas sur
   la ligne repliée, pour éviter les suppressions par erreur).
 
-**6. Crédit** : un seul champ **« Nom du client »**. Les clients sont chargés à l'avance en
+**6. Crédit** : le champ **« Nom du client »** de l'étape 5 devient **obligatoire** (une dette
+sans nom ne peut pas être suivie dans Créances). Les clients sont chargés à l'avance en
 arrière-plan : les propositions (nom + numéro) s'affichent pendant la frappe. La dernière ligne est
 **Ajouter « nom tapé »**.
 - **6 bis. Client existant** : son numéro s'affiche, **modifiable pour cette vente seulement** (la
@@ -73,6 +80,9 @@ avec **Continuer la vente** / **Abandonner** (retour à l'Accueil).
 
 **8. Vente enregistrée** : numéro du reçu, total (à crédit : versé et reste), articles vendus ;
 **Imprimer** ou **Partager** le reçu ; « Nouvelle vente » recommence à l'étape 1.
+- Le bouton de retour en haut dit clairement **« Retour à l'accueil »** (plus une simple flèche).
+- Bouton **« Voir le détail de la vente »** : ouvre directement la fiche de cette vente dans
+  Ventes (changement du 2026-12-14).
 
 ## Conséquences pour le code (à faire)
 
