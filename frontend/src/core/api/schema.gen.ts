@@ -934,6 +934,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/shops/{shop_id}/transfers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Transfers */
+    get: operations["list_transfers_api_v1_shops__shop_id__transfers_get"];
+    put?: never;
+    /** Create Transfer */
+    post: operations["create_transfer_api_v1_shops__shop_id__transfers_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/shops/{shop_id}/transfers/{transfer_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Transfer */
+    get: operations["get_transfer_api_v1_shops__shop_id__transfers__transfer_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/shops/{shop_id}/transfers/{transfer_id}/receive": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Receive Transfer */
+    post: operations["receive_transfer_api_v1_shops__shop_id__transfers__transfer_id__receive_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/shops/{shop_id}/transfers/{transfer_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Transfer */
+    post: operations["cancel_transfer_api_v1_shops__shop_id__transfers__transfer_id__cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/shops/{shop_id}/suppliers": {
     parameters: {
       query?: never;
@@ -5739,6 +5808,106 @@ export interface components {
       /** By Category */
       by_category: components["schemas"]["CategoryTotalResponse"][];
     };
+    /** TransferCancelRequest */
+    TransferCancelRequest: {
+      /** Version */
+      version: number;
+      /** Reason */
+      reason?: string | null;
+    };
+    /** TransferCreateRequest */
+    TransferCreateRequest: {
+      /** Id */
+      id?: string | null;
+      /** From Location Id */
+      from_location_id: string;
+      /** To Location Id */
+      to_location_id: string;
+      /** Lines */
+      lines: components["schemas"]["TransferLineRequest"][];
+      /** Note */
+      note?: string | null;
+    };
+    /** TransferLineRequest */
+    TransferLineRequest: {
+      /** Article Id */
+      article_id: string;
+      /** Quantity */
+      quantity: number | string;
+    };
+    /** TransferLineResponse */
+    TransferLineResponse: {
+      /** Article Id */
+      article_id: string;
+      /** Display Name */
+      display_name: string;
+      /** Stock Unit */
+      stock_unit: string;
+      /** Sent */
+      sent: string;
+      /** Received */
+      received: string;
+      /** Remaining */
+      remaining: string;
+    };
+    /** TransferListResponse */
+    TransferListResponse: {
+      /** Items */
+      items: components["schemas"]["TransferResponse"][];
+    };
+    /** TransferPlace */
+    TransferPlace: {
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+    };
+    /** TransferReceiveRequest */
+    TransferReceiveRequest: {
+      /** Version */
+      version: number;
+      /** Lines */
+      lines: components["schemas"]["TransferLineRequest"][];
+    };
+    /** TransferResponse */
+    TransferResponse: {
+      /** Id */
+      id: string;
+      /** Number */
+      number: string;
+      /** Version */
+      version: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "in_transit" | "partially_received" | "received" | "cancelled";
+      from_location: components["schemas"]["TransferPlace"];
+      to_location: components["schemas"]["TransferPlace"];
+      /** Note */
+      note: string | null;
+      /** Author Id */
+      author_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Received At */
+      received_at: string | null;
+      /** Cancelled At */
+      cancelled_at: string | null;
+      /** Total Sent */
+      total_sent: string;
+      /** Total Received */
+      total_received: string;
+      /** Total Remaining */
+      total_remaining: string;
+      /** Can Cancel */
+      can_cancel: boolean;
+      /** Lines */
+      lines: components["schemas"]["TransferLineResponse"][];
+    };
     /** TrucksBlock */
     TrucksBlock: {
       trucks: components["schemas"]["NotAvailable"];
@@ -8247,6 +8416,193 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["InventoryResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_transfers_api_v1_shops__shop_id__transfers_get: {
+    parameters: {
+      query?: {
+        status?: ("in_transit" | "partially_received" | "received" | "cancelled") | null;
+      };
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransferListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_transfer_api_v1_shops__shop_id__transfers_post: {
+    parameters: {
+      query?: never;
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TransferCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransferResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_transfer_api_v1_shops__shop_id__transfers__transfer_id__get: {
+    parameters: {
+      query?: never;
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        transfer_id: string;
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransferResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  receive_transfer_api_v1_shops__shop_id__transfers__transfer_id__receive_post: {
+    parameters: {
+      query?: never;
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        transfer_id: string;
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TransferReceiveRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransferResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  cancel_transfer_api_v1_shops__shop_id__transfers__transfer_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path: {
+        transfer_id: string;
+        shop_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TransferCancelRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransferResponse"];
         };
       };
       /** @description Validation Error */
