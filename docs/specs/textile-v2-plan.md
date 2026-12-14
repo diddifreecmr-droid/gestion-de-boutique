@@ -48,3 +48,18 @@ suite complète `uv run pytest` verte à chaque tâche.
 | P1 | Page Figma « Écrans — Prêt-à-porter » : Nouvelle vente, Stock, Arrivage en violet | pret-a-porter | fait (Figma `72:4932`) |
 | P2 | v2 paramétrable par profil (`textile \| apparel`) : thème, vocabulaire, unité de quantité | pret-a-porter | à faire (après Q2) |
 | P3 | Champ « Détail » de ligne (serveur si absent + v2) | pret-a-porter | à faire |
+
+## Motos (après validation de la v2 Textile)
+
+| # | Tâche | Parcours | État |
+|---|---|---|---|
+| M1 | Page Figma « Écrans — Motos » : Nouvelle vente, Stock (+ variante par lieu), Ventes, Déplacements | motos, deplacements | fait (Figma `83:4932`) |
+| M2 | v2 paramétrable pour `motos` : thème bleu, une moto par ligne, châssis facultatif, prix libre, stock par lieu | motos | à faire |
+| M3 | Serveur : châssis facultatif, prix libre sans minimum, lieu de réception d'arrivage au choix | motos | à faire |
+| M4 | Déplacements en deux temps (serveur + écrans gérant et comptable) | deplacements | à faire |
+
+## Après la livraison
+
+| # | Tâche | État |
+|---|---|---|
+| L1 | Libellés explicites partout (verbe + objet : « Toutes les ventes », « Imprimer le reçu », « Abandonner la vente »…) sur les écrans Textile et Prêt-à-porter, Figma et code. Décision client du 2026-12-14 : ce qui est déjà fait reste tel quel jusqu'à la livraison | à faire |
