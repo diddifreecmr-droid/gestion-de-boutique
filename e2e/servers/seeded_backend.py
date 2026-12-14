@@ -1,7 +1,8 @@
 """Backend jetable des tests E2E, **amorcé dans le processus** (persistance mémoire).
 
-Lancé par `playwright.config.ts` : `uv run --project ../backend python ../e2e/servers/seeded_backend.py
---port 8100 --seed-file <chemin>`. Refuse de tourner hors `ENVIRONMENT=test` + mémoire.
+Lancé par `playwright.config.ts` (dossier `backend/`) :
+`uv run python ../e2e/servers/seeded_backend.py --port 8100 --seed-file <chemin>`.
+Refuse de tourner hors `ENVIRONMENT=test` + mémoire.
 
 1. assemble l'application comme `uvicorn app.bootstrap.container:build_app --factory`, mais avec
    un noyau dont l'horloge rejouée (`ReplayClock`, exigée par le jeu de démonstration) devient
@@ -22,6 +23,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import uvicorn
+from fastapi import FastAPI
 
 import app.bootstrap.container as container
 from app.bootstrap.admin_cli import create_platform_admin
@@ -105,7 +107,7 @@ def _seed(settings: Settings, core: Core, clock: LiveReplayClock) -> dict[str, o
     }
 
 
-def build_seeded_app(seed_file: Path):  # noqa: ANN201 — FastAPI, type laissé à uvicorn
+def build_seeded_app(seed_file: Path) -> FastAPI:
     settings = load_settings()
     if settings.ENVIRONMENT is not Environment.TEST:
         msg = f"seeded_backend : ENVIRONMENT=test exigé (reçu {settings.ENVIRONMENT})"
