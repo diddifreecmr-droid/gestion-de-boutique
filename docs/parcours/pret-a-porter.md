@@ -22,6 +22,8 @@ Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bor
 - **Couleurs différentes** pour distinguer l'application : violet (`#6D3FA0`, déjà défini dans
   `tokens.css` pour le profil `apparel`), même typographie, mêmes composants.
 - **Un article = un nom + une référence facultative + un prix à la pièce** (règle déjà codée).
+  La référence nomme la déclinaison (« Chemise homme — Gris », rangée sous « Chemise homme ») :
+  validé par le client le 2026-12-14, « pour le moment ».
   Pas de couleur ni de longueur de rouleau.
 - **On vend et on achète à la pièce, par lots.** Les tailles ne sont **pas** suivies dans le
   stock : les arrivages sont des lots à tailles mélangées. Si un jour le client veut un stock par
