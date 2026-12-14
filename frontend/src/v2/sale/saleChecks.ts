@@ -12,7 +12,7 @@ export const FIX_FIELDS = "La vente n'est pas enregistrée : corrigez les champs
 export const NO_LINE = "Ajoutez au moins un article.";
 export const OPEN_LINE_INCOMPLETE =
   "Complétez l'article en cours (longueur et prix) avant de valider.";
-export const NAME_REQUIRED = "Indiquez le nom du client";
+export const NAME_REQUIRED = "Le nom du client est obligatoire pour une vente à crédit.";
 export const PHONE_INVALID = "Le téléphone doit avoir 9 chiffres (ex. 6 90 00 00 00)";
 
 export interface SaleIssues {
