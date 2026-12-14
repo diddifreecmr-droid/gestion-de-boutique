@@ -126,6 +126,8 @@ describe("inventaire — comptage, validation, abandon", () => {
       version: 2,
       reasons: [],
       global_reason: "Casse",
+      // Comptage aveugle v1 : la valeur par défaut du serveur, envoyée explicitement (B7).
+      uncounted_as_theoretical: false,
     });
     expect(fake.count(`PUT ${BASE}/counts`)).toBe(1);
     const gap = within(gaps).getByRole("listitem");
