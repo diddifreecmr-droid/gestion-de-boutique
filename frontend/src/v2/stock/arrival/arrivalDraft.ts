@@ -56,6 +56,8 @@ export interface ArrivalDraft {
   costAmount: number | null;
   costNote: string;
   payment: SupplierPayment;
+  /** Lieu de réception choisi (Motos) ; `null` : celui réglé pour la boutique (serveur). */
+  receptionId: string | null;
   /** Acompte déjà versé (à crédit) ; `null` = rien tapé = 0. */
   deposit: number | null;
 }
@@ -72,12 +74,14 @@ export function newArrivalDraft(today: string): ArrivalDraft {
     costNote: "",
     payment: "full",
     deposit: null,
+    receptionId: null,
   };
 }
 
 /** Mode de vente et unité de stock d'un article compté dans l'unité du profil. */
 const SALE_MODE = { meter: "meter", piece: "unit" } as const;
-const STOCK_UNIT = { meter: "METER", piece: "PIECE" } as const;
+/** Unités de stock comptées : la pièce (Prêt-à-porter) ou la moto (`UNIT`). */
+const STOCK_UNITS = { meter: ["METER"], piece: ["PIECE", "UNIT"] } as const;
 
 /** Article choisi dans la recherche (étape 2) ; une autre unité que celle du profil est refusée. */
 export function arrivalArticleOf(article: CatalogArticle, measure: ArrivalMeasure): ArrivalArticle {
@@ -101,7 +105,7 @@ export function arrivalArticleOfCreated(
   article: ArticleResponse,
   measure: ArrivalMeasure,
 ): ArrivalArticle {
-  if (article.stock_unit !== STOCK_UNIT[measure]) {
+  if (!(STOCK_UNITS[measure] as readonly string[]).includes(article.stock_unit)) {
     throw new Error(
       `« ${article.display_name} » (stock en ${article.stock_unit}) hors de l'unité de l'arrivage`,
     );

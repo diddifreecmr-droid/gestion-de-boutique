@@ -4,7 +4,7 @@
  * Couleur » (`POST /articles/fabrics`) ; si le tissu existe déjà, la couleur lui est ajoutée
  * (`POST /articles/fabrics/{tissu}/colors`) et reprend ses réglages. Ces règles disent tout de
  * suite quoi corriger ; le serveur reste juge. Prêt-à-porter : `apparelArticle.ts` (même
- * brouillon, `fabric` = nom de l'article, `color` = référence).
+ * brouillon, `fabric` = nom de l'article, `color` = référence) ; Motos : `motoArticle.ts`.
  */
 import { ApiError } from "../../core/api/errors";
 import type {
@@ -18,6 +18,7 @@ import { colorOf } from "../../features/catalog/fabricGroups";
 import type { V2Profile } from "../profile/v2Profile";
 import { apparelErrors, saveApparelArticle } from "./apparelArticle";
 import type { CreatedArticle } from "./createdArticle";
+import { motoErrors, saveMotoArticle } from "./motoArticle";
 
 export interface ArticleDraft {
   fabric: string;
@@ -48,6 +49,7 @@ export const PRICE_REQUIRED = "Indiquez le prix de vente au mètre";
 const LENGTH = /^\d+([.,]\d{1,2})?$/;
 
 export function draftErrors(draft: ArticleDraft, profile: V2Profile): DraftErrors {
+  if (profile.vehicleLine) return motoErrors(draft);
   if (profile.measure === "piece") return apparelErrors(draft);
   const errors: DraftErrors = {};
   if (draft.fabric.trim() === "") errors.fabric = FABRIC_REQUIRED;
@@ -108,6 +110,7 @@ export async function saveArticle(
   draft: ArticleDraft,
   profile: V2Profile,
 ): Promise<SavedArticle> {
+  if (profile.vehicleLine) return saveMotoArticle(gateway, shopId, draft);
   if (profile.measure === "piece") return saveApparelArticle(gateway, shopId, draft);
   const body = draftBody(draft);
   try {

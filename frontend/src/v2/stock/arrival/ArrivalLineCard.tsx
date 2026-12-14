@@ -20,15 +20,13 @@ import {
   type ArrivalMode,
 } from "./arrivalDraft";
 import { purchaseCostText, rollSegmentLabel, VALIDATE_LINE } from "./arrivalText";
+import { useArrivalVocab } from "./arrivalVocab";
 
 export const RECEIVED_LABEL = "Quantité reçue";
 export const LOT_PRICE_LABEL = "Prix du lot";
 export const LOT_PRICE_HINT = "Prix total du lot";
 export const MODE_LABEL = "Compter au mètre ou en rouleaux";
 export const NEW_FABRIC_STOCK = "Stock : 0 m (fiche créée à l'instant)";
-export const NEW_ARTICLE_STOCK = "Stock : 0 pièce (fiche créée à l'instant)";
-/** Pièces reçues : le nombre seul, l'unité est écrite à côté du champ. */
-export const PIECES_SUFFIX = "pièces";
 
 export interface ArrivalLineCardProps {
   line: ArrivalLine;
@@ -51,6 +49,7 @@ export interface ArrivalLineCardProps {
 export function ArrivalLineCard(props: ArrivalLineCardProps) {
   const { line, locationName, costPerMeter, showErrors, onChange, onValidate, onRemove } = props;
   const words = usePieceWords();
+  const vocab = useArrivalVocab();
   const titleId = useId();
   const { article } = line;
   const issues = arrivalLineIssues(line);
@@ -74,7 +73,7 @@ export function ArrivalLineCard(props: ArrivalLineCardProps) {
           </h2>
           {article.catalog === null ? (
             <p className="m-0 text-body text-text-muted">
-              {article.measure === "piece" ? NEW_ARTICLE_STOCK : NEW_FABRIC_STOCK}
+              {article.measure === "piece" ? vocab.newItemStock : NEW_FABRIC_STOCK}
             </p>
           ) : (
             <LineStock article={article.catalog} locationName={locationName} />
@@ -98,7 +97,7 @@ export function ArrivalLineCard(props: ArrivalLineCardProps) {
             label={RECEIVED_LABEL}
             inputMode="numeric"
             autoComplete="off"
-            suffix={PIECES_SUFFIX}
+            suffix={vocab.countSuffix}
             value={line.pieces}
             error={quantityError}
             onChange={(event) => {
@@ -142,7 +141,7 @@ export function ArrivalLineCard(props: ArrivalLineCardProps) {
       <p className="m-0 flex items-center justify-between gap-4 rounded-md bg-primary-soft px-4 py-3 text-body text-text-muted">
         <span className="flex flex-col">
           <span>Coût d'achat</span>
-          <span className="tabular-nums">{purchaseCostText(line, costPerMeter)}</span>
+          <span className="tabular-nums">{purchaseCostText(line, costPerMeter, vocab)}</span>
         </span>
         <strong className="text-lead font-bold text-primary tabular-nums">
           {formatMoney(line.lotPrice ?? 0)}

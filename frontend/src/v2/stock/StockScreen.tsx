@@ -10,6 +10,7 @@ import { recordedArrivalOfState, type RecordedArrival } from "./arrival/recorded
 import { createdArticleOf, type CreatedArticle } from "./createdArticle";
 import { recordedInventoryOf } from "./inventory/recordedInventory";
 import { RecordedInventoryMessage } from "./inventory/RecordedInventoryMessage";
+import { PlaceStock } from "./PlaceStock";
 import { StockActions } from "./StockActions";
 import { FabricSections, WatchSection } from "./StockSections";
 import { visibleLines, type StockFilter } from "./stockLines";
@@ -71,7 +72,8 @@ function RecordedMessage({ recorded }: { recorded: RecordedArrival }) {
 /**
  * Écran Stock v2 (docs/parcours/stock.md, étape 0) : un seul écran, sans onglets ni chiffres en
  * haut. Gérant : ses trois actions, la recherche et un filtre ; vendeur : la recherche seule, les
- * mêmes quantités, aucun coût (étape 0 bis). « À surveiller » en tête, puis tissus → couleurs.
+ * mêmes quantités, aucun coût (étape 0 bis). « À surveiller » en tête, puis tissus → couleurs ;
+ * Motos : stock lu lieu par lieu, liste à plat (`PlaceStock`).
  */
 export function StockScreen({ shopId, role }: { shopId: string; role: StockScreenRole }) {
   const owner = role === "owner";
@@ -84,6 +86,16 @@ export function StockScreen({ shopId, role }: { shopId: string; role: StockScree
   const recorded = recordedArrivalOfState(state);
   const inventoried = recordedInventoryOf(state);
   const filtering = query.trim() !== "" || filter !== "all";
+  // Motos : le lieu choisi en haut, la recherche dessous, pas de filtre (Figma, motos.md).
+  const byPlace = profile.stockByLocation;
+  const search = (
+    <SearchField
+      label={stockSearchLabel(profile)}
+      placeholder={profile.searchHint}
+      value={query}
+      onChange={setQuery}
+    />
+  );
   return (
     <>
       <h1 className="sr-only">Stock</h1>
@@ -91,13 +103,8 @@ export function StockScreen({ shopId, role }: { shopId: string; role: StockScree
       {recorded !== null && <RecordedMessage recorded={recorded} />}
       {inventoried !== null && <RecordedInventoryMessage recorded={inventoried} />}
       {owner && <StockActions shopId={shopId} />}
-      <SearchField
-        label={stockSearchLabel(profile)}
-        placeholder={profile.searchHint}
-        value={query}
-        onChange={setQuery}
-      />
-      {owner && (
+      {!byPlace && search}
+      {owner && !byPlace && (
         <ChoiceChips
           label={FILTER_LABEL}
           compact
@@ -116,6 +123,14 @@ export function StockScreen({ shopId, role }: { shopId: string; role: StockScree
         />
       ) : load.value.length === 0 ? (
         <EmptyState icon={PackageOpen} message={NO_ARTICLE} />
+      ) : byPlace ? (
+        <PlaceStock
+          lines={load.value}
+          query={query}
+          search={search}
+          owner={owner}
+          shopId={shopId}
+        />
       ) : (
         <>
           {!filtering && <WatchSection lines={load.value} owner={owner} shopId={shopId} />}

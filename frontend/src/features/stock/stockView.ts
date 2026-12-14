@@ -17,6 +17,8 @@ export type StockStatus = "ok" | "low" | "out";
 export interface StockPlace {
   locationId: string;
   name: string;
+  /** Lieu de vente (boutique) ; faux pour un entrepôt. */
+  pointOfSale: boolean;
   sellable: string;
   damaged: string;
 }
@@ -30,6 +32,8 @@ export interface StockLineCore {
   incoming: string;
   total: string;
   status: StockStatus;
+  /** Seuil d'alerte appliqué (« Stock bas » strictement en dessous). */
+  threshold: string;
   /** Textile vendu au rouleau : « 7 rouleaux + 12 m » ; `null` ailleurs. */
   rolls: StockRolls | null;
 }
@@ -94,6 +98,7 @@ function core(raw: StockRow, columns: readonly StockColumn[]): StockLineCore {
     return {
       locationId: column.location_id,
       name: column.name,
+      pointOfSale: column.is_point_of_sale,
       sellable: cell.sellable,
       damaged: cell.damaged,
     };
@@ -106,6 +111,7 @@ function core(raw: StockRow, columns: readonly StockColumn[]): StockLineCore {
     incoming: raw.incoming,
     total: raw.total,
     status: status(raw),
+    threshold: raw.alert_threshold,
     rolls: rollsOf(raw),
   };
 }

@@ -2,10 +2,10 @@
 import type { PieceWords } from "../../../core/profile/pieceWords";
 import { lengthText, metersText, piecesText } from "../../../features/sales/textile";
 import { formatMoney, formatQuantity } from "../../../shared/format";
-import { piecesAmount } from "../../profile/amounts";
+import { countAmount, MOTO_NOUN, piecesAmount } from "../../profile/amounts";
 import type { ArrivalCosting, CostedArrivalLine } from "./arrivalCosting";
 import { lineTenths, type ArrivalLine } from "./arrivalDraft";
-import { ARRIVAL_VOCAB, type ArrivalMeasure, type ArrivalVocab } from "./arrivalVocab";
+import { ARRIVAL_VOCAB, MOTO_ARRIVAL_VOCAB, type ArrivalVocab } from "./arrivalVocab";
 
 const TEXTILE = ARRIVAL_VOCAB.meter;
 
@@ -28,21 +28,20 @@ export const COST_AMOUNT_REQUIRED = "Indiquez le montant des coûts, ou effacez 
 export const ARRIVAL_OFFLINE =
   "Connexion nécessaire : un arrivage s'enregistre en ligne. Votre saisie reste à l'écran.";
 
-/** Suffixe d'un coût ou prix de l'unité reçue : « /m » (mètre, rouleaux), « /pièce ». */
-function suffixOf(measure: ArrivalMeasure): string {
-  return measure === "piece" ? "/pièce" : "/m";
+/** « 1 050 F/m », « 1 050 F/pièce », « 650 000 F/moto » (forme courte des maquettes). */
+export function perMeterText(amount: number, vocab: ArrivalVocab = TEXTILE): string {
+  return `${formatMoney(amount)}${vocab.unitSuffix}`;
 }
 
-/** « 1 050 F/m » ou « 1 050 F/pièce » (forme courte des maquettes). */
-export function perMeterText(amount: number, measure: ArrivalMeasure = "meter"): string {
-  return `${formatMoney(amount)}${suffixOf(measure)}`;
-}
-
-/** « 60 m », « 2 rouleaux (60 m) » ou « 60 pièces » ; `null` tant que la quantité est illisible. */
-export function receivedText(line: ArrivalLine, words: PieceWords): string | null {
+/** « 60 m », « 2 rouleaux (60 m) », « 60 pièces » ; `null` tant que la quantité est illisible. */
+export function receivedText(
+  line: ArrivalLine,
+  words: PieceWords,
+  vocab: ArrivalVocab = TEXTILE,
+): string | null {
   const tenths = lineTenths(line);
   if (tenths === null) return null;
-  if (line.mode === "piece") return ARRIVAL_VOCAB.piece.quantityText(tenths);
+  if (line.mode === "piece") return vocab.quantityText(tenths);
   if (line.mode === "meter") return metersText(tenths);
   return `${piecesText(line.rolls, words)} (${metersText(tenths)})`;
 }
@@ -53,12 +52,16 @@ export function rollSegmentLabel(rollLength: string, words: PieceWords): string 
 }
 
 /** Bandeau « Coût d'achat » : « 1 050 F/m (vente 1 500 F/m) », ou la raison du vide. */
-export function purchaseCostText(line: ArrivalLine, costPerMeter: number | null): string {
+export function purchaseCostText(
+  line: ArrivalLine,
+  costPerMeter: number | null,
+  vocab: ArrivalVocab = TEXTILE,
+): string {
   if (costPerMeter === null) return "Quantité et prix du lot à compléter";
-  const { measure, salePrice } = line.article;
-  const cost = perMeterText(costPerMeter, measure);
+  const { salePrice } = line.article;
+  const cost = perMeterText(costPerMeter, vocab);
   if (salePrice === null) return `${cost} (prix de vente non fixé)`;
-  return `${cost} (vente ${perMeterText(salePrice, measure)})`;
+  return `${cost} (vente ${perMeterText(salePrice, vocab)})`;
 }
 
 /** Sous-ligne d'une ligne validée (3 ter) : « 90 m · 1 667 F/m », « 90 pièces · 1 667 F/pièce ». */
@@ -66,10 +69,11 @@ export function lineSubtitle(
   line: ArrivalLine,
   costed: CostedArrivalLine | undefined,
   words: PieceWords,
+  vocab: ArrivalVocab = TEXTILE,
 ): string {
-  const received = receivedText(line, words);
+  const received = receivedText(line, words, vocab);
   if (received === null || costed === undefined) return "Quantité à préciser";
-  return `${received} · ${perMeterText(costed.costPerMeter, line.article.measure)}`;
+  return `${received} · ${perMeterText(costed.costPerMeter, vocab)}`;
 }
 
 /** « 3 tissus · 195 m », « 3 articles · 195 pièces », « … + coûts » quand des coûts sont saisis. */
@@ -84,13 +88,16 @@ export function totalSummary(
 }
 
 /** « 1 667 → 1 777 F/m » (coût de l'unité, coûts compris). */
-export function finalCostText(line: CostedArrivalLine, measure: ArrivalMeasure = "meter"): string {
+export function finalCostText(line: CostedArrivalLine, vocab: ArrivalVocab = TEXTILE): string {
   if (line.finalPerMeter === null) return "non calculable";
-  return `${formatMoney(line.costPerMeter)} → ${perMeterText(line.finalPerMeter, measure)}`;
+  return `${formatMoney(line.costPerMeter)} → ${perMeterText(line.finalPerMeter, vocab)}`;
 }
 
 /** Bandeau de la liste du stock (4 bis) : « Arrivage enregistré : 3 tissus, 195 m ». */
 export function recordedText(fabrics: number, meters: string, unit = "METER"): string {
+  if (unit === "UNIT") {
+    return `Arrivage enregistré : ${MOTO_ARRIVAL_VOCAB.itemCount(fabrics)}, ${countAmount(meters, MOTO_NOUN)}`;
+  }
   if (unit === "PIECE") {
     return `Arrivage enregistré : ${ARRIVAL_VOCAB.piece.itemCount(fabrics)}, ${piecesAmount(meters)}`;
   }

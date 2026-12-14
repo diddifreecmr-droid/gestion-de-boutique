@@ -16,7 +16,10 @@ import { typedQuantity, type ArrivalDraft, type ArrivalLine } from "./arrivalDra
 
 export const COSTS_LABEL = "Coûts";
 
-function lineRequest(line: ArrivalLine): LineRequest {
+/** Unité comptée envoyée : la pièce (Prêt-à-porter) ou la moto (`UNIT`, Motos). */
+export type CountUnit = "PIECE" | "UNIT";
+
+function lineRequest(line: ArrivalLine, countUnit: CountUnit): LineRequest {
   if (line.lotPrice === null) {
     throw new Error(`Prix du lot absent pour « ${line.article.name} » (contrôle sauté ?)`);
   }
@@ -28,7 +31,7 @@ function lineRequest(line: ArrivalLine): LineRequest {
       line_total: line.lotPrice,
     };
   }
-  const unit = line.mode === "piece" ? "PIECE" : "METER";
+  const unit = line.mode === "piece" ? countUnit : "METER";
   const quantity = parseEntryQuantity(typedQuantity(line), unit);
   if (!quantity.ok) throw new Error(`Quantité illisible : ${quantity.error} (contrôle sauté ?)`);
   return { article_id: line.article.id, quantity: quantity.value, unit, line_total: line.lotPrice };
@@ -56,6 +59,7 @@ export function buildArrivalBody(
   cashModeId: string,
   today: string,
   confirmPriceGap: boolean,
+  countUnit: CountUnit = "PIECE",
 ): PurchaseCreate {
   if (draft.supplier === null) throw new Error("Arrivage sans fournisseur (contrôle sauté ?)");
   if (draft.lines.length === 0) throw new Error("Arrivage sans article (contrôle sauté ?)");
@@ -63,7 +67,9 @@ export function buildArrivalBody(
   const costing = arrivalCosting(draft.lines, draft.costAmount ?? 0);
   return {
     id: draft.purchaseId,
-    lines: draft.lines.map(lineRequest),
+    lines: draft.lines.map((line) => lineRequest(line, countUnit)),
+    // Lieu de réception choisi (Motos) ; absent : le réglage de la boutique (Garoua…).
+    ...(draft.receptionId === null ? {} : { location_id: draft.receptionId }),
     fees,
     payments: payments(draft, cashModeId, costing.total),
     purchase_date: draft.date === today ? null : draft.date,
@@ -86,8 +92,8 @@ export function sumQuantities(values: readonly string[]): string {
   return `${String(total / 1000n)}.${String(total % 1000n).padStart(3, "0")}`;
 }
 
-/** Unités de stock qu'un arrivage v2 fait entrer : mètres (Textile) ou pièces (Prêt-à-porter). */
-export type RecordedUnit = "METER" | "PIECE";
+/** Unités de stock qu'un arrivage v2 fait entrer : mètres, pièces ou motos (`UNIT`). */
+export type RecordedUnit = "METER" | "PIECE" | "UNIT";
 
 /** Ce que la liste du stock annonce après l'enregistrement (étape 4 bis). */
 export interface RecordedArrival {
@@ -102,7 +108,7 @@ export interface RecordedArrival {
 export function recordedArrivalOf(purchase: Purchase): RecordedArrival {
   const units = new Set(purchase.lines.map((line) => line.stock_unit));
   const [unit] = [...units];
-  if (units.size !== 1 || (unit !== "METER" && unit !== "PIECE")) {
+  if (units.size !== 1 || (unit !== "METER" && unit !== "PIECE" && unit !== "UNIT")) {
     throw new Error(
       `Arrivage ${purchase.number} : unités de stock inattendues (${[...units].join(", ")})`,
     );

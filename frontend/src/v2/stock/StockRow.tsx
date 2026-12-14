@@ -7,6 +7,8 @@ import { quantityText } from "../../features/stock/quantities";
 import { ID_PARAM, stockViewPath, VIEW } from "../../features/stock/stockNav";
 import { basePriceOf, costsOf, type StockLine } from "../../features/stock/stockView";
 import { Badge, Button, ListCardDetailRow } from "../../shared/ui";
+import { amountText } from "../profile/amounts";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import { rollLengthOf } from "./stockLines";
 import {
   LOW_STOCK,
@@ -36,15 +38,28 @@ function QuantityBadge({ line, quantity }: { line: StockLine; quantity: string }
   return <Badge status="success">{quantity}</Badge>;
 }
 
-/** Détail déplié (étape 0 ter) : stock, longueur du rouleau, prix de vente ; coût moyen du gérant. */
-function detailFacts(line: StockLine, words: PieceWords, owner: boolean): Fact[] {
+/** Stock d'un lieu à la fois (Motos) : « Garoua : 3 motos », « Garoua-Boulaï : 12 motos »… */
+function placeFacts(line: StockLine): Fact[] {
+  return line.places.map((place) => ({
+    label: `Stock à ${place.name}`,
+    value: amountText(place.sellable, line.unit),
+  }));
+}
+
+/**
+ * Détail déplié (étape 0 ter) : stock (Motos : celui de chaque lieu), longueur du rouleau, prix
+ * de vente ; coût moyen du gérant.
+ */
+function detailFacts(line: StockLine, words: PieceWords, owner: boolean, byPlace: boolean): Fact[] {
   const total = quantityText(line.total, line.unit);
-  const facts: Fact[] = [
-    {
-      label: "Stock",
-      value: line.rolls === null ? total : `${stockQuantity(line, words)} (${total})`,
-    },
-  ];
+  const facts: Fact[] = byPlace
+    ? placeFacts(line)
+    : [
+        {
+          label: "Stock",
+          value: line.rolls === null ? total : `${stockQuantity(line, words)} (${total})`,
+        },
+      ];
   const rollLength = rollLengthOf(line);
   if (rollLength !== null) {
     facts.push({ label: `Longueur ${words.of}`, value: quantityText(rollLength, line.unit) });
@@ -72,13 +87,14 @@ export interface StockRowProps {
 /** Une couleur de tissu : nom, pastille avec la quantité ; un appui déplie le détail sur place. */
 export function StockRow({ line, title, owner, shopId }: StockRowProps) {
   const words = useActivePieceWords();
+  const { stockByLocation } = useV2Profile();
   const navigate = useNavigate();
   const quantity = stockQuantity(line, words);
   // Historique (gérant) : l'écran existant, en attendant son équivalent v2.
   const history = `${stockViewPath(shopId, VIEW.movements)}&${ID_PARAM}=${line.articleId}`;
   return (
     <ListCardDetailRow title={title} badge={<QuantityBadge line={line} quantity={quantity} />}>
-      <Facts facts={detailFacts(line, words, owner)} />
+      <Facts facts={detailFacts(line, words, owner, stockByLocation)} />
       {owner && (
         <Button variant="secondary" fullWidth icon={History} onClick={() => void navigate(history)}>
           {HISTORY}

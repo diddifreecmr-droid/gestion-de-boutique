@@ -69,7 +69,7 @@ export function ArrivalCosts({ draft, costing, errors, onChange }: ArrivalCostsP
                 <div key={line.key} className="flex items-baseline justify-between gap-4">
                   <dt className="text-body text-text-muted">{line.name}</dt>
                   <dd className="m-0 text-right text-body tabular-nums text-text">
-                    {finalCostText(line, vocab.measure)}
+                    {finalCostText(line, vocab)}
                   </dd>
                 </div>
               ))}

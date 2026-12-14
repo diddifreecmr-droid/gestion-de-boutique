@@ -78,7 +78,11 @@ function matches(article: WorldArticle, q: string | null): boolean {
   return q === null || normalize(article.name).includes(normalize(q));
 }
 
-export function stockMatrix(world: World, q: string | null): Schemas["StockMatrixResponse"] {
+export function stockMatrix(
+  world: World,
+  q: string | null,
+  role: "owner" | "seller" = "seller",
+): Schemas["StockMatrixResponse"] {
   const locations = LOCATIONS.map((place) => ({
     location_id: place.id,
     name: place.name,
@@ -103,6 +107,8 @@ export function stockMatrix(world: World, q: string | null): Schemas["StockMatri
         stock_status: total > 0 ? ("ok" as const) : ("out" as const),
         alert_threshold: "2.000",
         base_price: article.base_price,
+        // Coûts du gérant seulement (TR-05) : aucun arrivage simulé, donc non calculables.
+        ...(role === "owner" ? { last_cost: null, wac: null, wac_value: null } : {}),
       };
     });
   return { locations, items };

@@ -7,6 +7,7 @@ import { arrivalIssues, blocking } from "./arrivalChecks";
 import { buildArrivalBody } from "./arrivalCommand";
 import { arrivalLineComplete, type ArrivalDraft } from "./arrivalDraft";
 import { useArrivalVocab } from "./arrivalVocab";
+import { useV2Profile } from "../../profile/v2ProfileContext";
 
 interface Options {
   shopId: string;
@@ -30,6 +31,7 @@ interface Options {
 export function useArrivalSubmit(options: Options) {
   const { shopId, gateway, cashModeId, today, draft, setDraft, onRecorded } = options;
   const vocab = useArrivalVocab();
+  const { counted } = useV2Profile();
   const [submitting, setSubmitting] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function useArrivalSubmit(options: Options) {
     setGaps(null);
     setSubmitting(true);
     try {
-      const body = buildArrivalBody(sent, cashModeId, today, confirmPriceGap);
+      const body = buildArrivalBody(sent, cashModeId, today, confirmPriceGap, counted.unit);
       onRecorded(await gateway.record(shopId, body));
     } catch (error) {
       try {

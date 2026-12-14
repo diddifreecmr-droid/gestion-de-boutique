@@ -4,7 +4,6 @@ import { groupByFabric } from "../../../features/catalog/fabricGroups";
 import { EmptyState, ListCard } from "../../../shared/ui";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { matchesSearch } from "../stockLines";
-import { LOOSE_TITLE } from "../StockSections";
 import { CountRow } from "./CountRow";
 import {
   initialDraft,
@@ -67,9 +66,9 @@ export function CountSections(props: CountSectionsProps) {
         ),
       )}
       {loose.length > 0 && (
-        <section aria-label={LOOSE_TITLE} className="flex flex-col gap-2">
-          <SectionHeader title={LOOSE_TITLE} />
-          <ListCard label={LOOSE_TITLE}>
+        <section aria-label={vocab.looseTitle} className="flex flex-col gap-2">
+          <SectionHeader title={vocab.looseTitle} />
+          <ListCard label={vocab.looseTitle}>
             <Rows {...props} items={loose} />
           </ListCard>
         </section>

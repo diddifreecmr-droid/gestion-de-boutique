@@ -6,6 +6,8 @@ import type { AppServices } from "../../../core/services/createServices";
 import type { StockLine } from "../../../features/stock/stockView";
 import { ActionBar, Button, ConfirmDialog, SearchField } from "../../../shared/ui";
 import { SaleTopBar } from "../../sale/SaleTopBar";
+import { useV2Profile } from "../../profile/v2ProfileContext";
+import { atPlace } from "../stockPlaces";
 import { CountSections } from "./CountSections";
 import type { PreviewLine } from "./inventoryApi";
 import { changesOf, countRows, initialDrafts, type Drafts } from "./inventoryCounts";
@@ -80,7 +82,12 @@ function SessionNotice({ notice, busy, onContinue, onAbandon }: NoticeProps) {
 export function InventoryScreen(props: InventoryScreenProps) {
   const { shopId, lines, locationId, gateway, services, words, onValidated, onExit } = props;
   const vocab = useInventoryVocab();
-  const rows = useMemo(() => countRows(lines), [lines]);
+  const { stockByLocation } = useV2Profile();
+  // Motos : on compte la boutique seule, jamais le total des lieux (motos.md « Inventaire »).
+  const rows = useMemo(
+    () => countRows(stockByLocation ? lines.map((line) => atPlace(line, locationId)) : lines),
+    [lines, locationId, stockByLocation],
+  );
   const initial = useMemo(() => initialDrafts(rows), [rows]);
   const [drafts, setDrafts] = useState<Drafts>(initial);
   const [query, setQuery] = useState("");

@@ -95,7 +95,7 @@ export async function serveSales(
     });
   }
   if (method === "GET" && route === "/payment-modes") return json(200, paymentModes());
-  if (method === "GET" && route === "/stock") return json(200, stockMatrix(server.world, q));
+  if (method === "GET" && route === "/stock") return json(200, stockMatrix(server.world, q, server.role));
   if (method === "GET" && route === "/members") return json(200, server.members);
   if (method === "GET" && route === "/articles") {
     return json(200, articleList(server.world, q, Number(query.get("limit") ?? "50")));

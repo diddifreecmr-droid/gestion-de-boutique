@@ -3,7 +3,8 @@
  * quantité actuelle, pré-remplie en rouleaux + mètres quand la longueur du rouleau est connue
  * (par tissu : une couleur reprend la longueur de son tissu), sinon en mètres seuls. Tout se
  * calcule en millièmes (3 décimales de l'API), jamais en flottants. Textile : un seul lieu, la
- * quantité comptée est le total de la matrice (ce que la liste affiche).
+ * quantité comptée est le total de la matrice (ce que la liste affiche) ; Motos : la quantité
+ * du lieu compté (`InventoryScreen`).
  */
 import { parseQuantity, toInput } from "../../../features/stock/quantities";
 import type { StockLine } from "../../../features/stock/stockView";
@@ -80,11 +81,14 @@ export function countRows(lines: readonly StockLine[]): CountRow[] {
   });
 }
 
-/** Lieu compté : celui de la première colonne (Textile : un seul lieu) ; aucun lieu = erreur. */
+/**
+ * Lieu compté : la boutique (Motos : Garoua, pas les entrepôts), sinon la première colonne
+ * (Textile : un seul lieu) ; aucun lieu = erreur.
+ */
 export function countedLocation(lines: readonly StockLine[]): string | null {
   const first = lines[0];
   if (first === undefined) return null;
-  const place = first.places[0];
+  const place = first.places.find((one) => one.pointOfSale) ?? first.places[0];
   if (place === undefined) throw new Error("Matrice sans lieu : impossible d'ouvrir un inventaire");
   return place.locationId;
 }

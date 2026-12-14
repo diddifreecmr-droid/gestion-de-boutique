@@ -3,6 +3,7 @@ import { PackageOpen, Plus } from "lucide-react";
 import type { SaleLocation } from "../../../core/gateways/catalogContract";
 import type {
   Purchase,
+  PurchaseLocation,
   PurchasingGateway,
   Supplier,
 } from "../../../core/gateways/purchasingContract";
@@ -13,6 +14,7 @@ import { arrivalIssues } from "./arrivalChecks";
 import { arrivalCosting } from "./arrivalCosting";
 import { ArrivalCosts } from "./ArrivalCosts";
 import { ArrivalDialogs } from "./ArrivalDialogs";
+import { ArrivalHeader } from "./ArrivalHeader";
 import { arrivalArticleOfCreated, type ArrivalArticle } from "./arrivalDraft";
 import { ArrivalLineRows } from "./ArrivalLineRows";
 import { ArrivalSearch } from "./ArrivalSearch";
@@ -20,7 +22,6 @@ import { ARRIVAL_TITLE } from "./arrivalText";
 import { useArrivalVocab } from "./arrivalVocab";
 import { ArrivalTotalBar } from "./ArrivalTotalBar";
 import { NewFabricPanel } from "./NewFabricPanel";
-import { SupplierBlock } from "./SupplierBlock";
 import { useArrivalLines } from "./useArrivalLines";
 import { useArrivalSubmit } from "./useArrivalSubmit";
 
@@ -30,6 +31,8 @@ export interface ArrivalScreenProps {
   suppliers: readonly Supplier[];
   cashModeId: string;
   location: SaleLocation;
+  /** Lieux de réception au choix (Motos) ; `null` : la réception de la boutique. */
+  receptions: readonly PurchaseLocation[] | null;
   today: string;
   onRecorded: (purchase: Purchase) => void;
   /** Sortie par ‹ : retour à la liste du stock (après confirmation si des tissus sont saisis). */
@@ -110,30 +113,22 @@ export function ArrivalScreen(props: ArrivalScreenProps) {
           else setLeaving(true);
         }}
       />
-      <SupplierBlock
+      <ArrivalHeader
         shopId={shopId}
         gateway={gateway}
         suppliers={suppliers}
-        value={draft.supplier}
-        onChange={(supplier) => {
-          patch({ supplier });
-        }}
         onCreated={(created) => {
           setSuppliers((current) => [...current, created]);
         }}
-        invoiceRef={draft.invoiceRef}
-        onInvoiceRef={(invoiceRef) => {
-          patch({ invoiceRef });
-        }}
-        date={draft.date}
-        onDate={(date) => {
-          patch({ date });
-        }}
+        draft={draft}
+        patch={patch}
         errors={{ supplier: issues.supplier, date: issues.date }}
         collapsed={!headerOpen && !headerIssue}
         onExpand={() => {
           setHeaderOpen(true);
         }}
+        receptions={props.receptions}
+        location={location}
       />
       {draft.lines.length === 0 ? (
         <EmptyState icon={PackageOpen} message={vocab.noItemYet} action={addButton} />

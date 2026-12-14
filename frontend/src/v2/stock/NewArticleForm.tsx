@@ -7,6 +7,7 @@ import { useCatalogSubmit } from "../../features/catalog/useCatalogSubmit";
 import { ActionBar, Button } from "../../shared/ui";
 import { useV2Profile } from "../profile/v2ProfileContext";
 import { ApparelFields, TextileFields } from "./ArticleFields";
+import { MotoArticleFields } from "./MotoArticleFields";
 import {
   draftErrors,
   EMPTY_DRAFT,
@@ -68,7 +69,9 @@ export function NewArticleForm({ shopId, onSaved, initial, saveLabel }: NewArtic
       className="flex flex-col gap-4"
       onSubmit={onSubmit}
     >
-      {profile.measure === "meter" ? (
+      {profile.vehicleLine ? (
+        <MotoArticleFields draft={draft} errors={errors} set={set} />
+      ) : profile.measure === "meter" ? (
         <TextileFields draft={draft} errors={errors} set={set} />
       ) : (
         <ApparelFields draft={draft} errors={errors} set={set} />

@@ -26,7 +26,7 @@ export function recordedArrivalOfState(state: unknown): RecordedArrival | null {
   // État laissé avant l'arrivage à la pièce : sans unité, c'étaient des mètres.
   const unit: unknown = Reflect.get(value, "unit") ?? "METER";
   if (
-    (unit !== "METER" && unit !== "PIECE") ||
+    (unit !== "METER" && unit !== "PIECE" && unit !== "UNIT") ||
     typeof number !== "string" ||
     typeof fabrics !== "number" ||
     !Number.isSafeInteger(fabrics) ||

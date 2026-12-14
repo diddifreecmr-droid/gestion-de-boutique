@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { uuidV7 } from "../../../core/api/uuidv7";
 import type { PurchasingGateway, Supplier } from "../../../core/gateways/purchasingContract";
 import { purchaseErrorMessage } from "../../../features/purchasing/purchaseErrors";
@@ -35,6 +35,10 @@ export interface SupplierBlockProps {
   /** Replié en une ligne (Figma S3) dès qu'un tissu est ajouté ; un appui le rouvre. */
   collapsed: boolean;
   onExpand: () => void;
+  /** Choix du lieu de réception (Motos), sous la date ; absent ailleurs. */
+  reception?: ReactNode;
+  /** Lieu choisi, rappelé dans l'en-tête replié (« Reçu à Garoua-Boulaï »). */
+  receptionName?: string | undefined;
 }
 
 /**
@@ -53,6 +57,7 @@ export function SupplierBlock(props: SupplierBlockProps) {
     const subtitle = [
       props.invoiceRef.trim() === "" ? null : `Bon ${props.invoiceRef.trim()}`,
       formatDate(props.date),
+      props.receptionName === undefined ? null : `Reçu à ${props.receptionName}`,
       EDIT_HINT,
     ]
       .filter((part) => part !== null)
@@ -150,6 +155,7 @@ export function SupplierBlock(props: SupplierBlockProps) {
           props.onDate(event.target.value);
         }}
       />
+      {props.reception}
     </section>
   );
 }

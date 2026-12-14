@@ -5,13 +5,14 @@ import { useActiveShop } from "../../app/shopContext";
 import { useGateways } from "../../core/gateways/gateways";
 import { AppGatewaysProvider } from "../../core/gateways/GatewaysProvider";
 import { createHttpPurchasing } from "../../core/gateways/httpPurchasing";
-import type { PurchasingGateway } from "../../core/gateways/purchasingContract";
+import type { PurchaseLocation, PurchasingGateway } from "../../core/gateways/purchasingContract";
 import { useActivePieceWords } from "../../core/profile/activeProfile";
 import { useServices } from "../../core/services/servicesContext";
 import { businessDate } from "../../features/expenses/businessDay";
 import { locationChoice } from "../../features/sales/saleLocation";
 import { PieceWordsContext } from "../../features/sales/saleStock";
 import { useLookup } from "../../features/sales/useLookup";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import { Button, EmptyState, Skeleton } from "../../shared/ui";
 import { resolveModes } from "../sale/saleCommand";
 import { SaleTopBar } from "../sale/SaleTopBar";
@@ -23,10 +24,21 @@ import { recordedState } from "./arrival/recordedArrival";
 
 export const SETUP_OFFLINE = "Connexion nécessaire pour ouvrir un arrivage.";
 
+/** Lieux de réception proposés : actifs, boutique d'abord puis dans l'ordre réglé. */
+function receptionsOf(locations: PurchaseLocation[] | null): PurchaseLocation[] | null {
+  if (locations === null) return null;
+  const active = locations.filter((place) => place.active);
+  if (active.length === 0) throw new Error("Aucun lieu actif pour recevoir l'arrivage");
+  return active.sort(
+    (a, b) =>
+      Number(b.is_point_of_sale) - Number(a.is_point_of_sale) || a.display_order - b.display_order,
+  );
+}
+
 /**
  * Nouvel arrivage v2 (docs/parcours/stock.md, étapes 1 à 4 bis) : gérant seulement — un autre
  * rôle est renvoyé à la liste du stock. Préparation (fournisseurs, mode espèces, lieu de
- * réception = point de vente), l'écran unique, puis retour à la liste avec le bandeau.
+ * réception = point de vente ; Motos : lieux au choix), l'écran unique, puis retour à la liste avec le bandeau.
  */
 export function V2StockArrivalPage() {
   const { shopId, role } = useActiveShop();
@@ -45,17 +57,21 @@ export function V2StockArrivalPage() {
 
 function ArrivalSetupGate({ shopId, gateway }: { shopId: string; gateway: PurchasingGateway }) {
   const { catalog } = useGateways();
+  const { stockByLocation } = useV2Profile();
   const navigate = useNavigate();
   const stock = v2Path(shopId, V2_SEGMENTS.stock);
   const exit = () => void navigate(stock);
   const [attempt, setAttempt] = useState(0);
   const setup = useLookup(`${shopId}:${String(attempt)}`, async () => {
-    const [suppliers, modes, sale] = await Promise.all([
+    const [suppliers, modes, sale, receptions] = await Promise.all([
       gateway.suppliers(shopId),
       gateway.paymentModes(shopId),
       catalog.saleSetup(shopId),
+      // Motos : la réception se choisit parmi les lieux actifs (motos.md « Arrivage »).
+      stockByLocation ? gateway.locations(shopId) : Promise.resolve(null),
     ]);
-    return { suppliers, cashModeId: resolveModes(modes.filter((m) => m.active)).cash.id, sale };
+    const cashModeId = resolveModes(modes.filter((m) => m.active)).cash.id;
+    return { suppliers, cashModeId, sale, receptions: receptionsOf(receptions) };
   });
   if (setup.status !== "ready") {
     return (
@@ -98,6 +114,7 @@ function ArrivalSetupGate({ shopId, gateway }: { shopId: string; gateway: Purcha
       suppliers={setup.value.suppliers}
       cashModeId={setup.value.cashModeId}
       location={choice.initial}
+      receptions={setup.value.receptions}
       today={businessDate(new Date())}
       onRecorded={(purchase) =>
         void navigate(stock, { state: recordedState(recordedArrivalOf(purchase)) })

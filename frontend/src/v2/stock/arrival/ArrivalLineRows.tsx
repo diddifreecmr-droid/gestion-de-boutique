@@ -28,7 +28,8 @@ export function ArrivalLineRows(props: ArrivalLineRowsProps) {
   const { lines, openKey, locationName, costing, showErrors } = props;
   const { onChange, onOpen, onValidate, onRemove } = props;
   const words = usePieceWords();
-  const label = useArrivalVocab().linesLabel;
+  const vocab = useArrivalVocab();
+  const label = vocab.linesLabel;
   const costed = new Map(costing.lines.map((line) => [line.key, line]));
   const blocks: ReactNode[] = [];
   let group: ArrivalLine[] = [];
@@ -42,7 +43,7 @@ export function ArrivalLineRows(props: ArrivalLineRowsProps) {
           <ListCardRow
             key={line.key}
             title={line.article.name}
-            subtitle={lineSubtitle(line, costed.get(line.key), words)}
+            subtitle={lineSubtitle(line, costed.get(line.key), words, vocab)}
             amount={line.lotPrice ?? 0}
             onOpen={() => {
               onOpen(line.key);
