@@ -44,8 +44,12 @@ Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bor
 ## Stock (écart)
 
 - Quantités **en motos** ; « À surveiller » en haut ; vendeur sans boutons, coûts ni filtre.
-- **Trois lieux** gardés (Garoua-Boulaï, Ngaoundéré : entrepôts ; Garoua : boutique). La liste
-  montre le stock de Garoua et le total ; la fiche d'un modèle détaille par lieu.
+- **Trois lieux** gardés (Garoua-Boulaï, Ngaoundéré : entrepôts ; Garoua : boutique).
+- **Lecture du stock par lieu** (décision client du 2026-12-14) : en haut de l'écran, le choix
+  du lieu (Garoua · Garoua-Boulaï · Ngaoundéré · Tous) ; en dessous, les articles de ce lieu
+  et leur quantité. Écran alternatif dessiné à côté de l'écran actuel pour comparer.
+- **Liste à plat** : une ligne par article, « Marque Modèle » (ex. « Haojue HJ125 »), sans
+  titres de marque ni filtre de marque ; la barre de recherche par nom suffit.
 - **Ajouter un article** : marque, modèle, cylindrée (facultatif), prix de vente, coût
   (facultatif). Pas de catégorie. Pas de pastille ni de longueur.
 - **Arrivage** : même écran que Textile (coûts répartis, crédit fournisseur), lignes en nombre
