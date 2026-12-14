@@ -62,7 +62,9 @@ def build_journal(
     return JournalModule(
         uow_factory=uow_factory,
         alerts=core.alerts,
-        entitlements=shop_entitlements(core, offline_capture_default=settings.offline_capture_enabled),
+        entitlements=shop_entitlements(
+            core, offline_capture_default=settings.offline_capture_enabled
+        ),
         overrides=core.overrides,
         http=http,
     )

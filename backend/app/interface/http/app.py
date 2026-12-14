@@ -14,6 +14,7 @@ from app.interface.http.routes.attachment_components import AttachmentsComponent
 from app.interface.http.routes.attachments import build_attachments_router
 from app.interface.http.routes.auth import AuthComponents, build_auth_router
 from app.interface.http.routes.catalog import CatalogComponents, build_catalog_router
+from app.interface.http.routes.customer_payments import build_customer_payments_router
 from app.interface.http.routes.customers import build_customers_router
 from app.interface.http.routes.expense_components import ExpensesComponents
 from app.interface.http.routes.expense_settings import build_expense_settings_router
@@ -21,7 +22,6 @@ from app.interface.http.routes.expenses import build_expenses_router
 from app.interface.http.routes.fabrics import build_fabric_router
 from app.interface.http.routes.import_components import ImportsComponents
 from app.interface.http.routes.imports import build_imports_router
-from app.interface.http.routes.customer_payments import build_customer_payments_router
 from app.interface.http.routes.installments import build_installments_router
 from app.interface.http.routes.inventories import build_inventories_router
 from app.interface.http.routes.journal import JournalComponents, build_journal_router
