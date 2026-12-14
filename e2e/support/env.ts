@@ -23,9 +23,13 @@ function port(name: string, fallback: number): number {
 
 export const BACKEND_PORT = port("E2E_BACKEND_PORT", 8100);
 export const FRONTEND_PORT = port("E2E_FRONTEND_PORT", 5273);
+/** Frontend de l'app Prêt-à-porter (`--mode apparel`), pour le projet `v2-apparel`. */
+export const APPAREL_FRONTEND_PORT = port("E2E_APPAREL_FRONTEND_PORT", 5274);
 
-if (BACKEND_PORT === FRONTEND_PORT) {
-  throw new Error(`E2E_BACKEND_PORT et E2E_FRONTEND_PORT identiques (${String(BACKEND_PORT)})`);
+if (new Set([BACKEND_PORT, FRONTEND_PORT, APPAREL_FRONTEND_PORT]).size !== 3) {
+  throw new Error(
+    `Ports E2E en double : backend ${String(BACKEND_PORT)}, frontend ${String(FRONTEND_PORT)}, prêt-à-porter ${String(APPAREL_FRONTEND_PORT)}`,
+  );
 }
 
 /** Exécutable `uv` : `UV_BIN` si fourni (chemin absolu sous Windows), sinon `uv` du PATH. */
@@ -33,6 +37,7 @@ export const UV_BIN = process.env["UV_BIN"]?.trim() || "uv";
 
 export const API_PREFIX = "/api/v1";
 export const FRONTEND_URL = `http://127.0.0.1:${String(FRONTEND_PORT)}`;
+export const APPAREL_FRONTEND_URL = `http://127.0.0.1:${String(APPAREL_FRONTEND_PORT)}`;
 export const BACKEND_URL = `http://127.0.0.1:${String(BACKEND_PORT)}`;
 
 /** Mot d'étiquette : tests propres au téléphone, exclus du projet ordinateur. */

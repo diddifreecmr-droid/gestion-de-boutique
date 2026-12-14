@@ -5,9 +5,11 @@
  * (lancé par `playwright.config.ts`) crée l'administrateur plateforme et joue le jeu de
  * démonstration du backend (`app.bootstrap.seed_demo` : « Démo Motos », « Démo Prêt-à-porter »,
  * « Démo Tissus ») **dans** ce processus, puis écrit les comptes de « Démo Tissus » (codes
- * aléatoires du lancement) dans `SEED_FILE` (dossier temporaire, jamais dans git).
+ * aléatoires du lancement) et ceux de « Démo Prêt-à-porter » dans `SEED_FILE` (dossier
+ * temporaire, jamais dans git).
  *
- * `textileShop` : la boutique Textile amorcée (interface v2).
+ * `textileShop` : la boutique Textile amorcée (interface v2) ; `apparelShop` : la boutique
+ * Prêt-à-porter amorcée (interface v2 de l'app Prêt-à-porter, projet `v2-apparel`).
  * `shopA` / `shopB` : jeu de recette Lot 1 (JDD-0, boutique « Motos Garoua » + témoin) — toujours
  * non fourni ; ces fixtures échouent explicitement (parcours v1 en `test.fixme(SEED_BLOCKED)`).
  */
@@ -39,28 +41,37 @@ const KEYS: readonly (keyof SeededShop)[] = [
   "sellerPin",
 ];
 
-/** Lit et valide le fichier d'amorçage (fail-fast : absent, illisible ou incomplet). */
-export function readTextileShop(): SeededShop {
+/** Boutiques amorcées écrites dans le fichier : « Démo Tissus », « Démo Prêt-à-porter ». */
+export type SeededShopKey = "textile" | "apparel";
+
+/** Lit et valide une boutique du fichier d'amorçage (fail-fast : absent, illisible, incomplet). */
+export function readSeededShop(key: SeededShopKey): SeededShop {
   const raw: unknown = JSON.parse(readFileSync(SEED_FILE, "utf-8"));
-  const textile = (raw as { textile?: Record<string, unknown> } | null)?.textile;
-  if (textile === undefined || textile === null) {
-    throw new Error(`${SEED_FILE} : clé « textile » absente`);
+  const shop = (raw as Partial<Record<SeededShopKey, Record<string, unknown>>> | null)?.[key];
+  if (shop === undefined || shop === null) {
+    throw new Error(`${SEED_FILE} : clé « ${key} » absente`);
   }
-  for (const key of KEYS) {
-    if (typeof textile[key] !== "string" || textile[key] === "") {
-      throw new Error(`${SEED_FILE} : « textile.${key} » absent ou vide`);
+  for (const field of KEYS) {
+    if (typeof shop[field] !== "string" || shop[field] === "") {
+      throw new Error(`${SEED_FILE} : « ${key}.${field} » absent ou vide`);
     }
   }
-  return textile as unknown as SeededShop;
+  return shop as unknown as SeededShop;
 }
+
+export const readTextileShop = (): SeededShop => readSeededShop("textile");
 
 export const test = base.extend<{
   textileShop: SeededShop;
+  apparelShop: SeededShop;
   shopA: SeededShop;
   shopB: SeededShop;
 }>({
   textileShop: async ({}, use) => {
     await use(readTextileShop());
+  },
+  apparelShop: async ({}, use) => {
+    await use(readSeededShop("apparel"));
   },
   shopA: async ({}, use) => {
     void use;

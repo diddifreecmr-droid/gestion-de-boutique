@@ -9,8 +9,8 @@ Refuse de tourner hors `ENVIRONMENT=test` + mémoire.
    l'horloge système une fois l'amorçage fini (`LiveReplayClock`) ;
 2. crée l'administrateur plateforme (mot de passe aléatoire, jamais écrit) puis joue le jeu de
    démonstration (`app.bootstrap.seed_demo`) sur ce même noyau ;
-3. donne au gérant et à une employée de « Démo Tissus » un code **aléatoire** définitif
-   (`change_secret` : plus de changement forcé à la connexion) ;
+3. donne au gérant et à une employée de « Démo Tissus » et de « Démo Prêt-à-porter » un code
+   **aléatoire** définitif (`change_secret` : plus de changement forcé à la connexion) ;
 4. écrit ces comptes en JSON dans `--seed-file` (hors dépôt), puis sert uvicorn.
 Toute erreur arrête le démarrage (fail-fast) : Playwright voit le serveur absent.
 """
@@ -32,6 +32,8 @@ from app.bootstrap.core import Core
 from app.bootstrap.identity import IdentityModule, build_identity
 from app.bootstrap.seed_demo.seed import seed_demo
 from app.bootstrap.seed_demo.services import ReplayClock
+from app.bootstrap.seed_demo.apparel import APPAREL_PLAN
+from app.bootstrap.seed_demo.plan import ShopPlan
 from app.bootstrap.seed_demo.textile import TEXTILE_PLAN
 from app.domain.identity.credentials import pin_weakness
 from app.domain.identity.phone import PhoneNumber
@@ -76,12 +78,26 @@ def _set_random_pin(identity: IdentityModule, phone: str) -> str:
     return pin
 
 
-def _textile_shop_id(identity: IdentityModule) -> str:
-    found = [s for s in identity.core.catalog.list_all() if s.name == TEXTILE_PLAN.name]
+def _shop_id(identity: IdentityModule, plan: ShopPlan) -> str:
+    found = [s for s in identity.core.catalog.list_all() if s.name == plan.name]
     if len(found) != 1:
-        msg = f"Boutique « {TEXTILE_PLAN.name} » : {len(found)} trouvée(s), 1 attendue"
+        msg = f"Boutique « {plan.name} » : {len(found)} trouvée(s), 1 attendue"
         raise RuntimeError(msg)
     return str(found[0].shop_id)
+
+
+def _accounts(identity: IdentityModule, plan: ShopPlan) -> dict[str, str]:
+    """Gérant et première employée de `plan`, chacun avec un code aléatoire du lancement."""
+    owner, seller = plan.owner, plan.sellers[0]
+    return {
+        "shopId": _shop_id(identity, plan),
+        "ownerName": owner.name,
+        "ownerPhone": owner.phone,
+        "ownerPin": _set_random_pin(identity, owner.phone),
+        "sellerName": seller.name,
+        "sellerPhone": seller.phone,
+        "sellerPin": _set_random_pin(identity, seller.phone),
+    }
 
 
 def _seed(settings: Settings, core: Core, clock: LiveReplayClock) -> dict[str, object]:
@@ -89,21 +105,14 @@ def _seed(settings: Settings, core: Core, clock: LiveReplayClock) -> dict[str, o
     password = f"E2e-{secrets.token_urlsafe(18)}"
     create_platform_admin(identity, phone=ADMIN_PHONE, name="Admin E2E", password=password)
     report = seed_demo(identity, ADMIN_PHONE)
-    if TEXTILE_PLAN.name not in report.created:
-        msg = f"Amorçage : « {TEXTILE_PLAN.name} » non créée ({report.created})"
-        raise RuntimeError(msg)
+    for plan in (TEXTILE_PLAN, APPAREL_PLAN):
+        if plan.name not in report.created:
+            msg = f"Amorçage : « {plan.name} » non créée ({report.created})"
+            raise RuntimeError(msg)
     clock.go_live()
-    owner, seller = TEXTILE_PLAN.owner, TEXTILE_PLAN.sellers[0]
     return {
-        "textile": {
-            "shopId": _textile_shop_id(identity),
-            "ownerName": owner.name,
-            "ownerPhone": owner.phone,
-            "ownerPin": _set_random_pin(identity, owner.phone),
-            "sellerName": seller.name,
-            "sellerPhone": seller.phone,
-            "sellerPin": _set_random_pin(identity, seller.phone),
-        }
+        "textile": _accounts(identity, TEXTILE_PLAN),
+        "apparel": _accounts(identity, APPAREL_PLAN),
     }
 
 
