@@ -19797,6 +19797,17 @@
             },
             "type": "array",
             "title": "Details"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           }
         },
         "type": "object",
@@ -20977,6 +20988,18 @@
             "type": "array",
             "maxItems": 100,
             "title": "Details"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           }
         },
         "additionalProperties": false,
@@ -21042,6 +21065,17 @@
             },
             "type": "array",
             "title": "Details"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           },
           "frozen_last_cost": {
             "anyOf": [

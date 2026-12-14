@@ -45,6 +45,8 @@ class ReceiptLineResponse(BaseModel):
     unit_price: int
     line_total: int
     details: list[DetailResponse]
+    note: str | None = None
+    """« Détail » libre de la ligne (Prêt-à-porter : « 2 M, 1 L »), imprimé sous l'article."""
 
 
 class ReceiptPaymentResponse(BaseModel):

@@ -100,6 +100,7 @@ def resolve_line(
         frozen_last_cost=article.last_cost,
         frozen_wac=article.wac,
         details=item.details,
+        note=item.note,
     )
     return line, article
 

@@ -4356,6 +4356,8 @@ export interface components {
       line_total: number;
       /** Details */
       details: components["schemas"]["DetailResponse"][];
+      /** Note */
+      note?: string | null;
     };
     /** ReceiptMention */
     ReceiptMention: {
@@ -4720,6 +4722,8 @@ export interface components {
       line_total?: number | null;
       /** Details */
       details?: components["schemas"]["DetailRequest"][];
+      /** Note */
+      note?: string | null;
     };
     /** SaleLineResponse */
     SaleLineResponse: {
@@ -4745,6 +4749,8 @@ export interface components {
       line_total_entered: boolean;
       /** Details */
       details: components["schemas"]["DetailResponse"][];
+      /** Note */
+      note?: string | null;
       /** Frozen Last Cost */
       frozen_last_cost?: number | null;
       /** Frozen Wac */

@@ -78,6 +78,7 @@ def sale_input_of(body: q.SaleCreateRequest) -> SaleInput:
                 line_total=line.line_total,
                 sale_mode=line.sale_mode,
                 details=details_of(line.details),
+                note=line.note,
             )
             for line in body.lines
         ),

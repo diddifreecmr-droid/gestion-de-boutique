@@ -74,6 +74,7 @@ def read_children(
             frozen_last_cost=_money(row["frozen_last_cost"]),
             frozen_wac=_money(row["frozen_wac"]),
             details=tuple(details.get(int(row["position"]), ())),
+            note=row["note"],
         )
         for row in _children(transaction, t.sale_line, shop_id, sale_id, t.sale_line.c.position)
     )
@@ -135,6 +136,7 @@ def _line(position: int, line: SaleLine) -> dict[str, Any]:
         "unit_price": line.unit_price.amount,
         "line_total": line.line_total.amount,
         "line_total_entered": line.line_total_entered,
+        "note": line.note,
         "frozen_last_cost": _amount(line.frozen_last_cost),
         "frozen_wac": _amount(line.frozen_wac),
         "margin": _amount(line.margin),

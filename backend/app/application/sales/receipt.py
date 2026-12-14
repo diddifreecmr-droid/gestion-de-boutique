@@ -57,6 +57,8 @@ class ReceiptLine:
     details: tuple[SoldDetail, ...]
     quantity_label: str
     """« 2 », « 2,5 m », « 1 pièce (5,49 m) » (TEX-06)."""
+    note: str | None = None
+    """« Détail » libre de la ligne (Prêt-à-porter), imprimé sous l'article."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +120,7 @@ def build_receipt(
                 line.quantity,
                 sold_piece_length(line, piece_lengths.get(line.article_id)),
             ),
+            note=line.note,
         )
         for line in sale.content.lines
     )

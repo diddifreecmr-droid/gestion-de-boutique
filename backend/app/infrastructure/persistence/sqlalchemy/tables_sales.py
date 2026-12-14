@@ -111,6 +111,7 @@ sale_line = sa.Table(
     sa.Column("unit_price", sa.BigInteger, nullable=False),
     sa.Column("line_total", sa.BigInteger, nullable=False),
     sa.Column("line_total_entered", sa.Boolean, nullable=False, server_default=sa.false()),
+    sa.Column("note", sa.String(120), nullable=True),
     sa.Column("frozen_last_cost", sa.BigInteger, nullable=True),
     sa.Column("frozen_wac", sa.BigInteger, nullable=True),
     sa.Column("margin", sa.BigInteger, nullable=True),

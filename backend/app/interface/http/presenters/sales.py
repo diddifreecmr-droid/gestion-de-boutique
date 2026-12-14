@@ -53,6 +53,7 @@ def line_response(line: SaleLine, *, show_costs: bool) -> s.SaleLineResponse:
         line_total=line.line_total.amount,
         line_total_entered=line.line_total_entered,
         details=[detail_response(d) for d in line.details],
+        note=line.note,
         **costs,
     )
 

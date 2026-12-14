@@ -7,7 +7,7 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.domain.sales.customer import CustomerKind
-from app.domain.sales.lines import SaleMode
+from app.domain.sales.lines import NOTE_MAX_LENGTH, SaleMode
 from app.domain.sales.values import SaleKind
 
 ID = Field(default=None, max_length=64)
@@ -40,6 +40,8 @@ class SaleLineRequest(_Strict):
     """Total de ligne saisi tel quel (Textile v2, T3) ; absent : quantité x prix arrondi.
     Ni l'un ni l'autre, ou les deux discordants → 400."""
     details: list[DetailRequest] = Field(default_factory=list, max_length=100)
+    note: str | None = Field(default=None, max_length=NOTE_MAX_LENGTH)
+    """« Détail » libre de la ligne (Prêt-à-porter : « 2 M, 1 L »), sans effet sur le stock."""
 
 
 class SalePaymentRequest(_Strict):

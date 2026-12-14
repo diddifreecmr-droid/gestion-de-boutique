@@ -28,6 +28,8 @@ class SaleLineResponse(BaseModel):
     line_total_entered: bool
     """Total saisi tel quel par le vendeur (T3) : `unit_price` est alors dérivé (affichage)."""
     details: list[DetailResponse]
+    note: str | None = None
+    """« Détail » libre de la ligne (Prêt-à-porter), `null` s'il n'est pas saisi."""
     frozen_last_cost: int | None = None
     frozen_wac: int | None = None
     margin: int | None = None

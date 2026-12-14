@@ -31,6 +31,8 @@ from app.domain.shared.quantity import Quantity
 from app.domain.shops.values import clean_optional, clean_text
 
 DETAIL_MAX_LENGTH = 64
+NOTE_MAX_LENGTH = 120
+"""« Détail » libre d'une ligne (Prêt-à-porter : « 2 M, 1 L ») ; sans effet sur le stock."""
 
 
 class SaleMode(StrEnum):
@@ -93,12 +95,16 @@ class SaleLine:
     details: tuple[SoldDetail, ...] = ()
     entered_total: Money | None = None
     """Total de ligne saisi tel quel ; `None` : total calculé (quantité x prix, T04)."""
+    note: str | None = None
+    """« Détail » libre de la ligne (tailles, lot), facultatif ; n'agit pas sur le stock."""
 
     def __post_init__(self) -> None:
         if not isinstance(self.article_id, ArticleId):
             msg = "SaleLine.article_id doit être un ArticleId"
             raise TypeError(msg)
         object.__setattr__(self, "sale_mode", SaleMode(self.sale_mode))
+        note = clean_optional(self.note, "lines.note", max_length=NOTE_MAX_LENGTH)
+        object.__setattr__(self, "note", note)
         self.unit_price.require_non_negative("lines.unit_price")
         if self.entered_total is not None:
             self.entered_total.require_non_negative("lines.line_total")

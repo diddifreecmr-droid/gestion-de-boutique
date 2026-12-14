@@ -29,6 +29,8 @@ class LineInput:
     sale_mode: SaleMode | None = None
     """Absent : « à l'unité », ou « au mètre » pour un article stocké en mètres."""
     details: tuple[SoldDetail, ...] = ()
+    note: str | None = None
+    """« Détail » libre de la ligne (Prêt-à-porter), facultatif ; sans effet sur le stock."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

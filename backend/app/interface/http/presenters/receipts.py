@@ -48,6 +48,7 @@ def receipt_response(receipt: Receipt, api_prefix: str) -> r.SaleReceiptResponse
                 unit_price=line.unit_price,
                 line_total=line.line_total,
                 details=[detail_response(d) for d in line.details],
+                note=line.note,
             )
             for line in receipt.lines
         ],
