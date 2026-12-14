@@ -35,7 +35,7 @@ test("crédit + acompte : client neuf, reste visible dans les Créances du géra
   expect(await blockingViolations(page)).toEqual([]);
 });
 
-test("crédit : nouveau client SANS numéro (« Téléphone (facultatif) », B11)", async ({
+test("crédit : nouveau client SANS numéro (« Numéro du client (facultatif) », B11)", async ({
   page,
   textileShop,
 }, info) => {

@@ -61,25 +61,30 @@ export async function addFabricLine(
   await expect(page.getByRole("list", { name: "Articles de la vente" })).toContainText(article);
 }
 
-/** Crédit : client neuf (« Ajouter « nom » ») ou existant (proposition), puis acompte. */
+/**
+ * Crédit : client neuf (« Ajouter « nom » ») ou existant (proposition), puis acompte. Le nom est
+ * au-dessus du paiement (bloc « Client »), le numéro sous le paiement (« Numéro du client »).
+ */
 export async function creditCustomer(
   page: Page,
   customer: { name: string; phone?: string; existing?: boolean },
   deposit: string,
 ): Promise<void> {
   await page.getByRole("radio", { name: "Crédit" }).check();
-  const block = page.getByRole("region", { name: "Client à crédit" });
-  await block.getByRole("textbox", { name: "Nom du client" }).fill(customer.name);
+  const block = page.getByRole("region", { name: "Client", exact: true });
+  await block.getByRole("textbox", { name: "Nom du client", exact: true }).fill(customer.name);
   const proposals = block.getByRole("list", { name: "Clients proposés" });
   if (customer.existing === true) {
     await proposals.getByRole("button", { name: new RegExp(`^${customer.name}`) }).click();
   } else {
     await proposals.getByRole("button", { name: `Ajouter « ${customer.name} » Nouveau client` }).click();
     if (customer.phone !== undefined) {
-      await block.getByRole("textbox", { name: "Téléphone (facultatif)" }).fill(customer.phone);
+      const payment = page.getByRole("region", { name: "Paiement", exact: true });
+      await payment.getByRole("textbox", { name: "Numéro du client (facultatif)" }).fill(customer.phone);
     }
   }
-  await block.getByRole("textbox", { name: "Acompte versé aujourd'hui" }).fill(deposit);
+  const credit = page.getByRole("region", { name: "Crédit", exact: true });
+  await credit.getByRole("textbox", { name: "Acompte versé aujourd'hui" }).fill(deposit);
 }
 
 /** Valide la vente et renvoie le numéro du reçu (« V-000123 »). */

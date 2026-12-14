@@ -1,6 +1,7 @@
 /**
  * Q1-1 — Vente comptant v2 (docs/parcours/nouvelle-vente.md) : l'employée vend 3 m de Satin noir
- * en espèces ; la vente apparaît dans Ventes (jour) et sur son accueil.
+ * en espèces ; « Voir le détail de la vente » ouvre sa fiche ; la vente apparaît dans Ventes
+ * (jour) et sur son accueil.
  */
 import { expect, test } from "../../fixtures/seed";
 import { blockingViolations } from "../../support/axe";
@@ -19,6 +20,10 @@ test("vente comptant : Nouvelle vente → recherche → Espèces → Ventes et a
   await expect(page.getByRole("radio", { name: "Espèces" })).toBeChecked();
   expect(await blockingViolations(page)).toEqual([]);
   const receipt = await validateSale(page);
+  await expect(page.getByRole("button", { name: "Retour à l'accueil" })).toBeVisible();
+  await page.getByRole("button", { name: "Voir le détail de la vente" }).click();
+  await expect(page).toHaveURL(/\/ventes\?id=/);
+  await expect(page.getByText(receipt).first()).toBeVisible();
 
   await page.goto(v2(textileShop, "ventes"));
   const sales = page.getByRole("list", { name: "Ventes du jour" });
