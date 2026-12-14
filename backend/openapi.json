@@ -20849,9 +20849,15 @@
             "title": "Price Request Id"
           },
           "free_price": {
-            "type": "boolean",
-            "title": "Free Price",
-            "default": false
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Free Price"
           },
           "seller_id": {
             "anyOf": [

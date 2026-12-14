@@ -79,9 +79,10 @@ class SaleCreateRequest(_Strict):
     credit: CreditRequest | None = None
     price_request_id: str | None = ID
     """Accord de prix sous le minimum (UC-VEN-03) : demande acceptée qui couvre la ligne."""
-    free_price: bool = False
+    free_price: bool | None = None
     """Prix libre (v2 Motos) : ni contrôle du prix minimum ni demande de prix ; avec
-    `price_request_id` → 400. Absent ou faux : règle du minimum inchangée (v1)."""
+    `price_request_id` → 400. Absent, `null` ou faux : règle du minimum inchangée (v1).
+    Facultatif dans le contrat pour que les clients v1 n'aient rien à envoyer."""
     seller_id: str | None = ID
     note: str | None = TEXT
 
