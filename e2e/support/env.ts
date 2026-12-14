@@ -25,10 +25,13 @@ export const BACKEND_PORT = port("E2E_BACKEND_PORT", 8100);
 export const FRONTEND_PORT = port("E2E_FRONTEND_PORT", 5273);
 /** Frontend de l'app Prêt-à-porter (`--mode apparel`), pour le projet `v2-apparel`. */
 export const APPAREL_FRONTEND_PORT = port("E2E_APPAREL_FRONTEND_PORT", 5274);
+/** Frontend de l'app Motos (`--mode motos`), pour le projet `v2-motos`. */
+export const MOTOS_FRONTEND_PORT = port("E2E_MOTOS_FRONTEND_PORT", 5275);
 
-if (new Set([BACKEND_PORT, FRONTEND_PORT, APPAREL_FRONTEND_PORT]).size !== 3) {
+const PORTS = [BACKEND_PORT, FRONTEND_PORT, APPAREL_FRONTEND_PORT, MOTOS_FRONTEND_PORT];
+if (new Set(PORTS).size !== PORTS.length) {
   throw new Error(
-    `Ports E2E en double : backend ${String(BACKEND_PORT)}, frontend ${String(FRONTEND_PORT)}, prêt-à-porter ${String(APPAREL_FRONTEND_PORT)}`,
+    `Ports E2E en double : backend ${String(BACKEND_PORT)}, frontend ${String(FRONTEND_PORT)}, prêt-à-porter ${String(APPAREL_FRONTEND_PORT)}, motos ${String(MOTOS_FRONTEND_PORT)}`,
   );
 }
 
@@ -38,6 +41,7 @@ export const UV_BIN = process.env["UV_BIN"]?.trim() || "uv";
 export const API_PREFIX = "/api/v1";
 export const FRONTEND_URL = `http://127.0.0.1:${String(FRONTEND_PORT)}`;
 export const APPAREL_FRONTEND_URL = `http://127.0.0.1:${String(APPAREL_FRONTEND_PORT)}`;
+export const MOTOS_FRONTEND_URL = `http://127.0.0.1:${String(MOTOS_FRONTEND_PORT)}`;
 export const BACKEND_URL = `http://127.0.0.1:${String(BACKEND_PORT)}`;
 
 /** Mot d'étiquette : tests propres au téléphone, exclus du projet ordinateur. */

@@ -9,8 +9,8 @@ Refuse de tourner hors `ENVIRONMENT=test` + mémoire.
    l'horloge système une fois l'amorçage fini (`LiveReplayClock`) ;
 2. crée l'administrateur plateforme (mot de passe aléatoire, jamais écrit) puis joue le jeu de
    démonstration (`app.bootstrap.seed_demo`) sur ce même noyau ;
-3. donne au gérant et à une employée de « Démo Tissus » et de « Démo Prêt-à-porter » un code
-   **aléatoire** définitif (`change_secret` : plus de changement forcé à la connexion) ;
+3. donne au gérant et à une employée de « Démo Tissus », « Démo Prêt-à-porter » et « Démo
+   Motos » un code **aléatoire** définitif (`change_secret` : plus de changement forcé à la connexion) ;
 4. écrit ces comptes en JSON dans `--seed-file` (hors dépôt), puis sert uvicorn.
 Toute erreur arrête le démarrage (fail-fast) : Playwright voit le serveur absent.
 """
@@ -33,6 +33,7 @@ from app.bootstrap.identity import IdentityModule, build_identity
 from app.bootstrap.seed_demo.seed import seed_demo
 from app.bootstrap.seed_demo.services import ReplayClock
 from app.bootstrap.seed_demo.apparel import APPAREL_PLAN
+from app.bootstrap.seed_demo.motos import MOTOS_PLAN
 from app.bootstrap.seed_demo.plan import ShopPlan
 from app.bootstrap.seed_demo.textile import TEXTILE_PLAN
 from app.domain.identity.credentials import pin_weakness
@@ -105,7 +106,7 @@ def _seed(settings: Settings, core: Core, clock: LiveReplayClock) -> dict[str, o
     password = f"E2e-{secrets.token_urlsafe(18)}"
     create_platform_admin(identity, phone=ADMIN_PHONE, name="Admin E2E", password=password)
     report = seed_demo(identity, ADMIN_PHONE)
-    for plan in (TEXTILE_PLAN, APPAREL_PLAN):
+    for plan in (TEXTILE_PLAN, APPAREL_PLAN, MOTOS_PLAN):
         if plan.name not in report.created:
             msg = f"Amorçage : « {plan.name} » non créée ({report.created})"
             raise RuntimeError(msg)
@@ -113,6 +114,7 @@ def _seed(settings: Settings, core: Core, clock: LiveReplayClock) -> dict[str, o
     return {
         "textile": _accounts(identity, TEXTILE_PLAN),
         "apparel": _accounts(identity, APPAREL_PLAN),
+        "motos": _accounts(identity, MOTOS_PLAN),
     }
 
 

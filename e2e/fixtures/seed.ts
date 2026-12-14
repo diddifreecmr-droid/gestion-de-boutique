@@ -5,11 +5,12 @@
  * (lancé par `playwright.config.ts`) crée l'administrateur plateforme et joue le jeu de
  * démonstration du backend (`app.bootstrap.seed_demo` : « Démo Motos », « Démo Prêt-à-porter »,
  * « Démo Tissus ») **dans** ce processus, puis écrit les comptes de « Démo Tissus » (codes
- * aléatoires du lancement) et ceux de « Démo Prêt-à-porter » dans `SEED_FILE` (dossier
- * temporaire, jamais dans git).
+ * aléatoires du lancement), ceux de « Démo Prêt-à-porter » et de « Démo Motos » dans
+ * `SEED_FILE` (dossier temporaire, jamais dans git).
  *
  * `textileShop` : la boutique Textile amorcée (interface v2) ; `apparelShop` : la boutique
- * Prêt-à-porter amorcée (interface v2 de l'app Prêt-à-porter, projet `v2-apparel`).
+ * Prêt-à-porter amorcée (interface v2 de l'app Prêt-à-porter, projet `v2-apparel`) ;
+ * `motosShop` : « Démo Motos » (interface v2 de l'app Motos, projet `v2-motos`).
  * `shopA` / `shopB` : jeu de recette Lot 1 (JDD-0, boutique « Motos Garoua » + témoin) — toujours
  * non fourni ; ces fixtures échouent explicitement (parcours v1 en `test.fixme(SEED_BLOCKED)`).
  */
@@ -41,8 +42,8 @@ const KEYS: readonly (keyof SeededShop)[] = [
   "sellerPin",
 ];
 
-/** Boutiques amorcées écrites dans le fichier : « Démo Tissus », « Démo Prêt-à-porter ». */
-export type SeededShopKey = "textile" | "apparel";
+/** Boutiques amorcées écrites dans le fichier : « Démo Tissus », « Démo Prêt-à-porter », « Démo Motos ». */
+export type SeededShopKey = "textile" | "apparel" | "motos";
 
 /** Lit et valide une boutique du fichier d'amorçage (fail-fast : absent, illisible, incomplet). */
 export function readSeededShop(key: SeededShopKey): SeededShop {
@@ -64,6 +65,7 @@ export const readTextileShop = (): SeededShop => readSeededShop("textile");
 export const test = base.extend<{
   textileShop: SeededShop;
   apparelShop: SeededShop;
+  motosShop: SeededShop;
   shopA: SeededShop;
   shopB: SeededShop;
 }>({
@@ -72,6 +74,9 @@ export const test = base.extend<{
   },
   apparelShop: async ({}, use) => {
     await use(readSeededShop("apparel"));
+  },
+  motosShop: async ({}, use) => {
+    await use(readSeededShop("motos"));
   },
   shopA: async ({}, use) => {
     void use;

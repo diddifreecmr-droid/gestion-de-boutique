@@ -32,7 +32,7 @@ export default (env) => ({
   ...frontendConfig(env),
   root: fileURLToPath(new URL("../../frontend/", import.meta.url)),
   // Cache de pré-bundling séparé : ne touche pas celui du serveur de développement ; un par
-  // mode (textile, apparel), les deux serveurs E2E tournant en même temps.
+  // mode (textile, apparel, motos), les serveurs E2E tournant en même temps.
   cacheDir: fileURLToPath(new URL(`../node_modules/.vite-e2e-${env.mode}/`, import.meta.url)),
   clearScreen: false,
   server: {

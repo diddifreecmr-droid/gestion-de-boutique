@@ -7,7 +7,9 @@
  * - frontend Vite sur 127.0.0.1:5273, configuration du frontend réutilisée avec un proxy
  *   `/api` vers 8100 (servers/vite.e2e.config.mjs) ;
  * - frontend Vite de l'app Prêt-à-porter (`--mode apparel`) sur 127.0.0.1:5274, même
- *   configuration, pour le seul projet `v2-apparel` (tests/v2-apparel/).
+ *   configuration, pour le seul projet `v2-apparel` (tests/v2-apparel/) ;
+ * - frontend Vite de l'app Motos (`--mode motos`) sur 127.0.0.1:5275, pour le seul projet
+ *   `v2-motos` (tests/v2-motos/).
  * Un serveur déjà présent sur ces ports fait échouer le lancement (aucune réutilisation).
  */
 import { randomBytes } from "node:crypto";
@@ -21,6 +23,8 @@ import {
   FRONTEND_PORT,
   FRONTEND_URL,
   MOBILE_ONLY,
+  MOTOS_FRONTEND_PORT,
+  MOTOS_FRONTEND_URL,
   SEED_FILE,
   UV_BIN,
 } from "./support/env";
@@ -44,6 +48,10 @@ const mobile = {
 
 /** Parcours de l'app Prêt-à-porter : servis par leur propre frontend (mode apparel). */
 const APPAREL_TESTS = /[\\/]v2-apparel[\\/]/;
+/** Parcours de l'app Motos : servis par leur propre frontend (mode motos). */
+const MOTOS_TESTS = /[\\/]v2-motos[\\/]/;
+/** Les projets de l'app Textile ne jouent ni le Prêt-à-porter ni les Motos. */
+const OTHER_APPS = [APPAREL_TESTS, MOTOS_TESTS];
 
 /** Frontend Vite d'une app (`mode`) sur `port`, proxy `/api` vers le backend jetable. */
 function frontend(name: string, mode: string, port: number, url: string) {
@@ -85,13 +93,13 @@ export default defineConfig({
   projects: [
     {
       name: "mobile-360",
-      testIgnore: APPAREL_TESTS,
+      testIgnore: OTHER_APPS,
       use: mobile,
     },
     {
       // Propriétaire sur ordinateur (focus clavier, A11Y-04).
       name: "desktop-1280",
-      testIgnore: APPAREL_TESTS,
+      testIgnore: OTHER_APPS,
       grepInvert: new RegExp(MOBILE_ONLY),
       use: { ...common, viewport: { width: 1280, height: 800 } },
     },
@@ -100,6 +108,12 @@ export default defineConfig({
       name: "v2-apparel",
       testMatch: APPAREL_TESTS,
       use: { ...mobile, baseURL: APPAREL_FRONTEND_URL },
+    },
+    {
+      // App Motos (v2 : une moto par ligne, stock par lieu), téléphone seulement.
+      name: "v2-motos",
+      testMatch: MOTOS_TESTS,
+      use: { ...mobile, baseURL: MOTOS_FRONTEND_URL },
     },
   ],
   webServer: [
@@ -129,5 +143,7 @@ export default defineConfig({
     frontend("frontend", "textile", FRONTEND_PORT, FRONTEND_URL),
     // Mode « apparel » (npm run dev:apparel) : la v2 de l'app Prêt-à-porter.
     frontend("frontend-apparel", "apparel", APPAREL_FRONTEND_PORT, APPAREL_FRONTEND_URL),
+    // Mode « motos » (npm run dev:motos) : la v2 de l'app Motos.
+    frontend("frontend-motos", "motos", MOTOS_FRONTEND_PORT, MOTOS_FRONTEND_URL),
   ],
 });
