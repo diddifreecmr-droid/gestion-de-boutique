@@ -5,8 +5,8 @@ boutique ; Garoua-Boulaï et Ngaoundéré, entrepôts). Reprend l'idée du cahie
 (Lot 2), simplifiée, **sans lien avec les camions** pour l'instant.
 
 > Statut : **décidé et dessiné, pas encore codé.** Maquettes : page Figma « Écrans — Motos »
-> (nœud `83:4932`), cadre **Parcours — Déplacements de stock (Motos)** `94:8338` : entrée Stock
-> « Déplacer » `94:8342`, entrée Plus `94:8903`, créer `95:3878` / `95:4234` / `95:4654`,
+> (nœud `83:4932`), cadre **Parcours — Déplacements de stock (Motos)** `94:8338` : seule entrée
+> Plus → Déplacements `94:8903`, créer `95:3878` / `95:4234` / `95:4654`,
 > plus que le stock `95:5082`, créé `96:3984`, liste `96:4538`, recevoir `96:4955`, reçu en
 > partie `96:5352` / `96:5697`, annuler `96:6210`, stock par lieu « En route » `96:6772`.
 > Lieu de réception de l'arrivage : cadre **Parcours — Stock (Motos)** `83:5400`, écrans
