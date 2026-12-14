@@ -8,6 +8,7 @@ import {
   totalDue,
   unpaidSubtitle,
 } from "./supplierLines";
+import { V2_PROFILES } from "../profile/v2Profile";
 import { suggestionsFor } from "./supplierPick";
 
 const ALL = [MBASSI, MBARGA, SETTLED_SUPPLIER];
@@ -29,9 +30,18 @@ describe("lignes Arrivages et fournisseurs (P1)", () => {
     );
     const first = ARRIVALS[0];
     if (first === undefined) throw new Error("fixture vide");
-    expect(arrivalSubtitle(first, ALL)).toBe(`Éts Mbarga · 1 tissu · 195${NBSP}m`);
-    expect(arrivalSubtitle({ ...first, supplier_id: null, lines: [] }, ALL)).toBe(
+    const { textile, apparel } = V2_PROFILES;
+    expect(arrivalSubtitle(first, ALL, textile.item)).toBe(`Éts Mbarga · 1 tissu · 195${NBSP}m`);
+    expect(arrivalSubtitle({ ...first, supplier_id: null, lines: [] }, ALL, textile.item)).toBe(
       "Sans fournisseur · 1 tissu",
+    );
+    const pieces = first.lines.map((line) => ({
+      ...line,
+      stock_unit: "PIECE",
+      stock_quantity: "60",
+    }));
+    expect(arrivalSubtitle({ ...first, lines: pieces }, ALL, apparel.item)).toBe(
+      `Éts Mbarga · 1 article · 60${NBSP}pièces`,
     );
   });
 

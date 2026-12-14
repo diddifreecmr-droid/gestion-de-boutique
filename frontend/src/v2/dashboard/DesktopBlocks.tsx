@@ -1,19 +1,19 @@
 import { useId } from "react";
 import type { PeriodQuery } from "../../core/gateways/reportingContract";
 import { FIGURES_OFFLINE } from "../../features/dashboard/FiguresOffline";
-import { quantityText } from "../../features/stock/quantities";
 import { EmptyState, ListCard, ListCardRow } from "../../shared/ui";
 import { HomePending } from "../home/HomePending";
+import { amountText } from "../profile/amounts";
+import { nounCount } from "../profile/v2Profile";
+import { useV2Profile } from "../profile/v2ProfileContext";
+import { noItemSold, topItemsTitle } from "../profile/v2Words";
 import { SectionHeader } from "../ui/SectionHeader";
 import {
-  colorsText,
   DETAIL_FAILED,
   DETAIL_LOADING,
-  NO_FABRIC,
   NO_SELLER,
   salesText,
   SELLERS_TITLE,
-  TOP_FABRICS_TITLE,
 } from "./dashboardText";
 import { useSellers, useTopFabrics } from "./useDashboardLoads";
 
@@ -55,13 +55,18 @@ export function SellersBlock({ shopId, query }: DesktopBlockProps) {
   );
 }
 
-/** « Tissus les plus vendus » (D0) : nom, couleurs et quantité, montant vendu. */
+/**
+ * « Tissus les plus vendus » (D0 ; « Articles … » en Prêt-à-porter) : nom, couleurs (ou
+ * références) et quantité, montant vendu.
+ */
 export function TopFabricsBlock({ shopId, query }: DesktopBlockProps) {
   const id = useId();
+  const profile = useV2Profile();
+  const title = topItemsTitle(profile);
   const { load, retry } = useTopFabrics(shopId, query);
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <SectionHeader id={id} title={TOP_FABRICS_TITLE} />
+      <SectionHeader id={id} title={title} />
       {load.status !== "ready" ? (
         <HomePending
           load={load}
@@ -71,14 +76,14 @@ export function TopFabricsBlock({ shopId, query }: DesktopBlockProps) {
           failedMessage={DETAIL_FAILED}
         />
       ) : load.value.items.length === 0 ? (
-        <EmptyState message={NO_FABRIC} />
+        <EmptyState message={noItemSold(profile)} />
       ) : (
-        <ListCard label={TOP_FABRICS_TITLE}>
+        <ListCard label={title}>
           {load.value.items.map((item) => (
             <ListCardRow
               key={item.article_id ?? item.fabric ?? item.name}
               title={item.name}
-              subtitle={`${colorsText(item.colors)} · ${quantityText(item.quantity, item.stock_unit)}`}
+              subtitle={`${nounCount(item.colors, profile.variant)} · ${amountText(item.quantity, item.stock_unit)}`}
               amount={item.sold}
             />
           ))}

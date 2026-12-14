@@ -3,6 +3,7 @@ import { Wallet } from "lucide-react";
 import { formatMoney } from "../../shared/format";
 import { Button, EmptyState, ListCard, ListCardRow } from "../../shared/ui";
 import { HomePending } from "../home/HomePending";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import type { HomeLoad } from "../home/useHomeLoad";
 import { SectionHeader } from "../ui/SectionHeader";
 import { V2TopBar } from "../ui/V2TopBar";
@@ -68,6 +69,7 @@ function Ready({
   onOpen,
 }: { data: SuppliersData } & Pick<SuppliersListProps, "onPay" | "onOpen">) {
   const due = suppliersDue(data.suppliers);
+  const { item } = useV2Profile();
   return (
     <>
       <p className="m-0 flex flex-col gap-1 rounded-lg bg-surface p-4 shadow-card">
@@ -106,7 +108,7 @@ function Ready({
             <ListCardRow
               key={purchase.id}
               title={arrivalTitle(purchase)}
-              subtitle={arrivalSubtitle(purchase, data.suppliers)}
+              subtitle={arrivalSubtitle(purchase, data.suppliers, item)}
               amount={purchase.total}
               cancelled={purchase.status !== "valid"}
             />

@@ -9,6 +9,8 @@ import { ListCard, ListCardRow } from "../../shared/ui";
 import { V2_SEGMENTS, v2Path } from "../shell/v2Paths";
 import { StatTile, StatTileRow } from "../ui/StatTile";
 import { HomePending } from "./HomePending";
+import type { Noun } from "../profile/v2Profile";
+import { useV2Profile } from "../profile/v2ProfileContext";
 import { attentionText, rupturesText } from "./homeText";
 import type { StockWatch } from "./stockAlerts";
 import type { HomeLoad, Load } from "./useHomeLoad";
@@ -52,8 +54,8 @@ export function DashboardRow({ shopId, load }: { shopId: string; load: Load<Dash
   );
 }
 
-function rupturesOf(stock: Load<StockWatch>): string {
-  if (stock.status === "ready") return rupturesText(stock.value.out);
+function rupturesOf(stock: Load<StockWatch>, item: Noun): string {
+  if (stock.status === "ready") return rupturesText(stock.value.out, item);
   return stock.status === "loading" ? "Lecture…" : RUPTURES_UNAVAILABLE;
 }
 
@@ -68,6 +70,7 @@ export function StatTiles({
   figures: HomeLoad<Dashboard>;
   stock: Load<StockWatch>;
 }) {
+  const { item } = useV2Profile();
   if (figures.load.status !== "ready") {
     return (
       <HomePending
@@ -91,7 +94,12 @@ export function StatTiles({
         value={formatMoney(dashboard.summary.collected.value)}
       />
       <StatTile icon={Clock} tone="warning" label="À recevoir" value={due} />
-      <StatTile icon={TriangleAlert} tone="danger" label="Ruptures" value={rupturesOf(stock)} />
+      <StatTile
+        icon={TriangleAlert}
+        tone="danger"
+        label="Ruptures"
+        value={rupturesOf(stock, item)}
+      />
     </StatTileRow>
   );
 }

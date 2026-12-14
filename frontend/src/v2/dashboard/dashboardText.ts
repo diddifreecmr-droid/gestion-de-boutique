@@ -62,16 +62,13 @@ export const SOLD_DETAIL_TITLE = "Vendu";
 export const BY_SALE = "Par vente";
 export const BY_SELLER = "Par vendeur";
 export const GROUP_LABEL = "Regrouper les ventes";
-export const MARGIN_DETAIL_TITLE = "Marge par tissu";
 export const COST = "Coût";
 export const FLAGGED_TITLE = "Ventes annulées";
 export const NO_SALE = "Aucune vente sur la période";
 export const NO_FLAGGED = "Aucune vente annulée sur la période";
 export const NO_MARGIN = "Aucune vente sur la période";
 export const SELLERS_TITLE = "Ventes par vendeur";
-export const TOP_FABRICS_TITLE = "Tissus les plus vendus";
 export const NO_SELLER = "Aucune vente sur la période";
-export const NO_FABRIC = "Aucun tissu vendu sur la période";
 export const DETAIL_LOADING = "Lecture du détail…";
 export const DETAIL_FAILED = "Détail indisponible";
 export const UNKNOWN_SELLER = "Vendeur inconnu";
@@ -81,7 +78,6 @@ export const salesText = (n: number) => count(n, "vente", "ventes", "Aucune vent
 export const flaggedText = (n: number) =>
   count(n, "vente annulée", "ventes annulées", "Aucune vente annulée");
 export const customersText = (n: number) => count(n, "client", "clients", "Aucun client");
-export const colorsText = (n: number) => count(n, "couleur", "couleurs");
 
 /** « 1 rupture · 2 stocks bas », « Rien à signaler ». */
 export function stockWatchText(out: number, low: number): string {

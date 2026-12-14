@@ -9,7 +9,11 @@ import { page } from "../../testing/salesFixtures";
 import { OWNER_ID, SELLER_ID } from "../../testing/salesServer";
 import { matrix, openV2Home, SALES, STOCK, textileSale, V2_HOME, watchRow } from "./homeFixtures";
 import { RUPTURES_UNAVAILABLE } from "./OwnerFigures";
-import { NO_STOCK_ALERT, STOCK_FAILED } from "./StockWatch";
+import { V2_PROFILES } from "../profile/v2Profile";
+import { nothingToWatch } from "../profile/v2Words";
+import { STOCK_FAILED } from "./StockWatch";
+
+const NO_STOCK_ALERT = nothingToWatch(V2_PROFILES.textile);
 
 beforeEach(() => {
   window.localStorage.clear();

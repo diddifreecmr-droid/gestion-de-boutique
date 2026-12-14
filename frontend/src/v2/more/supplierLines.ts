@@ -2,8 +2,10 @@
 import type { Purchase } from "../../core/gateways/purchasingContract";
 import { formatQuantity } from "../../shared/format";
 import { formatDate } from "../../shared/format";
+import { piecesAmount } from "../profile/amounts";
+import { nounCount, type Noun } from "../profile/v2Profile";
 import type { SupplierAccount } from "./moreDeps";
-import { fabricsText, NO_NUMBER, unpaidText } from "./supplierText";
+import { NO_NUMBER, unpaidText } from "./supplierText";
 
 export interface SuppliersData {
   suppliers: SupplierAccount[];
@@ -35,21 +37,27 @@ export function arrivalTitle(purchase: Pick<Purchase, "invoice_ref" | "purchase_
   return `${ref === "" ? NO_NUMBER : ref} · ${formatDate(purchase.purchase_date)}`;
 }
 
-/** Longueur totale en mètres des lignes au mètre ; `null` si l'arrivage n'en a aucune. */
-function metersOf(purchase: Purchase): number | null {
-  const meters = purchase.lines.filter((line) => line.stock_unit.toUpperCase() === "METER");
-  if (meters.length === 0) return null;
-  return meters.reduce((sum, line) => sum + Number(line.stock_quantity), 0);
+/** Quantité totale des lignes d'une unité (« METER », « PIECE ») ; `null` s'il n'y en a aucune. */
+function totalOf(purchase: Purchase, unit: string): number | null {
+  const lines = purchase.lines.filter((line) => line.stock_unit.toUpperCase() === unit);
+  if (lines.length === 0) return null;
+  return lines.reduce((sum, line) => sum + Number(line.stock_quantity), 0);
 }
 
-/** « Éts Mbarga · 3 tissus · 195 m » ; fournisseur inconnu : « Sans fournisseur ». */
+/**
+ * « Éts Mbarga · 3 tissus · 195 m » (Prêt-à-porter : « · 3 articles · 195 pièces ») ;
+ * fournisseur inconnu : « Sans fournisseur ».
+ */
 export function arrivalSubtitle(
   purchase: Purchase,
   suppliers: readonly Pick<SupplierAccount, "id" | "name">[],
+  item: Noun,
 ): string {
   const supplier = suppliers.find((s) => s.id === purchase.supplier_id);
-  const parts = [supplier?.name ?? "Sans fournisseur", fabricsText(purchase.article_count)];
-  const meters = metersOf(purchase);
+  const parts = [supplier?.name ?? "Sans fournisseur", nounCount(purchase.article_count, item)];
+  const meters = totalOf(purchase, "METER");
   if (meters !== null) parts.push(formatQuantity(meters, "m"));
+  const pieces = totalOf(purchase, "PIECE");
+  if (pieces !== null) parts.push(piecesAmount(String(pieces)));
   return parts.join(" · ");
 }

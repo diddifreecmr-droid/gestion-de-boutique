@@ -16,7 +16,6 @@ export const LIST_FAILED = "Fournisseurs indisponibles";
 export const NO_NUMBER = "Sans n°";
 export const unpaidText = (n: number) =>
   count(n, "arrivage non soldé", "arrivages non soldés", "arrivages antérieurs non soldés");
-export const fabricsText = (n: number) => count(n, "tissu", "tissus");
 
 /* Fiche (P2). */
 export const BALANCE = "Reste dû";

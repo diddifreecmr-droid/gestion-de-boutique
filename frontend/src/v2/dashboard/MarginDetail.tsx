@@ -1,8 +1,11 @@
 import type { FabricMargin, PeriodQuery } from "../../core/gateways/reportingContract";
-import { quantityText } from "../../features/stock/quantities";
 import { EmptyState } from "../../shared/ui";
+import { amountText } from "../profile/amounts";
+import { nounCount } from "../profile/v2Profile";
+import { useV2Profile } from "../profile/v2ProfileContext";
+import { marginByItem, measureUnit } from "../profile/v2Words";
 import type { DashboardNav } from "./dashboardNav";
-import { colorsText, COST, MARGIN, MARGIN_DETAIL_TITLE, NO_MARGIN, SOLD } from "./dashboardText";
+import { COST, MARGIN, NO_MARGIN, SOLD } from "./dashboardText";
 import { DetailScreen, FigureTriplet, TotalCard, type MoneyRow } from "./DetailParts";
 import { useMargins } from "./useDashboardLoads";
 
@@ -15,12 +18,14 @@ function figureRows(figures: FabricMargin["figures"]): MoneyRow[] {
 }
 
 function FabricRow({ fabric }: { fabric: FabricMargin }) {
+  const profile = useV2Profile();
+  const quantity = amountText(fabric.quantity, measureUnit(profile));
   return (
     <li className="flex flex-col gap-2 px-4 py-3">
       <span className="flex flex-col">
         <span className="text-lead text-text">{fabric.fabric}</span>
         <span className="text-body text-text-muted">
-          {`${colorsText(fabric.colors)} · ${quantityText(fabric.quantity, "METER")}`}
+          {`${nounCount(fabric.colors, profile.variant)} · ${quantity}`}
         </span>
       </span>
       <FigureTriplet rows={figureRows(fabric.figures)} />
@@ -40,8 +45,9 @@ export interface MarginDetailProps {
  */
 export function MarginDetail({ shopId, query, nav }: MarginDetailProps) {
   const load = useMargins(shopId, query);
+  const title = marginByItem(useV2Profile());
   return (
-    <DetailScreen title={MARGIN_DETAIL_TITLE} onBack={nav.close} load={load}>
+    <DetailScreen title={title} onBack={nav.close} load={load}>
       {(margins) => (
         <>
           <TotalCard label={MARGIN} rows={figureRows(margins.totals)} />
@@ -49,7 +55,7 @@ export function MarginDetail({ shopId, query, nav }: MarginDetailProps) {
             <EmptyState message={NO_MARGIN} />
           ) : (
             <ul
-              aria-label={MARGIN_DETAIL_TITLE}
+              aria-label={title}
               className="m-0 list-none divide-y divide-border overflow-hidden rounded-lg bg-surface p-0 shadow-card"
             >
               {margins.fabrics.map((fabric) => (

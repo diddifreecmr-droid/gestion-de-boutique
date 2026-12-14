@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dashboardBody } from "../../testing/dashboard";
+import { V2_PROFILES } from "../profile/v2Profile";
 import { attentionText, greetingDate, linesSummary, rupturesText, salesDetail } from "./homeText";
 import { textileSale } from "./homeFixtures";
 
@@ -34,8 +35,10 @@ describe("textes de l'accueil v2", () => {
   });
 
   it("rupturesText : « 2 tissus », « Aucune »", () => {
-    expect(rupturesText(2)).toBe("2 tissus");
-    expect(rupturesText(1)).toBe("1 tissu");
-    expect(rupturesText(0)).toBe("Aucune");
+    const { textile, apparel } = V2_PROFILES;
+    expect(rupturesText(2, textile.item)).toBe("2 tissus");
+    expect(rupturesText(1, textile.item)).toBe("1 tissu");
+    expect(rupturesText(0, textile.item)).toBe("Aucune");
+    expect(rupturesText(2, apparel.item)).toBe("2 articles");
   });
 });

@@ -2,26 +2,23 @@ import { useId } from "react";
 import { PackageCheck } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useActivePieceWords } from "../../core/profile/activeProfile";
-import { quantityText, rollsText } from "../../features/stock/quantities";
 import type { StockLine } from "../../features/stock/stockView";
 import { Badge, EmptyState, ListCard, ListCardRow } from "../../shared/ui";
+import { useV2Profile } from "../profile/v2ProfileContext";
+import { nothingToWatch } from "../profile/v2Words";
+import { stockQuantity } from "../stock/stockText";
 import { V2_SEGMENTS, v2Path } from "../shell/v2Paths";
 import { SectionHeader } from "../ui/SectionHeader";
 import { HomePending } from "./HomePending";
 import type { StockWatch } from "./stockAlerts";
 import type { HomeLoad } from "./useHomeLoad";
 
-export const NO_STOCK_ALERT = "Aucun tissu en rupture ni en stock bas";
 export const STOCK_OFFLINE = "Connexion nécessaire pour afficher le stock.";
 export const STOCK_FAILED = "Stock indisponible";
 
-/** Un article : nom, quantité (« 0 m », « 7 rouleaux + 12 m »), pastille Rupture / Stock bas. */
+/** Un article : nom, quantité (« 0 m », « 7 rouleaux + 12 m », « 3 pièces »), pastille. */
 function WatchRow({ line, onOpen }: { line: StockLine; onOpen: () => void }) {
-  const words = useActivePieceWords();
-  const quantity =
-    line.rolls === null
-      ? quantityText(line.total, line.unit)
-      : rollsText(line.rolls, line.unit, words);
+  const quantity = stockQuantity(line, useActivePieceWords());
   const badge =
     line.status === "out" ? (
       <Badge status="danger">Rupture</Badge>
@@ -41,6 +38,7 @@ export function StockWatchSection({
   retry,
 }: { shopId: string } & HomeLoad<StockWatch>) {
   const id = useId();
+  const profile = useV2Profile();
   const navigate = useNavigate();
   const openStock = () => void navigate(v2Path(shopId, V2_SEGMENTS.stock));
   return (
@@ -59,7 +57,7 @@ export function StockWatchSection({
           failedMessage={STOCK_FAILED}
         />
       ) : load.value.lines.length === 0 ? (
-        <EmptyState icon={PackageCheck} message={NO_STOCK_ALERT} />
+        <EmptyState icon={PackageCheck} message={nothingToWatch(profile)} />
       ) : (
         <ListCard label="Stock à surveiller">
           {load.value.lines.map((line) => (

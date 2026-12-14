@@ -2,8 +2,9 @@
 import type { Dashboard } from "../../core/gateways/reportingContract";
 import type { SaleResult } from "../../core/gateways/salesContract";
 import { count } from "../../features/dashboard/homeText";
-import { quantityText } from "../../features/stock/quantities";
 import { BUSINESS_TIME_ZONE, formatTime } from "../../shared/format";
+import { amountText } from "../profile/amounts";
+import type { Noun } from "../profile/v2Profile";
 
 const DAY_FORMAT = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -28,7 +29,7 @@ export function saleTitle(number: string, soldAt: string): string {
 export function linesSummary(lines: SaleResult["lines"]): string {
   if (lines.length === 0) throw new Error("Vente sans ligne : résumé impossible");
   return lines
-    .map((line) => `${line.article_name} ${quantityText(line.stock_quantity, line.stock_unit)}`)
+    .map((line) => `${line.article_name} ${amountText(line.stock_quantity, line.stock_unit)}`)
     .join(", ");
 }
 
@@ -51,7 +52,7 @@ export function attentionText(dashboard: Dashboard): string {
   return "Rien à signaler aujourd'hui";
 }
 
-/** Tuile « Ruptures » : « 2 tissus », « Aucune ». */
-export function rupturesText(outOfStock: number): string {
-  return count(outOfStock, "tissu", "tissus", "Aucune");
+/** Tuile « Ruptures » : « 2 tissus » (« 2 articles » en Prêt-à-porter), « Aucune ». */
+export function rupturesText(outOfStock: number, item: Noun): string {
+  return count(outOfStock, item.one, item.many, "Aucune");
 }
