@@ -61,7 +61,9 @@ vente ne sont plus proposés.
   la ligne repliée, pour éviter les suppressions par erreur).
 
 **6. Crédit** : le champ **« Nom du client »** de l'étape 5 devient **obligatoire** (une dette
-sans nom ne peut pas être suivie dans Créances). Les clients sont chargés à l'avance en
+sans nom ne peut pas être suivie dans Créances).
+- **6 quater. Nom manquant** : à la validation d'une vente à crédit sans nom, message sous le champ
+  « Le nom du client est obligatoire pour une vente à crédit. » (Figma : étape 6 quater, écran E6d). Les clients sont chargés à l'avance en
 arrière-plan : les propositions (nom + numéro) s'affichent pendant la frappe. La dernière ligne est
 **Ajouter « nom tapé »**.
 - **6 bis. Client existant** : son numéro s'affiche, **modifiable pour cette vente seulement** (la
