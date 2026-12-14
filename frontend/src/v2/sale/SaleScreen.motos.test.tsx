@@ -49,6 +49,12 @@ describe("Nouvelle vente v2 — Motos (motos.md)", () => {
     expect(moto.queryByLabelText(/Quantité/)).toBeNull();
     expect(moto.queryByLabelText(/moteur/i)).toBeNull();
     expect(plain(priceField("Prix total").value)).toBe("780 000");
+    // Cinq couleurs au plus (décision client du 2026-12-14).
+    const colors = within(moto.getByLabelText("Couleur")).getAllByRole("option");
+    expect(colors.map((option) => option.textContent).filter((label) => label !== "")).toEqual(
+      expect.arrayContaining(["Rouge", "Noir", "Bleu", "Blanc", "Gris"]),
+    );
+    expect(colors.filter((option) => (option as HTMLOptionElement).value !== "")).toHaveLength(5);
     await user.selectOptions(moto.getByLabelText("Couleur"), "Rouge");
     await user.type(moto.getByLabelText("Numéro de châssis (facultatif)"), "LBP12A0N04127");
     await replaceText(user, priceField("Prix total"), "620000");

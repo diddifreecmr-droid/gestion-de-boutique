@@ -64,19 +64,11 @@ export interface V2Profile {
 
 const PIECE: Counted = { unit: "PIECE", one: "pièce", many: "pièces", per: "à la pièce" };
 
-/** Couleurs des motos proposées à la vente (choix dans la liste, docs/parcours/motos.md). */
-export const MOTO_COLORS = [
-  "Rouge",
-  "Noir",
-  "Bleu",
-  "Blanc",
-  "Gris",
-  "Argent",
-  "Vert",
-  "Jaune",
-  "Orange",
-  "Marron",
-] as const;
+/**
+ * Couleurs des motos proposées à la vente (choix dans la liste, docs/parcours/motos.md) : cinq
+ * au plus, décision du client du 2026-12-14 ; il en demandera d'autres au besoin.
+ */
+export const MOTO_COLORS = ["Rouge", "Noir", "Bleu", "Blanc", "Gris"] as const;
 
 const PLAIN = {
   vehicleLine: false,

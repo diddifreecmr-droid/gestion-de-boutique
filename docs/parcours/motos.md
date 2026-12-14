@@ -28,7 +28,8 @@ Textile (`docs/parcours/accueil.md`, `ventes.md`, `creances.md`, `tableau-de-bor
 - La recherche en fenêtre affiche les modèles avec le **nombre de motos en stock à Garoua**.
   **Pas de vente sans stock** (règle actuelle gardée) : un modèle à 0 est marqué « Rupture » et
   ne peut pas être ajouté.
-- Carte d'une moto : **couleur** (choix), **numéro de châssis** (facultatif ; s'il est saisi,
+- Carte d'une moto : **couleur** (choix parmi 5 : Rouge, Noir, Bleu, Blanc, Gris — décision
+  client du 2026-12-14, d'autres au besoin), **numéro de châssis** (facultatif ; s'il est saisi,
   il doit être unique), **prix total** de la ligne. **Pas de numéro de moteur** : au plus le
   châssis (décision client du 2026-12-14).
 - **Prix libre, comme Textile** : le prix de base est proposé, le vendeur le modifie. Plus de
