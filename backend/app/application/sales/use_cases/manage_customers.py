@@ -110,6 +110,8 @@ class ManageCustomers:
     def _require_free_phone(
         self, uow: UnitOfWork, actor: Actor, details: CustomerDetails, own: CustomerId | None
     ) -> None:
+        if details.phone is None:
+            return  # sans numéro : aucune unicité à vérifier
         customers = CustomerRepository.within(uow)
         holder = customers.find_by_phone(details.phone)
         if holder is None or holder.id == own:

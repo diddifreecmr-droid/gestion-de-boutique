@@ -1,9 +1,10 @@
 """Tables du module Ventes (T16a, specs § 5.4) : clients, ventes, lignes, détails, paiements,
 réservations de châssis, signalements, impressions de reçus.
 
-- `customer` : téléphone E.164 unique par boutique (`customer_phone`, sur `phone_key` : copie du
-  téléphone, `NULL` une fois le client désactivé par l'annulation de son import — QC-6,
-  migration 0020) ; `search_key` (nom plié + chiffres du téléphone) et `sort_key` calculés par
+- `customer` : téléphone E.164 **facultatif** (migration 0028, B11), unique par boutique
+  s'il est présent (`customer_phone`, sur `phone_key` : copie du téléphone, `NULL` sans numéro
+  ou une fois le client désactivé par l'annulation de son import — QC-6, migration 0020 ;
+  `released` dit lequel des deux, migration 0028) ; `search_key` (nom plié + chiffres du téléphone) et `sort_key` calculés par
   le domaine (recherche portable).
 - `sale` : numéro unique (`sale_number`) ; totaux recopiés pour les rapports (la vérité reste
   les lignes et les paiements) ; `sold_at` = instant de la vente (ordre des listes).
@@ -37,8 +38,9 @@ customer = sa.Table(
     metadata,
     *_identity(),
     sa.Column("name", sa.String(120), nullable=False),
-    sa.Column("phone", sa.String(16), nullable=False),
+    sa.Column("phone", sa.String(16), nullable=True),
     sa.Column("phone_key", sa.String(16), nullable=True),
+    sa.Column("released", sa.Boolean, nullable=False, server_default=sa.false()),
     sa.Column("kind", sa.String(16), nullable=False),
     sa.Column("city", sa.String(200), nullable=True),
     sa.Column("address", sa.String(200), nullable=True),

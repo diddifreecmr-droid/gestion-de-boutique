@@ -1,8 +1,10 @@
 """Agrégat `Customer` : client de la boutique (UC-VEN-11, CDC § 20.4 « Client »).
 
-- Nom et téléphone obligatoires ; téléphone normalisé en **E.164** par le domaine identité
+- Nom obligatoire ; téléphone **facultatif** (client créé avec une vente à crédit sans numéro,
+  textile v2 B11). Présent, il est normalisé en **E.164** par le domaine identité
   (`PhoneNumber.parse` : « 690 00 00 00 » = « +237690000000 », Q-33) et **unique dans la
-  boutique** (contrainte `customer_phone`, `DUPLICATE` 409, ERR-DUP-04).
+  boutique** (contrainte `customer_phone`, `DUPLICATE` 409, ERR-DUP-04) ; sans téléphone, aucune
+  unicité (deux clients de même nom sans numéro sont deux fiches).
 - Type Particulier (défaut) ou Entreprise ; ville, adresse, pièce d'identité (type, numéro,
   photo = pièce jointe facultative), plafond de crédit (≥ 0, absent = aucun contrôle), note.
 - `created_by` : qui l'a créé (création rapide depuis une vente comprise) ; il fonde, avec les
@@ -49,7 +51,7 @@ class IdDocumentType(StrEnum):
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CustomerDetails:
     name: str
-    phone: PhoneNumber
+    phone: PhoneNumber | None = None
     kind: CustomerKind = CustomerKind.INDIVIDUAL
     city: str | None = None
     address: str | None = None
@@ -61,8 +63,8 @@ class CustomerDetails:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "name", clean_text(self.name, "name", max_length=NAME_MAX_LENGTH))
-        if not isinstance(self.phone, PhoneNumber):
-            msg = "CustomerDetails.phone doit être un PhoneNumber"
+        if self.phone is not None and not isinstance(self.phone, PhoneNumber):
+            msg = "CustomerDetails.phone doit être un PhoneNumber ou None"
             raise TypeError(msg)
         object.__setattr__(self, "kind", CustomerKind(self.kind))
         for name in ("city", "address", "id_doc_number"):
@@ -80,7 +82,7 @@ class CustomerDetails:
     def scalars(self) -> dict[str, Scalar]:
         return {
             "name": self.name,
-            "phone": self.phone.e164,
+            "phone": None if self.phone is None else self.phone.e164,
             "kind": self.kind.value,
             "city": self.city,
             "address": self.address,
@@ -112,18 +114,22 @@ class Customer:
         return self.details.name
 
     @property
-    def phone_key(self) -> str:
-        return self.details.phone.e164
+    def phone_key(self) -> str | None:
+        """Téléphone E.164, `None` pour un client sans numéro."""
+        phone = self.details.phone
+        return None if phone is None else phone.e164
 
     @property
     def unique_phone(self) -> str | None:
-        """Téléphone qu'il occupe dans l'unicité `customer_phone` ; aucun une fois libéré."""
+        """Téléphone qu'il occupe dans l'unicité `customer_phone` ; aucun une fois libéré ni
+        sans numéro."""
         return None if self.released else self.phone_key
 
     @property
     def search_key(self) -> str:
         """Nom plié + chiffres du téléphone : recherche par nom ou téléphone (UC-VEN-11)."""
-        return search_key((self.name, self.details.phone.digits))
+        phone = self.details.phone
+        return search_key((self.name,) if phone is None else (self.name, phone.digits))
 
     @property
     def sort_key(self) -> str:

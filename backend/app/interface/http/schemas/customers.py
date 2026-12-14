@@ -45,7 +45,8 @@ class CustomerPatch(_Strict):
 class CustomerResponse(BaseModel):
     id: str
     name: str
-    phone: str
+    phone: str | None
+    """`null` : client sans numéro (B11)."""
     kind: str
     city: str | None
     address: str | None

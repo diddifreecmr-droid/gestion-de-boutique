@@ -7,9 +7,10 @@
 - **Vendeur** : l'auteur ; le propriétaire peut attribuer la vente à un membre actif
   vendeur ou propriétaire (CDC § 20.4) ; un vendeur ne peut attribuer qu'à lui-même (403).
 - **Client** : existant par `id` (pour un vendeur : un de « ses clients », sinon 404) ; sinon
-  création rapide nom + téléphone + type. Un téléphone déjà connu de la boutique **réutilise**
-  la fiche existante (fusion par téléphone, UC-VEN-10 ; Q-20 tranchée : le vendeur peut alors
-  vendre à ce client, qui devient « un de ses clients » par cette vente).
+  création rapide nom + téléphone **facultatif** + type (B11). Un téléphone déjà connu de la
+  boutique **réutilise** la fiche existante (fusion par téléphone, UC-VEN-10 ; Q-20 tranchée :
+  le vendeur peut alors vendre à ce client, qui devient « un de ses clients » par cette vente) ;
+  sans téléphone, un nouveau client est toujours créé (aucune fusion par le nom).
 - **Paiements** : mode actif de la boutique, montant > 0, référence facultative.
 """
 
@@ -91,14 +92,16 @@ def sale_customer(
         return None
     if wanted.customer_id is not None:
         return require_visible(uow, actor, wanted.customer_id)
-    if wanted.phone is None or wanted.name is None:
-        msg = "Nom et téléphone du client obligatoires"
+    if wanted.name is None:
+        msg = "Nom du client obligatoire"
         raise ValidationFailed(msg, details={"field": "customer"})
     customers = CustomerRepository.within(uow)
-    phone = PhoneNumber.parse(wanted.phone)
-    existing = customers.find_by_phone(phone)
-    if existing is not None:
-        return existing
+    typed = "" if wanted.phone is None else wanted.phone.strip()
+    phone = PhoneNumber.parse(typed) if typed else None  # vide = sans numéro (B11)
+    if phone is not None:
+        existing = customers.find_by_phone(phone)
+        if existing is not None:
+            return existing
     details = CustomerDetails(name=wanted.name, phone=phone, kind=wanted.kind)
     customer = Customer.create(uow.shop_id, details, performer=performer_of(actor), now=now)
     customers.add(customer)

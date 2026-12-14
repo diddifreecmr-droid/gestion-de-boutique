@@ -32,7 +32,8 @@ class ReceiptPrintSettings(BaseModel):
 
 class ReceiptCustomer(BaseModel):
     name: str
-    phone: str
+    phone: str | None
+    """`null` : client sans numéro (B11)."""
 
 
 class ReceiptLineResponse(BaseModel):

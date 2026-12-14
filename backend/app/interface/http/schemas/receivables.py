@@ -14,7 +14,8 @@ from pydantic import BaseModel
 class CustomerRef(BaseModel):
     id: str
     name: str
-    phone: str
+    phone: str | None
+    """`null` : client sans numéro (B11)."""
 
 
 class InstallmentResponse(BaseModel):
@@ -117,7 +118,8 @@ class InstallmentReceiptResponse(BaseModel):
     number: str
     paid_on: date
     customer_name: str
-    customer_phone: str
+    customer_phone: str | None
+    """`null` : client sans numéro (B11)."""
     amount: int
     mode_name: str
     reference: str | None

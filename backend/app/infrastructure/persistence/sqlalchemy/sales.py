@@ -37,8 +37,9 @@ class SqlCustomerRepository(SqlListing[CustomerId, Customer], CustomerRepository
         d = aggregate.details
         return {
             "name": d.name,
-            "phone": d.phone.e164,
+            "phone": aggregate.phone_key,
             "phone_key": aggregate.unique_phone,
+            "released": aggregate.released,
             "kind": d.kind.value,
             "city": d.city,
             "address": d.address,
@@ -57,7 +58,7 @@ class SqlCustomerRepository(SqlListing[CustomerId, Customer], CustomerRepository
         photo, limit = row["id_doc_photo_id"], row["credit_limit"]
         details = CustomerDetails(
             name=row["name"],
-            phone=PhoneNumber(row["phone"]),
+            phone=None if row["phone"] is None else PhoneNumber(row["phone"]),
             kind=row["kind"],
             city=row["city"],
             address=row["address"],
@@ -73,7 +74,7 @@ class SqlCustomerRepository(SqlListing[CustomerId, Customer], CustomerRepository
             details=details,
             created_by=UserId(row["created_by"]),
             created_at=from_db(row["created_at"]),
-            released=row["phone_key"] is None,
+            released=bool(row["released"]),
             version=int(row["version"]),
         )
 
@@ -98,7 +99,7 @@ class SqlCustomerRepository(SqlListing[CustomerId, Customer], CustomerRepository
 
     def search(self, query: CustomerQuery) -> list[Customer]:
         c = self.table.c
-        conditions: list[sa.ColumnElement[bool]] = [c.phone_key.is_not(None)]
+        conditions: list[sa.ColumnElement[bool]] = [c.released.is_(False)]
         text = query.folded
         if text is not None:
             conditions.append(c.search_key.like(f"%{text}%"))

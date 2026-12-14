@@ -34,7 +34,8 @@ class InstallmentReceipt:
     installment: Installment
     paid_on: date
     customer_name: str
-    customer_phone: str
+    customer_phone: str | None
+    """`None` : client sans numéro (B11)."""
     mode_name: str
     total_paid: Money
     remaining: Money

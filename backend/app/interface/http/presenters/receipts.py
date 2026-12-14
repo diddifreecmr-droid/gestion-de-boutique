@@ -38,7 +38,7 @@ def receipt_response(receipt: Receipt, api_prefix: str) -> r.SaleReceiptResponse
         seller_role_label=receipt.seller_role_label,
         customer=None
         if customer is None
-        else r.ReceiptCustomer(name=customer.name, phone=customer.details.phone.e164),
+        else r.ReceiptCustomer(name=customer.name, phone=customer.phone_key),
         lines=[
             r.ReceiptLineResponse(
                 article_name=line.article_name,
@@ -78,7 +78,7 @@ def customer_response(customer: Customer) -> c.CustomerResponse:
     return c.CustomerResponse(
         id=str(customer.id),
         name=d.name,
-        phone=d.phone.e164,
+        phone=customer.phone_key,
         kind=d.kind.value,
         city=d.city,
         address=d.address,

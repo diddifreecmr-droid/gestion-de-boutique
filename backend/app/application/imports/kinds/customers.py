@@ -110,6 +110,9 @@ class CustomersImport(ImportModel):
         for row in rows:
             try:
                 details = self._details(row)
+                if details.phone is None:  # `_details` lit un téléphone obligatoire à l'import
+                    msg = "Import de clients : téléphone obligatoire non lu"
+                    raise AssertionError(msg)
                 phone = details.phone.e164
                 _require_unknown(customers, details.phone)
                 require_first(seen, phone, PHONE, f"le {phone}")
