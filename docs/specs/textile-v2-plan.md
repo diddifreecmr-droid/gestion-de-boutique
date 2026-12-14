@@ -38,7 +38,7 @@ suite complète `uv run pytest` verte à chaque tâche.
 
 | # | Tâche | État |
 |---|---|---|
-| Q1 | E2E `/v2` : vente comptant, crédit + acompte, versement, arrivage | à faire |
+| Q1 | E2E `/v2` : vente comptant, crédit + acompte, versement, arrivage | fait (bdfae19, 6825e63 ; 2 défauts en test.fail) |
 | Q2 | Revue visuelle écran par écran contre Figma | à faire |
 
 ## Prêt-à-porter (après validation de la v2 Textile)
