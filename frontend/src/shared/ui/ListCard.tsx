@@ -34,6 +34,8 @@ export interface ListCardRowProps {
   badge?: ReactNode;
   /** Élément annulé (RG-T03) : la ligne reste, texte barré en text-muted, sauf la pastille. */
   cancelled?: boolean;
+  /** Teinte du montant : `credit` (violet, gras) pour une somme due (Figma Créances). */
+  amountTone?: "text" | "credit";
   onOpen?: () => void;
 }
 
@@ -44,10 +46,12 @@ export function ListCardRow({
   amount,
   badge,
   cancelled = false,
+  amountTone = "text",
   onOpen,
 }: ListCardRowProps) {
   requireText("ListCardRow", "title", title);
   const struck = cancelled ? "text-text-muted line-through" : "";
+  const tone = amountTone === "credit" ? "font-bold text-credit-text" : "font-semibold text-text";
   const content = (
     <span className="flex min-h-16 items-center gap-4 px-4 py-3">
       <span className="flex min-w-0 flex-1 flex-col">
@@ -59,7 +63,7 @@ export function ListCardRow({
       {(amount !== undefined || badge !== undefined) && (
         <span className="flex shrink-0 flex-col items-end gap-1">
           {amount !== undefined && (
-            <span className={`text-lead font-semibold tabular-nums text-text ${struck}`}>
+            <span className={`text-lead tabular-nums ${tone} ${struck}`}>
               {formatMoney(amount)}
             </span>
           )}

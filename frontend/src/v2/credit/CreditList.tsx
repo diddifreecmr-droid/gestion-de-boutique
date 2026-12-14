@@ -138,6 +138,7 @@ function Rows({
           title={balance.name}
           subtitle={subtitleOf(balance)}
           amount={balance.due}
+          amountTone="credit"
           onOpen={() => {
             onOpen(pickedOfRef(balance));
           }}

@@ -34,15 +34,17 @@ export function WeekBars({ series, today }: WeekBarsProps) {
         <h2 id={titleId} className="m-0 text-title-sm font-semibold text-text">
           {WEEK_TITLE}
         </h2>
-        <span className="text-body text-text-muted">{WEEK_UNIT}</span>
+        <span className="shrink-0 text-body whitespace-nowrap text-text-muted">{WEEK_UNIT}</span>
       </div>
       <ul className="m-0 flex h-50 list-none items-end gap-2 p-0">
-        {points.map((point) => {
+        {points.map((point, index) => {
           const isToday = point.day === today;
           const open = point.day === shown;
           const tone = isToday ? "bg-primary" : "bg-border-strong";
+          // Le montant peut être plus large que la colonne : collé au bord sur les colonnes du bout.
+          const edge = index === 0 ? "self-start" : index === points.length - 1 ? "self-end" : "";
           return (
-            <li key={point.day} className="relative flex h-full flex-1 flex-col items-center">
+            <li key={point.day} className="relative flex h-full min-w-0 flex-1 flex-col items-center">
               <button
                 type="button"
                 aria-label={barName(point)}
@@ -53,14 +55,14 @@ export function WeekBars({ series, today }: WeekBarsProps) {
                 className={`group flex h-full w-full flex-col items-center justify-end gap-1 ${FOCUS_OUTLINE}`}
               >
                 <span
-                  className={`text-label font-semibold tabular-nums text-text ${open ? "" : "invisible group-hover:visible"}`}
+                  className={`text-label font-semibold whitespace-nowrap tabular-nums text-text ${edge} ${open ? "" : "invisible group-hover:visible"}`}
                 >
                   {formatMoney(point.sales).replace(/\s?FCFA$/, "")}
                 </span>
                 <span className="flex h-36 w-full items-end justify-center">
                   <span
                     aria-hidden="true"
-                    className={`block w-6 rounded-t-sm ${tone} ${barHeight(point.sales, max)} ${PRESS_TRANSITION} group-hover:opacity-80`}
+                    className={`block w-7 rounded-t-sm ${tone} ${barHeight(point.sales, max)} ${PRESS_TRANSITION} group-hover:opacity-80`}
                   />
                 </span>
                 <span

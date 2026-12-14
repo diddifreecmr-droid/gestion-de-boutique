@@ -11,7 +11,7 @@ export interface MenuTileProps {
 
 /**
  * Tuile de l'écran Plus (Figma « MenuTile », écran 08 Plus) : pictogramme sur carré
- * `primary-soft`, libellé en dessous, aligné à gauche ; 120 px de haut.
+ * `primary-soft` (48 px), libellé en gras dessous, aligné à gauche ; 120 px de haut au moins.
  */
 export function MenuTile({ icon: Icon, label, onClick }: MenuTileProps) {
   requireText("MenuTile", "label", label);
@@ -20,12 +20,12 @@ export function MenuTile({ icon: Icon, label, onClick }: MenuTileProps) {
       type="button"
       onClick={onClick}
       className={
-        "flex min-h-30 w-full flex-col items-start justify-between gap-3 rounded-lg bg-surface " +
-        "p-4 text-left text-lead font-semibold text-text shadow-card hover:bg-primary-soft " +
+        "flex min-h-30 w-full flex-col items-start gap-3 rounded-lg bg-surface " +
+        "p-4 text-left text-lead font-bold text-text shadow-card hover:bg-primary-soft " +
         `active:bg-primary-soft ${PRESS_TRANSITION} ${FOCUS_OUTLINE}`
       }
     >
-      <span className="flex size-10 items-center justify-center rounded-md bg-primary-soft">
+      <span className="flex size-12 items-center justify-center rounded-md bg-primary-soft">
         <Icon aria-hidden="true" className="size-6 text-primary" />
       </span>
       <span>{label}</span>

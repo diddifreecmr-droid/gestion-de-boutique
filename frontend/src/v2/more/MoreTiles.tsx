@@ -1,4 +1,4 @@
-import { ChartNoAxesColumn, LogOut, Settings, Truck, Wallet } from "lucide-react";
+import { LayoutGrid, LogOut, Settings, ShoppingCart, Wallet } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useActiveShop } from "../../app/shopContext";
 import { ListCard, ListCardRow } from "../../shared/ui";
@@ -33,11 +33,11 @@ export function MoreTiles() {
       {role === "owner" ? (
         <MenuTileGrid label={TILES_LABEL}>
           <MenuTile
-            icon={ChartNoAxesColumn}
+            icon={LayoutGrid}
             label={DASHBOARD}
             onClick={go(V2_SEGMENTS.dashboard)}
           />
-          <MenuTile icon={Truck} label={SUPPLIERS} onClick={go(V2_SEGMENTS.moreSuppliers)} />
+          <MenuTile icon={ShoppingCart} label={SUPPLIERS} onClick={go(V2_SEGMENTS.moreSuppliers)} />
           <MenuTile icon={Wallet} label={EXPENSES} onClick={go(V2_SEGMENTS.moreExpenses)} />
           <MenuTile icon={Settings} label={SETTINGS} onClick={go(V2_SEGMENTS.moreSettings)} />
         </MenuTileGrid>

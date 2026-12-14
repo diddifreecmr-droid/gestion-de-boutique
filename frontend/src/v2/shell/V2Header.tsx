@@ -15,7 +15,7 @@ export interface V2HeaderProps {
  */
 export function V2Header({ shopName, logoSrc, onAccountClick }: V2HeaderProps) {
   return (
-    <header className="flex min-h-(--control-lg) items-center gap-3 border-b border-border bg-surface px-4">
+    <header className="flex min-h-16 items-center gap-3 border-b border-border bg-surface px-4">
       <ShopLogo name={shopName} src={logoSrc} />
       <p className="m-0 min-w-0 flex-1 truncate text-title-sm font-semibold text-text">
         {shopName}

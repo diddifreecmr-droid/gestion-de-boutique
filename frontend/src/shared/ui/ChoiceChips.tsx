@@ -21,8 +21,14 @@ export interface ChoiceChipsProps<T extends string> {
    * par défaut, grosses pastilles de 56 px, 2 par ligne.
    */
   compact?: boolean;
+  /**
+   * Une pastille de 56 px par ligne, pleine largeur, icône en primary et ✓ à droite (Figma
+   * Textile « Modes de paiement ») ; ignoré si `compact`.
+   */
+  stacked?: boolean;
 }
 
+const CHECK = "size-6 shrink-0 text-primary";
 const NEXT_KEYS = new Set(["ArrowRight", "ArrowDown"]);
 const PREVIOUS_KEYS = new Set(["ArrowLeft", "ArrowUp"]);
 
@@ -48,6 +54,7 @@ export function ChoiceChips<T extends string>({
   value,
   onChange,
   compact = false,
+  stacked = false,
 }: ChoiceChipsProps<T>) {
   const labelId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -87,7 +94,7 @@ export function ChoiceChips<T extends string>({
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className={compact ? "flex flex-wrap gap-2" : "grid grid-cols-2 gap-2"}
+        className={compact ? "flex flex-wrap gap-2" : stacked ? "flex flex-col gap-2" : "grid grid-cols-2 gap-2"}
       >
         {options.map((option, index) => {
           const active = index === selectedIndex;
@@ -110,9 +117,12 @@ export function ChoiceChips<T extends string>({
               }}
               className={chipClasses(active, compact)}
             >
-              {active && <Check aria-hidden="true" className="size-6 shrink-0 text-primary" />}
-              {Icon !== undefined && <Icon aria-hidden="true" className="size-6 shrink-0" />}
-              <span>{option.label}</span>
+              {active && !stacked && <Check aria-hidden="true" className={CHECK} />}
+              {Icon !== undefined && (
+                <Icon aria-hidden="true" className={`size-6 shrink-0 ${stacked ? "text-primary" : ""}`} />
+              )}
+              <span className={stacked ? "flex-1" : ""}>{option.label}</span>
+              {active && stacked && <Check aria-hidden="true" className={CHECK} />}
             </button>
           );
         })}

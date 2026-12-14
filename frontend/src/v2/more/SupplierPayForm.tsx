@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Banknote, Check, Smartphone } from "lucide-react";
+import { Banknote, Check, Wallet } from "lucide-react";
 import { formatMoney } from "../../shared/format";
 import { AmountField, Button, ChoiceChips, TextField, type ChoiceOption } from "../../shared/ui";
 import type { SaleModes } from "../sale/saleCommand";
@@ -75,7 +75,7 @@ export function SupplierPayForm(props: SupplierPayFormProps) {
     { value: "cash", label: PAYMENT_LABELS.cash, icon: Banknote },
     ...(modes.mobileMoney === null
       ? []
-      : [{ value: "mobile_money" as const, label: PAYMENT_LABELS.mobile_money, icon: Smartphone }]),
+      : [{ value: "mobile_money" as const, label: PAYMENT_LABELS.mobile_money, icon: Wallet }]),
   ];
   return (
     <>
@@ -110,6 +110,7 @@ export function SupplierPayForm(props: SupplierPayFormProps) {
         />
         <ChoiceChips
           label={MODE_LABEL}
+          stacked
           options={options}
           value={draft.mode}
           onChange={(mode) => {

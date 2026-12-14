@@ -113,6 +113,10 @@ export function LineCard(props: LineCardProps) {
           }}
         />
       )}
+      {/* Libellé visible (Figma « Prix saisi ») ; le groupe garde son nom accessible. */}
+      <span aria-hidden="true" className="-mb-2 text-label font-semibold text-text">
+        {PRICE_KIND_LABEL}
+      </span>
       <SegmentedControl<PriceKind>
         label={PRICE_KIND_LABEL}
         options={priceKinds}

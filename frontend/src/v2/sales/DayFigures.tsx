@@ -7,7 +7,7 @@ import { salesCount, soldLabel } from "./salesDay";
 
 export const DEDUCTED = "Annulations déduites";
 
-/** Montant en gros, « FCFA » plus petit ; `tone` : classe du chiffre. */
+/** Montant en --text-amount (Figma « Amount », 28 px), « FCFA » plus petit ; `tone` : classe du chiffre. */
 function Figure({
   label,
   amount,
@@ -24,7 +24,7 @@ function Figure({
     <>
       <span className="text-body">{label}</span>
       <span className={`flex flex-wrap items-baseline gap-1 ${tone}`}>
-        <span className="text-kpi font-bold tabular-nums">{figure}</span>
+        <span className="text-amount font-bold tabular-nums">{figure}</span>
         <span className="text-title-sm font-semibold">{unit}</span>
       </span>
       <span className="text-body">{detail}</span>

@@ -1,4 +1,4 @@
-import { Banknote, Clock, Smartphone } from "lucide-react";
+import { Banknote, Clock, Wallet } from "lucide-react";
 import { ChoiceChips, TextField, type ChoiceOption } from "../../shared/ui";
 import type { SaleModes } from "./saleCommand";
 import type { PaymentChoice } from "./saleDraft";
@@ -26,12 +26,18 @@ export function PaymentChoiceChips(props: PaymentChoiceProps) {
     { value: "cash", label: PAYMENT_LABELS.cash, icon: Banknote },
     ...(modes.mobileMoney === null
       ? []
-      : [{ value: "mobile_money" as const, label: PAYMENT_LABELS.mobile_money, icon: Smartphone }]),
+      : [{ value: "mobile_money" as const, label: PAYMENT_LABELS.mobile_money, icon: Wallet }]),
     { value: "credit", label: PAYMENT_LABELS.credit, icon: Clock },
   ];
   return (
     <section aria-label={PAYMENT_LABEL} className="flex flex-col gap-4">
-      <ChoiceChips label={PAYMENT_LABEL} options={options} value={value} onChange={onChange} />
+      <ChoiceChips
+        label={PAYMENT_LABEL}
+        stacked
+        options={options}
+        value={value}
+        onChange={onChange}
+      />
       {value === "mobile_money" && (
         <TextField
           label={MOBILE_MONEY_REFERENCE}

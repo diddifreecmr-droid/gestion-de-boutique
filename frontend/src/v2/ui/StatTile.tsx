@@ -20,6 +20,14 @@ export interface StatTileProps {
   value: string;
 }
 
+/**
+ * « 37 000 FCFA » : l'espace insécable avant l'unité devient une espace simple, pour que
+ * « FCFA » passe à la ligne au lieu de déborder d'une tuile étroite (360 px, 3 par ligne).
+ */
+function wrapUnit(value: string): string {
+  return value.replace(/\u00a0FCFA$/, " FCFA");
+}
+
 /** Chiffre clé en tuile (Figma « StatTile ») : pictogramme teinté, libellé, valeur. */
 export function StatTile({ icon: Icon, tone, label, value }: StatTileProps) {
   requireText("StatTile", "label", label);
@@ -31,7 +39,7 @@ export function StatTile({ icon: Icon, tone, label, value }: StatTileProps) {
         <Icon aria-hidden="true" className={`size-6 ${text}`} />
       </span>
       <span className="text-body text-text-muted">{label}</span>
-      <span className={`text-title-sm font-semibold tabular-nums ${text}`}>{value}</span>
+      <span className={`text-title-sm font-semibold tabular-nums ${text}`}>{wrapUnit(value)}</span>
     </p>
   );
 }

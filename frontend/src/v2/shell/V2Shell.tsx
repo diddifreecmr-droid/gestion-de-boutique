@@ -50,6 +50,8 @@ function V2Frame({ membership }: { membership: ShopMembership }) {
   const logo = useShopLogoState(state.status === "ready" ? state.profile.logoPath : null);
   // Pendant une vente ou un arrivage : ni en-tête ni barre du bas, on sort par ‹.
   const immersive = IMMERSIVE.some((segment) => pathname === v2Path(shopId, segment));
+  // Tableau de bord sur ordinateur (Figma D0) : contenu sur 1216 px, pas la colonne de 600 px.
+  const wide = pathname === v2Path(shopId, V2_SEGMENTS.dashboard) ? "lg:max-w-304 lg:px-8" : "";
 
   const frame = (content: ReactNode, nav?: ReactNode) => (
     <div className={`min-h-screen bg-bg ${immersive ? "" : "pb-24"}`}>
@@ -60,7 +62,7 @@ function V2Frame({ membership }: { membership: ShopMembership }) {
           onAccountClick={() => void navigate(v2Path(shopId, V2_SEGMENTS.account))}
         />
       )}
-      <main className="mx-auto flex w-full max-w-150 flex-col gap-4 p-4">{content}</main>
+      <main className={`mx-auto flex w-full max-w-150 flex-col gap-4 p-4 ${wide}`}>{content}</main>
       {!immersive && nav}
     </div>
   );
