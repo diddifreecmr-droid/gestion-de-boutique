@@ -1,6 +1,12 @@
 /** Routes d'authentification (specs § 6.3), typées par le contrat généré. */
 import type { ApiClient } from "./client";
-import type { ChangePinRequest, LoginRequest, MeResponse, TokenResponse } from "./types";
+import type {
+  ChangePinRequest,
+  LoginRequest,
+  MeResponse,
+  RenameMeRequest,
+  TokenResponse,
+} from "./types";
 
 export interface AuthApi {
   login(body: LoginRequest): Promise<TokenResponse>;
@@ -9,6 +15,8 @@ export interface AuthApi {
   logout(): Promise<void>;
   changePin(token: string, body: ChangePinRequest): Promise<void>;
   me(token: string): Promise<MeResponse>;
+  /** `PATCH /me` : nouveau nom du compte ; même réponse que `GET /me`. */
+  renameMe(token: string, body: RenameMeRequest): Promise<MeResponse>;
 }
 
 export function createAuthApi(client: ApiClient): AuthApi {
@@ -22,5 +30,6 @@ export function createAuthApi(client: ApiClient): AuthApi {
       await client.post("/api/v1/auth/change-pin", { token, body });
     },
     me: (token) => client.get("/api/v1/me", { token }),
+    renameMe: (token, body) => client.patch("/api/v1/me", { token, body }),
   };
 }

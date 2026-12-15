@@ -43,3 +43,10 @@ export function endNotice(error: ApiError, restoring: boolean): string | null {
   if (error.code === "SESSION_REVOKED" || error.code === "ACCOUNT_DISABLED") return error.message;
   return restoring ? null : SESSION_EXPIRED_NOTICE;
 }
+
+/** `PIN_CHANGE_REQUIRED` reçu en session ouverte : même session, changement de code imposé. */
+export function withPinChange(state: SessionState, error: unknown): SessionState | null {
+  if (!(error instanceof ApiError) || error.code !== "PIN_CHANGE_REQUIRED") return null;
+  if (state.status !== "signedIn") return null;
+  return { status: "signedIn", me: { ...state.me, mustChangePin: true } };
+}

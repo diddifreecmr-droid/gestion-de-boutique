@@ -7,4 +7,5 @@ export type LoginRequest = Schemas["LoginRequest"];
 export type TokenResponse = Schemas["TokenResponse"];
 export type ChangePinRequest = Schemas["ChangePinRequest"];
 export type MeResponse = Schemas["MeResponse"];
+export type RenameMeRequest = Schemas["RenameMeRequest"];
 export type ShopMembershipResponse = Schemas["ShopMembershipResponse"];

@@ -17,6 +17,8 @@ export interface SettingsSectionProps extends SectionProps {
   title: string;
   /** Champs voulus, ou `null` si une saisie est invalide (erreurs déjà affichées). */
   collect: () => Omit<SettingsPatch, "version"> | null;
+  /** Après l'enregistrement (ex. relire la session quand le nom de la boutique change). */
+  afterSave?: (saved: ShopSettings) => Promise<void>;
   children: ReactNode;
 }
 
@@ -30,6 +32,7 @@ export function SettingsSection({
   onSaved,
   title,
   collect,
+  afterSave,
   children,
 }: SettingsSectionProps) {
   const gateway = useShopAdmin();
@@ -45,7 +48,9 @@ export function SettingsSection({
     setUnchanged(Object.keys(patch).length === 0);
     if (Object.keys(patch).length === 0) return;
     await action.run("save", async () => {
-      onSaved(await gateway.updateSettings(shopId, { ...patch, version: settings.version }));
+      const saved = await gateway.updateSettings(shopId, { ...patch, version: settings.version });
+      onSaved(saved);
+      await afterSave?.(saved);
       toast.show({ tone: "success", message: `${title} : enregistré.` });
     });
   };

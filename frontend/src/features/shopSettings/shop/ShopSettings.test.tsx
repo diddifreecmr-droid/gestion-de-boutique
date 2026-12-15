@@ -114,7 +114,7 @@ describe("Réglages de la boutique (UC-SOC-06, § 15.1)", () => {
     expect(await screen.findByText("Reçu : enregistré.")).toBeVisible();
 
     const header = section("En-tête du reçu");
-    expect(header.getByText("Motos Garoua")).toBeVisible();
+    expect(header.getByLabelText(/^Nom de la boutique/)).toHaveValue("Motos Garoua");
     await user.type(header.getByLabelText("NIU (facultatif)"), "M0123");
     await user.click(header.getByRole("button", { name: /^Enregistrer/ }));
     expect(await screen.findByText("En-tête du reçu : enregistré.")).toBeVisible();

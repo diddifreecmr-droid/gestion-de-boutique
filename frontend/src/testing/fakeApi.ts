@@ -100,6 +100,7 @@ export const ROUTES = {
   logout: "POST /api/v1/auth/logout",
   changePin: "POST /api/v1/auth/change-pin",
   me: "GET /api/v1/me",
+  renameMe: "PATCH /api/v1/me",
 } as const;
 
 export const NO_SESSION = () =>

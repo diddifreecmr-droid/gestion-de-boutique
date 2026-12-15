@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyRound, LogOut, RefreshCw } from "lucide-react";
+import { KeyRound, LogOut, Pencil, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router";
 import { reloadLatestVersion } from "../../core/pwa/reload";
 import { APP_VERSION } from "../../core/pwa/version";
@@ -7,6 +7,7 @@ import { useServices, useSession, useSignedIn } from "../../core/services/servic
 import { Button, ConfirmDialog, ListCard, ListCardRow, useToast } from "../../shared/ui";
 import { CHANGE_PIN_PATH } from "../auth/ChangePinPage";
 import { DiscardQueueDialogs } from "./DiscardQueueDialogs";
+import { RenameDialog } from "./RenameDialog";
 
 export interface AccountPageProps {
   title: string;
@@ -15,8 +16,8 @@ export interface AccountPageProps {
 }
 
 /**
- * PROVISOIRE (T12) — « Mon compte » / Réglages : version de l'application, « Recharger la
- * dernière version », changement de code, déconnexion — bloquée tant que des saisies hors
+ * PROVISOIRE (T12) — « Mon compte » / Réglages : version de l'application, « Modifier mon
+ * nom » (PATCH /me), « Recharger la dernière version », changement de code, déconnexion — bloquée tant que des saisies hors
  * connexion attendent, sauf double confirmation (RG-T24, T23 ; jamais en V1). Les réglages de la boutique (UC-SOC-06)
  * arrivent avec T22.
  */
@@ -29,6 +30,7 @@ export function AccountPage({ title, reload = reloadLatestVersion }: AccountPage
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const [reloading, setReloading] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const fail = (what: string) => (error: unknown) => {
     toast.show({
       tone: "error",
@@ -43,6 +45,32 @@ export function AccountPage({ title, reload = reloadLatestVersion }: AccountPage
         <ListCardRow title={me.name} subtitle={me.phone} />
         <ListCardRow title="Version de l'application" subtitle={APP_VERSION} />
       </ListCard>
+      <Button
+        variant="secondary"
+        fullWidth
+        icon={Pencil}
+        onClick={() => {
+          setRenaming(true);
+        }}
+      >
+        Modifier mon nom
+      </Button>
+      {renaming && (
+        <RenameDialog
+          title="Modifier mon nom"
+          label="Nom"
+          submitLabel="Enregistrer mon nom"
+          initial={me.name}
+          save={(name) => session.renameMe(name)}
+          onDone={() => {
+            setRenaming(false);
+            toast.show({ tone: "success", message: "Votre nom est enregistré." });
+          }}
+          onCancel={() => {
+            setRenaming(false);
+          }}
+        />
+      )}
       <Button
         variant="secondary"
         fullWidth

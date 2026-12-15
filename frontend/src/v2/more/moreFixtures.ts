@@ -2,10 +2,10 @@
 import type { components } from "../../core/api/schema.gen";
 import type { Purchase } from "../../core/gateways/purchasingContract";
 import { apparelShop, type ShopRole } from "../../testing/apparelShop";
-import { SHOP_A, type Reply } from "../../testing/fakeApi";
+import { json, SHOP_A, type Reply } from "../../testing/fakeApi";
 import { purchase } from "../../testing/purchasing";
 import { renderApp } from "../../testing/renderApp";
-import { member } from "../../testing/shopSettingsApi";
+import { LOCATIONS_URL, STORE } from "./memberFixtures";
 import type { SupplierAccount } from "./moreDeps";
 
 type Schemas = components["schemas"];
@@ -24,6 +24,7 @@ export const EXPENSES_POST = `POST ${API}/expenses`;
 export const MEMBERS_URL = `GET ${API}/members`;
 export const MEMBERS_POST = `POST ${API}/members`;
 export const SETTINGS_URL = `GET ${API}/settings`;
+export const SETTINGS_PATCH = `PATCH ${API}/settings`;
 
 export function supplierAccount(overrides: Partial<SupplierAccount> = {}): SupplierAccount {
   return {
@@ -173,21 +174,6 @@ export function paymentResult(
   };
 }
 
-const OWNER_ID = "01890a5d-ac96-774b-bcce-b302099a8000";
-const SELLER_ID = "01890a5d-ac96-774b-bcce-b302099a8010";
-export const OWNER = member({
-  user_id: OWNER_ID,
-  name: "Aïssatou Bello",
-  phone: "+237677001122",
-  role: "owner",
-});
-export const ISSA = member({
-  user_id: SELLER_ID,
-  name: "Issa",
-  phone: "+237690000009",
-  version: 4,
-});
-
 /** Onglet Plus v2 d'une boutique Textile ; `extra` remplace des routes précises du faux serveur. */
 export function openV2More(
   role: ShopRole,
@@ -195,6 +181,7 @@ export function openV2More(
   extra: Record<string, Reply | Reply[]> = {},
 ) {
   const routes = apparelShop("textile", role);
+  routes[LOCATIONS_URL] = json(200, { items: [STORE], read_only: role !== "owner" });
   Object.assign(routes, extra);
   return renderApp(path, routes);
 }

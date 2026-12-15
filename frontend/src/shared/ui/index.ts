@@ -49,6 +49,8 @@ export { Banner } from "./Banner";
 export type { BannerProps } from "./Banner";
 export { ConfirmDialog, REASON_REQUIRED } from "./ConfirmDialog";
 export type { ConfirmDialogProps } from "./ConfirmDialog";
+export { FormDialog } from "./FormDialog";
+export type { FormDialogProps } from "./FormDialog";
 export { EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
 export { Skeleton } from "./Skeleton";

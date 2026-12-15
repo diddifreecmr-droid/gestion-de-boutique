@@ -1,4 +1,4 @@
-import { Ban, KeyRound, LockOpen, LogOut, RotateCcw, UserCog } from "lucide-react";
+import { Ban, KeyRound, LockOpen, LogOut, Pencil, RotateCcw, UserCog } from "lucide-react";
 import type { ShopMember } from "../../../core/gateways/shopAdminContract";
 import { Button } from "../../../shared/ui";
 
@@ -17,6 +17,7 @@ export interface MemberActionsProps {
   member: ShopMember;
   isSelf: boolean;
   busy: boolean;
+  onRename: () => void;
   onEditRole: () => void;
   onReactivate: () => void;
   onAsk: (ask: MemberAsk) => void;
@@ -24,13 +25,14 @@ export interface MemberActionsProps {
 
 /**
  * Actions sur un membre (UC-SOC-04, décision du 11/11/2026) : rôle et désactivation visent
- * le rattachement à **cette** boutique ; débloquer, redonner un code et déconnecter les
- * appareils agissent sur le compte entier.
+ * le rattachement à **cette** boutique ; le nom (15/12/2026), débloquer, redonner un code et
+ * déconnecter les appareils agissent sur le compte entier.
  */
 export function MemberActions({
   member,
   isSelf,
   busy,
+  onRename,
   onEditRole,
   onReactivate,
   onAsk,
@@ -41,6 +43,9 @@ export function MemberActions({
   };
   return (
     <div className="flex flex-wrap gap-2">
+      <Button variant="secondary" icon={Pencil} onClick={onRename} {...self}>
+        Modifier le nom
+      </Button>
       <Button variant="secondary" icon={UserCog} onClick={onEditRole} {...self}>
         Changer le rôle
       </Button>

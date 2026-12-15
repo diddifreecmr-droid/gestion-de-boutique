@@ -4,6 +4,7 @@
  * privé, quota) : écrire ou effacer n'empêche alors jamais une connexion, la session continue
  * en mémoire, simplement sans reprise hors ligne.
  */
+import type { TokenResponse } from "../api/types";
 import type { parseMe } from "./me";
 
 type Me = ReturnType<typeof parseMe>;
@@ -37,6 +38,17 @@ function write(session: StoredSession): void {
   } catch {
     // Stockage indisponible : la session reste en mémoire, sans reprise hors ligne.
   }
+}
+
+/** Jeton d'une connexion ou d'un rafraîchissement, gardé ; illisible : erreur (fail-fast). */
+export function acceptToken(response: TokenResponse): AccessToken {
+  const expiresAt = Date.parse(response.expires_at);
+  if (response.access_token === "" || Number.isNaN(expiresAt)) {
+    throw new Error("Réponse de session invalide : jeton ou expiration illisible");
+  }
+  const token = { value: response.access_token, expiresAt };
+  storeToken(token);
+  return token;
 }
 
 /** Nouveau jeton ; le profil déjà gardé est conservé (il est relu juste après). */

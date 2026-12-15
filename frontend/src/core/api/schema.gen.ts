@@ -99,7 +99,11 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * Rename Me
+     * @description Change le nom du compte connecté (« Mon compte ») ; même réponse que `GET /me`.
+     */
+    patch: operations["rename_me_api_v1_me_patch"];
     trace?: never;
   };
   "/api/v1/shops/{shop_id}/audit": {
@@ -3674,6 +3678,8 @@ export interface components {
     MemberPatch: {
       /** Version */
       version: number;
+      /** Name */
+      name?: string | null;
       role?: components["schemas"]["Role"] | null;
       /** Default Location Id */
       default_location_id?: string | null;
@@ -4654,6 +4660,14 @@ export interface components {
      * @enum {string}
      */
     ReminderStatus: "upcoming" | "done" | "postponed";
+    /**
+     * RenameMeRequest
+     * @description `PATCH /me` : nouveau nom du compte, 1 à 120 caractères sans espaces autour (400 sinon).
+     */
+    RenameMeRequest: {
+      /** Name */
+      name: string;
+    };
     /** ReturnLineRequest */
     ReturnLineRequest: {
       /** Line */
@@ -5200,6 +5214,8 @@ export interface components {
       reception_location_id?: string | null;
       /** Logo Attachment Id */
       logo_attachment_id?: string | null;
+      /** Name */
+      name?: string | null;
       /** City */
       city?: string | null;
       /** Phone */
@@ -6156,6 +6172,42 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  rename_me_api_v1_me_patch: {
+    parameters: {
+      query?: never;
+      header: {
+        authorization?: string | null;
+        "x-device-id": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RenameMeRequest"];
+      };
+    };
     responses: {
       /** @description Successful Response */
       200: {

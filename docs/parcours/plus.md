@@ -33,11 +33,20 @@ La liste des dépenses notées (montant, date, notes), total de la période, « 
 
 ## Réglages (gérant)
 
-- **Boutique** : nom et logo.
+- **Boutique** : nom et logo. Décision du 2026-12-15 : le gérant peut **« Modifier le nom de la
+  boutique »** (avant, seul l'administrateur de la plateforme le pouvait) ; le nouveau nom apparaît
+  en haut de l'application, dans le choix des boutiques et sur les reçus.
 - **Vendeurs** : liste ; **« Ajouter un vendeur »** — le gérant crée lui-même le compte : **nom,
   téléphone, code secret provisoire de 6 chiffres** (comme aujourd'hui : le vendeur le change à sa
   première connexion) ; donner un nouveau code ; retirer un vendeur.
-- **Mon compte** : nom, téléphone, changer son code secret, se déconnecter.
+  Ajouts du 2026-12-15 (mêmes possibilités que l'interface actuelle, plus le nom) :
+  **« Modifier le nom »**, **« Changer le rôle »**, **« Changer le lieu habituel »** (si la boutique a
+  plusieurs lieux) et **« Réactiver l'accès »** pour une personne retirée.
+- **Mon compte** : nom, téléphone, changer son code secret, se déconnecter ; depuis le 2026-12-15,
+  **« Modifier mon nom »** (gérant comme vendeur).
+
+L'interface actuelle (v1) reçoit les mêmes ajouts : « Modifier le nom » d'un membre, « Modifier mon
+nom » dans Mon compte, nom de la boutique modifiable dans les réglages de la boutique.
 
 ## Écrans non redessinés (Connexion, etc.)
 

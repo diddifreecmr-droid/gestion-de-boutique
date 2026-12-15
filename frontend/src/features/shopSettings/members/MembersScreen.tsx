@@ -19,7 +19,7 @@ const plural = (count: number, word: string) => `${String(count)} ${word}${count
 
 /**
  * Membres de la boutique (UC-SOC-04, MEM-01 à 04) : ajouter un vendeur, un comptable, un
- * chauffeur ; changer le rôle ; désactiver ; débloquer ; redonner un code ; déconnecter.
+ * chauffeur ; modifier le nom ; changer le rôle ; désactiver ; débloquer ; redonner un code ; déconnecter.
  */
 export function MembersScreen({ shopId, onBack }: SettingsScreenProps) {
   const gateway = useShopAdmin();
@@ -99,6 +99,10 @@ export function MembersScreen({ shopId, onBack }: SettingsScreenProps) {
                   isSelf={member.user_id === me.userId}
                   busy={action.busy === member.user_id}
                   onPatch={(change) => patch(member, change)}
+                  onRename={async (name) => {
+                    const version = member.version;
+                    keep(await gateway.updateMember(shopId, member.user_id, { name, version }));
+                  }}
                   onAsk={(next) => {
                     if (next.kind === "unlock") execute(next);
                     else setAsk(next);

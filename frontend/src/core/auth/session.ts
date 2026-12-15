@@ -4,7 +4,7 @@
  */
 import { ApiError, NetworkError } from "../api/errors";
 import type { AuthApi } from "../api/auth";
-import type { ChangePinRequest, TokenResponse } from "../api/types";
+import type { ChangePinRequest, MeResponse } from "../api/types";
 import { createStore, type Store } from "../state/store";
 import { parseMe } from "./me";
 import { singleFlight } from "./singleFlight";
@@ -13,13 +13,14 @@ import {
   endsSession,
   isServerVerdict,
   SessionEndedError,
+  withPinChange,
   type SessionState,
 } from "./sessionState";
 import {
+  acceptToken,
   clearStoredSession,
   readCachedSession,
   storeSession,
-  storeToken,
   type AccessToken,
 } from "./storedSession";
 
@@ -60,7 +61,9 @@ export class Session {
 
   async login({ phone, secret, kind }: Credentials): Promise<void> {
     const proof = kind === "pin" ? { pin: secret } : { password: secret };
-    this.accept(await this.api.login({ phone, device_label: this.deviceLabel, ...proof }));
+    this.token = acceptToken(
+      await this.api.login({ phone, device_label: this.deviceLabel, ...proof }),
+    );
     await this.loadMe();
   }
 
@@ -78,6 +81,11 @@ export class Session {
     // Code actuel faux : 422 CURRENT_PIN_INVALID (pas 401), la session reste ouverte.
     await this.authorized((token) => this.api.changePin(token, body));
     await this.loadMe();
+  }
+
+  /** « Mon compte » : `PATCH /me` renvoie le même profil que `GET /me`, affiché aussitôt. */
+  async renameMe(name: string): Promise<void> {
+    this.showMe(await this.authorized((token) => this.api.renameMe(token, { name })));
   }
 
   /** Appel authentifié : jeton valide, puis sur 401 un seul refresh partagé et un rejeu. */
@@ -121,23 +129,19 @@ export class Session {
     }
   }
 
-  private async loadMe(): Promise<void> {
-    const me = parseMe(await this.authorized((token) => this.api.me(token)));
+  /** Relit `GET /me` : noms des boutiques à jour (renommage d'une boutique, changement de code). */
+  async loadMe(): Promise<void> {
+    this.showMe(await this.authorized((token) => this.api.me(token)));
+  }
+
+  private showMe(body: MeResponse): void {
+    const me = parseMe(body);
     if (this.token !== null) storeSession(this.token, me);
     this.state.set({ status: "signedIn", me });
   }
 
   private async rotate(): Promise<void> {
-    this.accept(await this.api.refresh());
-  }
-
-  private accept(response: TokenResponse): void {
-    const expiresAt = Date.parse(response.expires_at);
-    if (response.access_token === "" || Number.isNaN(expiresAt)) {
-      throw new Error("Réponse de session invalide : jeton ou expiration illisible");
-    }
-    this.token = { value: response.access_token, expiresAt };
-    storeToken(this.token);
+    this.token = acceptToken(await this.api.refresh());
   }
 
   /** Hors ligne au chargement : la session gardée sur l'appareil, si elle est encore valide. */
@@ -177,11 +181,8 @@ export class Session {
 
   /** `PIN_CHANGE_REQUIRED` : l'écran de changement de code s'impose (garde de route). */
   private notePinChange(error: unknown): void {
-    const state = this.state.get();
-    if (!(error instanceof ApiError) || error.code !== "PIN_CHANGE_REQUIRED") return;
-    if (state.status === "signedIn") {
-      this.state.set({ status: "signedIn", me: { ...state.me, mustChangePin: true } });
-    }
+    const next = withPinChange(this.state.get(), error);
+    if (next !== null) this.state.set(next);
   }
 
   private end(error: ApiError): SessionEndedError {

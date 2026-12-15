@@ -3,8 +3,10 @@
 /* Boutique (P9). */
 export const SHOP_TITLE = "Boutique";
 export const SHOP_NAME = "Nom de la boutique";
-export const SHOP_NAME_HINT =
-  "Affiché en haut de l'application et sur les reçus ; il se change depuis la console de la plateforme.";
+export const SHOP_NAME_HINT = "Affiché en haut de l'application et sur les reçus.";
+export const RENAME_SHOP = "Modifier le nom de la boutique";
+export const SAVE_NAME = "Enregistrer le nom";
+export const shopRenamed = (name: string) => `La boutique s'appelle maintenant ${name}.`;
 export const SHOP_OFFLINE = "Connexion nécessaire pour lire les réglages de la boutique.";
 export const SHOP_FAILED = "Réglages indisponibles";
 
@@ -25,6 +27,20 @@ export const removeBody = (name: string) =>
   `${name} n'aura plus accès à cette boutique. Ses ventes restent dans l'historique.`;
 export const removedNotice = (name: string) => `${name} n'a plus accès à la boutique.`;
 export const SELLER_ACTIONS = "Actions sur le vendeur";
+export const RENAME = "Modifier le nom";
+export const renameTitle = (name: string) => `Modifier le nom de ${name}`;
+export const renamedNotice = (name: string) => `Nom enregistré : ${name}.`;
+export const CHANGE_ROLE = "Changer le rôle";
+export const roleTitle = (name: string) => `Changer le rôle de ${name}`;
+export const SAVE_ROLE = "Enregistrer le rôle";
+export const roleNotice = (name: string, role: string) => `${name} est maintenant : ${role}.`;
+export const CHANGE_PLACE = "Changer le lieu habituel";
+export const placeTitle = (name: string) => `Lieu habituel de ${name}`;
+export const SAVE_PLACE = "Enregistrer le lieu";
+export const placeNotice = (name: string, place: string) => `${name} vend maintenant à ${place}.`;
+export const REMOVED_LABEL = "Accès retirés";
+export const REACTIVATE = "Réactiver l'accès";
+export const reactivatedNotice = (name: string) => `${name} a de nouveau accès à la boutique.`;
 
 /* Ajouter un vendeur (P8, P8 bis). */
 export const SELLER_NAME = "Nom";

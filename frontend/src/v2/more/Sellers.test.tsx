@@ -4,14 +4,13 @@ import { axeViolations } from "../../testing/axe";
 import { setClock } from "../../testing/expensesApi";
 import { json } from "../../testing/fakeApi";
 import { member, settings } from "../../testing/shopSettingsApi";
+import { ISSA, OWNER } from "./memberFixtures";
 import {
   API,
-  ISSA,
   MEMBERS_POST,
   MEMBERS_URL,
   NOW,
   openV2More,
-  OWNER,
   SETTINGS_URL,
   V2_MORE,
 } from "./moreFixtures";

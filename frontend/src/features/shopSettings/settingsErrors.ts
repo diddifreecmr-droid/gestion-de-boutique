@@ -24,6 +24,9 @@ const MESSAGES: Readonly<Record<string, string>> = {
   [MODULE_DISABLED]: MODULE_DISABLED_MESSAGE,
 };
 
+/** 409 `DUPLICATE` sur le nom d'une boutique (unique dans le compte du propriétaire). */
+export const SHOP_NAME_TAKEN = "Une autre de vos boutiques porte déjà ce nom.";
+
 /** Champ nommé par `VALIDATION_ERROR` (`details.field`), s'il y en a un. */
 function fieldOf(error: ApiError): string | null {
   const field = error.details["field"];
@@ -33,6 +36,9 @@ function fieldOf(error: ApiError): string | null {
 export function settingsErrorMessage(error: unknown): string {
   if (error instanceof NetworkError) return OFFLINE_MESSAGE;
   if (!(error instanceof ApiError)) throw error;
+  if (error.code === "DUPLICATE" && error.details["constraint"] === "shop_name_in_account") {
+    return SHOP_NAME_TAKEN;
+  }
   const known = MESSAGES[error.code];
   if (known !== undefined) return known;
   if (error.code === "VALIDATION_ERROR") {

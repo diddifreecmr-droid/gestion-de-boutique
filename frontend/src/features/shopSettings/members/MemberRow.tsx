@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { parseRole } from "../../../core/auth/me";
 import type { MemberPatch, ShopMember } from "../../../core/gateways/shopAdminContract";
 import { Badge, Button } from "../../../shared/ui";
+import { RenameDialog } from "../../settings/RenameDialog";
 import { MemberActions, type MemberAsk } from "./MemberActions";
 import { locationName, roleLabel, type MemberRefs } from "./memberRefs";
 import { roleDraftError, type RoleDraft } from "./roleDraft";
@@ -15,12 +16,16 @@ export interface MemberRowProps {
   isSelf: boolean;
   busy: boolean;
   onPatch: (patch: Omit<MemberPatch, "version">) => Promise<boolean>;
+  /** `PATCH` du nom : un refus remonte (affiché dans la fenêtre « Modifier le nom »). */
+  onRename: (name: string) => Promise<void>;
   onAsk: (ask: MemberAsk) => void;
 }
 
-/** Un membre : rôle, lieu habituel, état du compte, puis ses actions. */
-export function MemberRow({ member, refs, isSelf, busy, onPatch, onAsk }: MemberRowProps) {
+/** Un membre : rôle, lieu habituel, état du compte, puis ses actions (dont son nom). */
+export function MemberRow(props: MemberRowProps) {
+  const { member, refs, isSelf, busy, onPatch, onRename, onAsk } = props;
   const [draft, setDraft] = useState<RoleDraft | null>(null);
+  const [renaming, setRenaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const place = locationName(refs, member.default_location_id);
 
@@ -89,11 +94,29 @@ export function MemberRow({ member, refs, isSelf, busy, onPatch, onAsk }: Member
           member={member}
           isSelf={isSelf}
           busy={busy}
+          onRename={() => {
+            setRenaming(true);
+          }}
           onEditRole={() => {
             setDraft({ role: parseRole(member.role), locationId: member.default_location_id });
           }}
           onReactivate={() => void onPatch({ active: true })}
           onAsk={onAsk}
+        />
+      )}
+      {renaming && (
+        <RenameDialog
+          title={`Modifier le nom de ${member.name}`}
+          label="Nom"
+          submitLabel="Enregistrer le nom"
+          initial={member.name}
+          save={onRename}
+          onDone={() => {
+            setRenaming(false);
+          }}
+          onCancel={() => {
+            setRenaming(false);
+          }}
         />
       )}
     </li>
