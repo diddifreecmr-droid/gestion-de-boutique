@@ -9,6 +9,9 @@ const childPaths = (profile: Parameters<typeof v2RoutesFor>[0]) =>
   ]);
 
 const EXPECTED = [
+  // Adresse courte à partager, puis choix de la boutique (plusieurs boutiques).
+  "/v2",
+  "/v2/boutiques",
   "/v2/s/:shopId",
   "(index)",
   "ventes",

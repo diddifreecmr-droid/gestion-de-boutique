@@ -46,6 +46,14 @@ describe("coquille v2 — en-tête et barre du bas (Figma 02 Accueil)", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it("logo de la boutique en filigrane derrière l'écran, comme la v1", async () => {
+    const { container } = openTextile("seller");
+    await screen.findByRole("heading", { name: "Accueil" });
+    const mark = container.querySelector("[data-testid='shop-watermark']");
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    expect(mark).toHaveTextContent("Mode Maroua");
+  });
+
   it("aucune cloche : « Compte » est le seul bouton de l'en-tête", async () => {
     openTextile("seller");
     await screen.findByRole("heading", { name: "Accueil" });
@@ -70,7 +78,11 @@ describe("coquille v2 — en-tête et barre du bas (Figma 02 Accueil)", () => {
     expect(screen.getByRole("heading", { name: "Nouvelle vente" })).toBeVisible();
     // Parcours Nouvelle vente : la barre du bas est cachée, on sort par « Retour ».
     expect(screen.queryByRole("navigation", { name: "Navigation principale" })).toBeNull();
-    expect(screen.queryByText("Mode Maroua")).toBeNull();
+    // L'en-tête de la boutique (son nom) est caché ; seul le filigrane, décoratif, le porte.
+    expect(screen.queryByRole("banner", { name: /Mode Maroua/ })).toBeNull();
+    expect(screen.getAllByRole("banner").some((b) => b.textContent.includes("Mode Maroua"))).toBe(
+      false,
+    );
   });
 
   it("« Compte » ouvre « Mon compte » v2 (parcours Plus, P10)", async () => {

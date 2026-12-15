@@ -17,6 +17,9 @@ export interface BlockingViolation {
 /** Violations « serious » / « critical » de la page (WCAG 2.x A/AA + bonnes pratiques). */
 export async function blockingViolations(page: Page): Promise<BlockingViolation[]> {
   const results = await new AxeBuilder({ page })
+    // Filigrane du logo (design-system § 6.7) : décor pâle volontaire, `aria-hidden`, derrière les
+    // cartes opaques. WCAG 1.4.3 exempte le texte « purement décoratif » du contraste minimal.
+    .exclude("[data-testid='shop-watermark']")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
   return results.violations

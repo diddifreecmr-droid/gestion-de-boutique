@@ -57,7 +57,10 @@ describe("Plus v2 — tuiles par rôle (parcours Plus, P0 / P0 bis)", () => {
     await user.click(rows.getByRole("button", { name: "Se déconnecter" }));
     const dialog = await screen.findByRole("dialog", { name: "Se déconnecter ?" });
     await user.click(within(dialog).getByRole("button", { name: "Se déconnecter" }));
-    expect(await screen.findByRole("heading", { name: "Connexion" })).toBeVisible();
+    // Déconnecté depuis la v2 : la connexion ramènera à la v2.
+    expect(
+      await screen.findByRole("heading", { name: "Connexion — nouvelle interface" }),
+    ).toBeVisible();
     expect(fake.count(ROUTES.logout)).toBe(1);
   });
 

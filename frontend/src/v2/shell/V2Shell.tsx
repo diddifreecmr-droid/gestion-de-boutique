@@ -11,7 +11,7 @@ import { ShopLogoContext } from "../../core/profile/shopLogoContext";
 import { useShopProfile } from "../../core/profile/useShopProfile";
 import { configuredAppProfile, isCompatibleShopProfile } from "../../core/app/appProfile";
 import { useSignedIn } from "../../core/services/servicesContext";
-import { BottomNav, EmptyState, Skeleton } from "../../shared/ui";
+import { BottomNav, EmptyState, ShopWatermark, Skeleton } from "../../shared/ui";
 import { v2ProfileOf, type V2ProfileCode } from "../profile/v2Profile";
 import { V2ProfileContext } from "../profile/v2ProfileContext";
 import { useV2Theme } from "./useV2Theme";
@@ -62,7 +62,9 @@ function V2Frame({ membership }: { membership: ShopMembership }) {
   const wide = pathname === v2Path(shopId, V2_SEGMENTS.dashboard) ? "lg:max-w-304" : "";
 
   const frame = (content: ReactNode, nav?: ReactNode) => (
-    <div className={`min-h-screen bg-bg ${immersive ? "" : "pb-24"}`}>
+    <div className={`relative isolate min-h-screen bg-bg ${immersive ? "" : "pb-24"}`}>
+      {/* Logo de la boutique en filigrane, comme la v1 (design-system § 6.7). */}
+      <ShopWatermark name={shopName} src={logo.src} />
       {!immersive && (
         <V2Header
           shopName={shopName}
