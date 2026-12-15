@@ -15,8 +15,13 @@ function roleSubtitle(shop: ShopMembership): { subtitle: string } | Record<strin
   return typeof label === "string" ? { subtitle: label } : {};
 }
 
+interface ShopPickerProps {
+  /** Adresse ouverte par une boutique : la v1 par défaut, la v2 depuis `/v2/boutiques`. */
+  pathFor?: (shopId: string) => string;
+}
+
 /** UC-SOC-03 — Choisir la boutique active ; ensuite tout l'écran ne montre qu'elle. */
-export function ShopPicker() {
+export function ShopPicker({ pathFor = shopPath }: ShopPickerProps = {}) {
   const me = useSignedIn();
   const navigate = useNavigate();
   return (
@@ -28,7 +33,7 @@ export function ShopPicker() {
             key={shop.shopId}
             title={shop.shopName}
             {...roleSubtitle(shop)}
-            onOpen={() => void navigate(shopPath(shop.shopId))}
+            onOpen={() => void navigate(pathFor(shop.shopId))}
           />
         ))}
       </ListCard>

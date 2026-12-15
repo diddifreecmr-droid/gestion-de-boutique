@@ -15,6 +15,7 @@ import { V2StockPage } from "./stock/V2StockPage";
 import { V2Shell } from "./shell/V2Shell";
 import { V2_ROOT, V2_SEGMENTS } from "./shell/v2Paths";
 import { v2ProfileOf } from "./profile/v2Profile";
+import { V2Entry, V2_ENTRY_PATH, V2ShopPicker, V2_SHOP_PICKER_PATH } from "./shell/V2Entry";
 
 /**
  * Routes de l'interface v2 (à placer sous `RequireSession`), à côté de la v1 (jamais à sa
@@ -24,6 +25,8 @@ import { v2ProfileOf } from "./profile/v2Profile";
 export function v2RoutesFor(appProfile: AppProfileDefinition | null): RouteObject[] {
   if (appProfile !== null && v2ProfileOf(appProfile.code) === null) return [];
   return [
+    { path: V2_ENTRY_PATH, element: <V2Entry /> },
+    { path: V2_SHOP_PICKER_PATH, element: <V2ShopPicker /> },
     {
       path: V2_ROOT,
       element: <V2Shell />,

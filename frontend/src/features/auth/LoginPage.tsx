@@ -1,5 +1,5 @@
 import { LogOut } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useSessionState } from "../../core/services/servicesContext";
 import { Banner } from "../../shared/ui";
 import { AuthScreen } from "./AuthScreen";
@@ -17,8 +17,17 @@ function SessionNotice() {
 
 /** UC-SOC-02 — Se connecter : numéro de téléphone + code secret à 6 chiffres. */
 export function LoginPage() {
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const toV2 = from !== undefined && (from === "/v2" || from.startsWith("/v2/"));
   return (
-    <AuthScreen title="Connexion" intro="Entrez votre numéro de téléphone et votre code secret.">
+    <AuthScreen
+      title={toV2 ? "Connexion — nouvelle interface" : "Connexion"}
+      intro={
+        toV2
+          ? "Entrez votre numéro de téléphone et votre code secret : vous arriverez sur la nouvelle interface."
+          : "Entrez votre numéro de téléphone et votre code secret."
+      }
+    >
       <SessionNotice />
       <LoginForm kind="pin" />
       <Link
