@@ -11,6 +11,7 @@ import { useHomeLoad } from "../home/useHomeLoad";
 import { V2_SEGMENTS, v2Path } from "../shell/v2Paths";
 import { NoticeBanner, type Notice } from "../ui/NoticeBanner";
 import { V2TopBar } from "../ui/V2TopBar";
+import { salePoints } from "../../features/shopSettings/members/memberRefs";
 import { AddSellerForm } from "./AddSellerForm";
 import { useMoreDeps } from "./moreDeps";
 import { SellerActions } from "./SellerActions";
@@ -82,7 +83,8 @@ export function SellersPage() {
   };
 
   if (view.kind === "add") {
-    return <AddSellerForm shopId={shopId} onBack={toList} onCreated={onCreated} />;
+    const points = members.load.status === "ready" ? salePoints(members.load.value) : [];
+    return <AddSellerForm shopId={shopId} onBack={toList} onCreated={onCreated} points={points} />;
   }
   return (
     <>
@@ -103,6 +105,8 @@ export function SellersPage() {
         size="lg"
         fullWidth
         icon={UserPlus}
+        // Le lieu de vente habituel du futur vendeur vient de la liste : attendre qu'elle soit lue.
+        {...(members.load.status === "ready" ? {} : { disabledReason: "Lecture des vendeurs…" })}
         onClick={() => {
           setNotice(null);
           setShown(null);

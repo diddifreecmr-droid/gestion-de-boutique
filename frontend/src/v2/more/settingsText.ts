@@ -46,6 +46,8 @@ export const reactivatedNotice = (name: string) => `${name} a de nouveau accès 
 export const SELLER_NAME = "Nom";
 export const SELLER_PHONE = "Numéro de téléphone";
 export const SELLER_PHONE_HINT = "Il se connecte avec ce numéro.";
+export const SELLER_PLACE = "Lieu de vente habituel";
+export const PLACE_REQUIRED = "Choisissez son lieu de vente habituel";
 export const SELLER_CODE_HINT =
   "Un code secret provisoire de 6 chiffres lui sera donné ; il le change à sa première connexion.";
 export const CREATE_SELLER = "Créer le compte";

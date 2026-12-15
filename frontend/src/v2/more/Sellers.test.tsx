@@ -60,7 +60,13 @@ describe("Vendeurs v2 (parcours Plus, P7, P8, P8 bis)", () => {
     await user.click(form.getByRole("button", { name: "Créer le compte" }));
 
     const sent = fake.calls.find((call) => `${call.method} ${call.url}` === MEMBERS_POST);
-    expect(sent?.body).toEqual({ name: "Brice Tchoua", phone: "677889900", role: "seller" });
+    // Un seul point de vente : il devient son lieu de vente habituel, sans question.
+    expect(sent?.body).toEqual({
+      name: "Brice Tchoua",
+      phone: "677889900",
+      role: "seller",
+      default_location_id: "loc-maroua",
+    });
     const code = within(await screen.findByRole("region", { name: "Compte créé : Brice Tchoua" }));
     expect(code.getByText("418273")).toBeVisible();
     expect(
