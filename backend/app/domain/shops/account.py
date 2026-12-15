@@ -5,7 +5,8 @@ Agrégat **plateforme** (sans boutique), servi par l'unité de travail plateform
 - Offre (`plan`) : gratuite permanente par défaut (CDC § 1.1) ; elle décide des droits d'offre
   de **toutes** ses boutiques (TR-26), sauf surcharge de l'administrateur.
 - Le nom d'une boutique est unique **dans le compte** : le compte garde le nom de chacune de
-  ses boutiques (`shop_names`) et refuse un doublon (`Duplicate`, contrainte
+  ses boutiques (`shop_names`, recopié du `Shop` à l'ouverture et à chaque changement de nom,
+  dans la même transaction) et refuse un doublon (`Duplicate`, contrainte
   `shop_name_in_account`). Le verrou optimiste du compte sérialise deux ouvertures
   concurrentes : la seconde reçoit `VERSION_CONFLICT`, jamais un doublon.
 - Aucun événement : l'ouverture d'une boutique est journalisée **dans** la boutique
@@ -53,6 +54,21 @@ class MerchantAccount:
         """Inscrit une boutique du compte ; `Duplicate` si le nom y est déjà pris."""
         key = name_key(shop_name)
         if shop_id in self.shop_names or any(name_key(n) == key for n in self.shop_names.values()):
-            msg = "Une boutique du compte porte déjà ce nom"
-            raise Duplicate(msg, details={"constraint": SHOP_NAME_IN_ACCOUNT, "field": "name"})
+            raise _name_taken()
         self.shop_names = {**self.shop_names, shop_id: shop_name}
+
+    def rename_shop(self, shop_id: ShopId, shop_name: str) -> None:
+        """Nouveau nom d'une boutique du compte (UC-SOC-06) ; `Duplicate` si une **autre**
+        boutique du compte le porte déjà (sans casse)."""
+        if shop_id not in self.shop_names:
+            msg = f"Boutique {shop_id} absente du compte {self.id}"
+            raise LookupError(msg)
+        key = name_key(shop_name)
+        if any(name_key(n) == key for s, n in self.shop_names.items() if s != shop_id):
+            raise _name_taken()
+        self.shop_names = {**self.shop_names, shop_id: shop_name}
+
+
+def _name_taken() -> Duplicate:
+    msg = "Une boutique du compte porte déjà ce nom"
+    return Duplicate(msg, details={"constraint": SHOP_NAME_IN_ACCOUNT, "field": "name"})

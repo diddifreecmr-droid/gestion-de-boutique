@@ -4,7 +4,9 @@
   (point de vente actif, MEM-01). Téléphone inconnu → compte créé avec un code provisoire
   renvoyé **une seule fois** ; téléphone connu → le compte existant est rattaché, son nom et
   son code restent les siens (ERR-DUP-05, Q-27) ; déjà membre → 409 `DUPLICATE`.
-- **Modifier** (`version` du rattachement) : rôle, lieu habituel, désactiver / réactiver.
+- **Modifier** (`version` du rattachement) : rôle, lieu habituel, désactiver / réactiver, et
+  le **nom du compte** (décision du 15/12/2026) : il change partout où la personne apparaît ;
+  journalisé par l'identité (`UserRenamed`) dans les boutiques communes aux deux.
 - **Portée de la désactivation (RG-D06, décision T10, Q-27)** : elle vise le **rattachement à
   cette boutique**. Le propriétaire de B ne peut pas couper l'accès de U à sa boutique A (B n'a
   aucune autorité sur A, et l'isolation interdit qu'un acte de B modifie A). U ne voit plus B
@@ -60,6 +62,8 @@ class AddedMember:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class UpdateMemberCommand:
     version: int
+    name: str | None = None
+    """Nouveau nom du **compte** ; `None` : inchangé."""
     role: Role | None = None
     default_location_id: LocationId | None = None
     location_given: bool = False
@@ -156,6 +160,9 @@ class ManageMembers:
                     memberships.update(membership)
                     shop_uow.commit()
             user = uow.users.get(target)
+            if command.name is not None and user.rename(command.name, now, by=actor.user_id):
+                uow.users.update(user)
+                changed = True
             if changed:
                 uow.commit()
         return member_view(membership, user, now)

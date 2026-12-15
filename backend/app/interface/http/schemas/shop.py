@@ -159,6 +159,8 @@ class SettingsPatch(_Strict):
     reception_location_id: str | None = Field(default=None, max_length=64)
     logo_attachment_id: str | None = Field(default=None, max_length=64)
     """Pièce jointe `shop` (JPG ou PNG) envoyée par `POST /attachments` ; `null` la retire."""
+    name: str | None = Field(default=None, max_length=200)
+    """Nom de la boutique (1 à 120 caractères ; 409 `DUPLICATE` s'il est pris dans le compte)."""
     city: str | None = Field(default=None, max_length=200)
     phone: str | None = Field(default=None, max_length=32)
     address: str | None = Field(default=None, max_length=1000)

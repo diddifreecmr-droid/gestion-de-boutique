@@ -63,8 +63,8 @@ def test_shop_administration_and_header() -> None:
     )  # fmt: skip
     assert Module.CORE in shop.enabled_modules
     assert shop.status is ShopStatus.CLOSED
-    with pytest.raises(ValidationFailed):
-        shop.update_identity(replace(identity, name="Autre"), performer=WHO, now=NOW)
+    with pytest.raises(ValidationFailed):  # nom vide (le renommage : test_renames.py)
+        replace(identity, name="  ")
     assert not shop.update_identity(identity, performer=WHO, now=NOW)
     assert shop.update_identity(replace(identity, niu="M0123"), performer=WHO, now=NOW)
     events = shop.events.pull()

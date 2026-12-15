@@ -124,6 +124,15 @@ class PinReset(IdentityEvent):
 
 
 @dataclass(frozen=True, kw_only=True)
+class UserRenamed(IdentityEvent):
+    """Nom du compte changé : par lui-même (`by` absent) ou par un propriétaire `by`."""
+
+    old_name: str
+    new_name: str
+    by: UserId | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class UserDisabled(IdentityEvent):
     by: UserId
 

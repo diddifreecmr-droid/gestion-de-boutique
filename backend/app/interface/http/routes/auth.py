@@ -1,5 +1,8 @@
 """Routes `/auth/*` et `/me` (specs § 6.3, § 7.2, § 8.1 ; recette AUTH-01, AUTH-02).
 
+`PATCH /me` (décision du 15/12/2026) : le compte connecté change son nom ; même réponse que
+`GET /me`.
+
 Limitation de débit (T10, T10b, specs § 8.1) : seuil par route, par IP ; la connexion compte
 aussi le numéro ; `/auth/logout` n'est pas limité. Au-delà, 429 `RATE_LIMITED` + `Retry-After`
 (détail : `interface/http/rate_limit.py`). Sans `throttle` (tests), rien n'est compté. IP :
@@ -22,17 +25,19 @@ from app.application.identity.use_cases.get_me import GetMe
 from app.application.identity.use_cases.login import CredentialKind, Login, LoginCommand
 from app.application.identity.use_cases.logout import Logout
 from app.application.identity.use_cases.refresh_session import RefreshSession
+from app.application.identity.use_cases.rename_me import RenameMe
 from app.application.ports.clock import Clock
 from app.application.security.rate_limit import AuthThrottle
 from app.domain.identity.errors import Unauthenticated
 from app.domain.shared.ids import DeviceId
 from app.interface.http.client_ip import ClientIpResolver, IpNetwork
+from app.interface.http.presenters.me import me_response
 from app.interface.http.rate_limit import AuthLimits
 from app.interface.http.schemas.auth import (
     ChangePinRequest,
     LoginRequest,
     MeResponse,
-    ShopMembershipResponse,
+    RenameMeRequest,
     TokenResponse,
 )
 from app.interface.http.security import AuthGuard, device_id
@@ -52,6 +57,7 @@ class AuthComponents:
     logout: Logout
     change_pin: ChangePin
     get_me: GetMe
+    rename_me: RenameMe
     guard: AuthGuard
     clock: Clock
     throttle: AuthThrottle | None = None
@@ -60,6 +66,7 @@ class AuthComponents:
 
 def build_auth_router(auth: AuthComponents, api_prefix: str) -> APIRouter:
     limits = AuthLimits(auth.throttle, ClientIpResolver(auth.trusted_proxies))
+    CurrentUser = Annotated[AuthenticatedUser, Depends(auth.guard.current_user)]  # noqa: N806
     router = APIRouter(tags=["auth"])
     cookie_path = f"{api_prefix}/auth"
 
@@ -144,24 +151,16 @@ def build_auth_router(auth: AuthComponents, api_prefix: str) -> APIRouter:
         no_store(response)
 
     @router.get("/me")
-    def me(
-        identity: Annotated[AuthenticatedUser, Depends(auth.guard.current_user)],
-        response: Response,
-    ) -> MeResponse:
+    def me(identity: CurrentUser, response: Response) -> MeResponse:
         view = auth.get_me.execute(identity)
         no_store(response)
-        return MeResponse(
-            user_id=str(view.user_id),
-            name=view.name,
-            phone=view.phone,
-            is_platform_admin=view.is_platform_admin,
-            must_change_pin=view.must_change_pin,
-            shops=[
-                ShopMembershipResponse(
-                    shop_id=str(m.shop_id), shop_name=m.shop_name, role=m.role.value
-                )
-                for m in view.shops
-            ],
-        )
+        return me_response(view)
+
+    @router.patch("/me")
+    def rename_me(identity: CurrentUser, body: RenameMeRequest, response: Response) -> MeResponse:
+        """Change le nom du compte connecté (« Mon compte ») ; même réponse que `GET /me`."""
+        view = auth.rename_me.execute(identity, body.name)
+        no_store(response)
+        return me_response(view)
 
     return router

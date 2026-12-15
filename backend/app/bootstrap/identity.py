@@ -19,6 +19,7 @@ from app.application.identity.use_cases.get_me import GetMe
 from app.application.identity.use_cases.login import Login
 from app.application.identity.use_cases.logout import Logout
 from app.application.identity.use_cases.refresh_session import RefreshSession
+from app.application.identity.use_cases.rename_me import RenameMe
 from app.application.ports.clock import Clock
 from app.application.security.rate_limit import AuthRateRules, AuthThrottle, RateLimitRule
 from app.application.shops.delegated_access import AuditDelegatedAccess
@@ -100,12 +101,14 @@ def build_identity(
         directory=core.delegations, journal=AuditDelegatedAccess(core.shop_uow_factory, clock)
     )
     authenticate = Authenticate(uow_factory, tokens, memberships, clock, delegations)
+    get_me = GetMe(uow_factory, memberships)
     auth = AuthComponents(
         login=Login(uow_factory, hasher, issuer, clock, memberships),
         refresh=RefreshSession(uow_factory, secrets, issuer, clock, memberships),
         logout=Logout(uow_factory, secrets, clock),
         change_pin=ChangePin(uow_factory, hasher, clock),
-        get_me=GetMe(uow_factory, memberships),
+        get_me=get_me,
+        rename_me=RenameMe(uow_factory, get_me, clock),
         guard=AuthGuard(authenticate, ModuleGate(core.shop_uow_factory)),
         clock=clock,
         throttle=throttle_from(settings, clock),

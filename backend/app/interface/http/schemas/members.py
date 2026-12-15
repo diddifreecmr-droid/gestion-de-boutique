@@ -40,6 +40,8 @@ class MemberCreatedResponse(_Strict):
 
 class MemberPatch(_Strict):
     version: int = Field(ge=1)
+    name: str | None = Field(default=None, max_length=200)
+    """Nom du **compte** (partout où la personne apparaît) ; 1 à 120 caractères (400 sinon)."""
     role: Role | None = None
     default_location_id: str | None = Field(default=None, max_length=64)
     active: bool | None = None

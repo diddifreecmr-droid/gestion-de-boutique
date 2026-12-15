@@ -18,7 +18,6 @@ from app.domain.audit.values import EntityRef, Performer
 from app.domain.profiles.modules import MANDATORY_MODULES, Module, upcoming_among
 from app.domain.profiles.profile import ProfileCode, ShopProfile
 from app.domain.shared.business_day import require_aware
-from app.domain.shared.errors import ValidationFailed
 from app.domain.shared.events import EventCollector
 from app.domain.shared.ids import ShopId
 from app.domain.shops.errors import ModuleDisabled
@@ -167,13 +166,11 @@ class Shop:
     def update_identity(
         self, identity: ShopIdentity, *, performer: Performer, now: datetime
     ) -> bool:
-        """En-tête du reçu (UC-SOC-06) ; le nom reste celui de l'ouverture (unique au compte)."""
-        if identity.name != self.identity.name:
-            msg = "Le nom de la boutique se change depuis la console plateforme"
-            raise ValidationFailed(msg, details={"field": "name"})
+        """Nom et en-tête du reçu (UC-SOC-06) ; l'unicité du nom au compte est celle du compte."""
         changes = diff(self.identity.header(), identity.header())
         if not changes:
             return False
+        summary = _identity_summary(identity.name != self.identity.name, len(changes))
         self.identity = identity
         self.events.record(
             SettingsChanged(
@@ -181,7 +178,7 @@ class Shop:
                 occurred_at=now,
                 performer=performer,
                 entity=self.entity,
-                summary="En-tête du reçu modifié",
+                summary=summary,
                 changes=changes,
             )
         )
@@ -193,3 +190,10 @@ class Shop:
             "modules": ",".join(sorted(m.value for m in self.enabled_modules)),
             "status": self.status.value,
         }
+
+
+def _identity_summary(renamed: bool, changed_fields: int) -> str:
+    if not renamed:
+        return "En-tête du reçu modifié"
+    both = changed_fields > 1
+    return "Nom et en-tête du reçu modifiés" if both else "Nom de la boutique modifié"

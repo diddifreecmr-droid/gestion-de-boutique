@@ -52,6 +52,12 @@ class ChangePinRequest(_Strict):
     new_pin_confirmation: str = SECRET_FIELD
 
 
+class RenameMeRequest(_Strict):
+    """`PATCH /me` : nouveau nom du compte, 1 à 120 caractères sans espaces autour (400 sinon)."""
+
+    name: str = Field(max_length=200)
+
+
 class ShopMembershipResponse(_Strict):
     shop_id: str
     shop_name: str

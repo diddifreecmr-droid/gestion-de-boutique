@@ -2,10 +2,11 @@
 
 Les `IdentityEvent` n'ont pas de `shop_id` (un compte est plateforme). Règle d'inscription :
 
-- action de l'utilisateur **sur lui-même** (connexion, échec, déconnexion, code changé) →
-  une entrée dans **chaque boutique où il est rattaché** (UC-JRN-03 : « ses connexions ») ;
+- action de l'utilisateur **sur lui-même** (connexion, échec, déconnexion, code ou nom
+  changé) → une entrée dans **chaque boutique où il est rattaché** (UC-JRN-03) ;
 - action d'un tiers `by` (propriétaire : déblocage, code provisoire, désactivation,
-  déconnexion à distance) → seulement dans les boutiques où **les deux** sont rattachés.
+  déconnexion à distance, nom changé) → seulement dans les boutiques où **les deux** sont
+  rattachés.
 
 Câblage (T10) : `identity_audit_entries` est pur (aucune écriture) ; le handler
 `IdentityAuditRecorder` (`identity_recorder.py`) l'appelle au `commit()` de l'unité plateforme
@@ -59,6 +60,8 @@ def _spec(event: ev.IdentityEvent) -> _Spec:
         case ev.PinReset():
             change = FieldChange("pin", None, None)
             return AuditAction.UPDATE, "Code provisoire attribué", (change,), True
+        case ev.UserRenamed(old_name=old, new_name=new):
+            return AuditAction.UPDATE, "Nom modifié", (FieldChange("name", old, new),), False
         case ev.UserDisabled():
             return (
                 AuditAction.UPDATE,

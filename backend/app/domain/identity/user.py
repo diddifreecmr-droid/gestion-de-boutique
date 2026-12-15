@@ -36,17 +36,16 @@ from app.domain.identity.events import (
 from app.domain.identity.lockout import LOCK_DURATION, MAX_FAILED_ATTEMPTS, LockoutCounter
 from app.domain.identity.phone import PhoneNumber
 from app.domain.identity.status import UserStatus, UserStatusMixin
+from app.domain.identity.user_name import NAME_MAX_LENGTH, UserNameMixin, clean_user_name
 from app.domain.shared.business_day import require_aware
-from app.domain.shared.errors import InvalidStateTransition, ValidationFailed
+from app.domain.shared.errors import InvalidStateTransition
 from app.domain.shared.ids import DeviceId, UserId
 
-__all__ = ["LOCK_DURATION", "MAX_FAILED_ATTEMPTS", "User", "UserStatus"]
-
-NAME_MAX_LENGTH = 120
+__all__ = ["LOCK_DURATION", "MAX_FAILED_ATTEMPTS", "NAME_MAX_LENGTH", "User", "UserStatus"]
 
 
 @dataclass(eq=False)
-class User(UserStatusMixin):
+class User(UserStatusMixin, UserNameMixin):
     id: UserId
     phone: PhoneNumber
     name: str
@@ -64,10 +63,7 @@ class User(UserStatusMixin):
         if not isinstance(self.phone, PhoneNumber):
             msg = "User.phone doit être un PhoneNumber"
             raise TypeError(msg)
-        self.name = self.name.strip() if isinstance(self.name, str) else ""
-        if not self.name or len(self.name) > NAME_MAX_LENGTH:
-            msg = f"Nom obligatoire, {NAME_MAX_LENGTH} caractères au plus"
-            raise ValidationFailed(msg, details={"field": "name"})
+        self.name = clean_user_name(self.name)
         if not self.secret_hash:
             msg = "Un utilisateur a toujours une empreinte de secret"
             raise ValueError(msg)

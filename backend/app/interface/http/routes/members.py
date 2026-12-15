@@ -1,7 +1,8 @@
 """Membres (`/shops/{id}/members…`, UC-SOC-04) et délégation (`/shops/{id}/admin-access`).
 
 `reset-pin`, `revoke-devices` et `unlock` agissent sur le **compte entier** (décision client du
-11/11/2026) ; `PATCH /members/{uid}` (`active`) agit sur le rattachement à **cette** boutique.
+11/11/2026) ; `PATCH /members/{uid}` (`active`) agit sur le rattachement à **cette** boutique,
+mais `name` renomme le compte (partout où la personne apparaît).
 Les codes provisoires ne sont jamais mis en cache (`Cache-Control: no-store`).
 """
 
@@ -61,6 +62,7 @@ def build_members_router(shops: ShopsComponents) -> APIRouter:
         given = body.model_fields_set
         command = UpdateMemberCommand(
             version=body.version,
+            name=body.name,
             role=body.role,
             default_location_id=_location(body.default_location_id),
             location_given="default_location_id" in given,

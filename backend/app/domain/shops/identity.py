@@ -36,8 +36,9 @@ class ShopIdentity:
         )
 
     def header(self) -> dict[str, str | None]:
-        """Champs de l'en-tête modifiables par le propriétaire (le nom reste à la console)."""
+        """Champs modifiables par le propriétaire (le nom aussi, décision du 15/12/2026)."""
         return {
+            "name": self.name,
             "city": self.city,
             "phone": self.phone.e164,
             "address": self.address,

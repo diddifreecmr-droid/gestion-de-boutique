@@ -70,7 +70,7 @@ def build_shops(
         profile=GetShopProfile(
             shop_uows, policy, shop_entitlements(core), logo_links(signer, clock)
         ),
-        settings=ShopSettingsUseCase(shop_uows, policy, clock),
+        settings=ShopSettingsUseCase(platform_uows, policy, clock),
         locations=ManageLocations(shop_uows, policy, stock or LedgerLocationStock(), clock),
         payment_modes=ManagePaymentModes(shop_uows, policy, clock),
         members=ManageMembers(platform_uows, policy, hasher, pins, clock),
