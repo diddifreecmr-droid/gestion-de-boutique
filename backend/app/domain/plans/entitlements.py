@@ -1,8 +1,9 @@
 """Droits d'offre : ce que l'offre d'une boutique lui ouvre (TR-26, D17, specs § 6.5).
 
-Aujourd'hui une seule offre, **gratuite permanente** (CDC § 1.1), qui n'ouvre aucun droit
-premium : `offline_capture` (saisie hors connexion) y est faux. L'administrateur plateforme
-peut poser une surcharge par boutique (activer pour un essai, une recette) sans redéploiement.
+Décision du client du 2026-12-16 : **toutes les applications en version complète**, sans
+paiement ni abonnement. L'unique offre, gratuite permanente (CDC § 1.1), ouvre donc tous les
+droits, `offline_capture` (saisie hors connexion) compris. La surcharge par boutique de
+l'administrateur reste possible côté serveur, mais la console ne l'affiche plus.
 """
 
 from collections.abc import Mapping
@@ -14,12 +15,12 @@ class Entitlement(StrEnum):
     """Code stable d'un droit d'offre (stocké, renvoyé dans `error.details`)."""
 
     OFFLINE_CAPTURE = "offline_capture"
-    """Saisie hors connexion et `POST /sync` (specs § 6.5) : fonction premium future."""
+    """Saisie hors connexion et `POST /sync` (specs § 6.5) ; ouverte à toutes les boutiques."""
 
 
 class PlanCode(StrEnum):
     FREE = "free"
-    """Offre gratuite permanente (CDC § 1.1)."""
+    """Offre gratuite permanente (CDC § 1.1) : version complète, tous les droits."""
 
 
 PLAN_ENTITLEMENTS: Mapping[PlanCode, frozenset[Entitlement]] = MappingProxyType(

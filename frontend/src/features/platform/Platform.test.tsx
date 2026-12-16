@@ -78,24 +78,15 @@ describe("Console plateforme (TR-23, UC-SOC-01)", () => {
     expect(window.location.search).not.toContain("482915");
   });
 
-  it("fiche : droits d'offre en vigueur, délégation absente ; activer la saisie hors connexion", async () => {
-    const { user, fake, container } = renderApp(SHEET_PATH, {
-      ...sheetRoutes(),
-      [`PATCH ${ONE}`]: json(200, shopSummary()),
-    });
+  it("fiche : version complète, aucun réglage d'offre affiché ; délégation absente", async () => {
+    const { container } = renderApp(SHEET_PATH, sheetRoutes());
     expect(await screen.findByRole("heading", { name: "Motos Garoua" })).toBeVisible();
-    expect(screen.getByText("Inactif")).toBeVisible();
-    expect(screen.getByRole("radio", { name: "Selon l'offre" })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
+    // Décision du 2026-12-16 : sans paiement ni abonnement, les droits d'offre sont cachés.
+    expect(screen.queryByRole("heading", { name: "Droits d'offre" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Selon l'offre" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Accès à la boutique" })).toBeVisible();
     expect(screen.getByText(/Seul le propriétaire peut vous ouvrir sa boutique/)).toBeVisible();
     expect(await axeViolations(container)).toEqual([]);
-    await user.click(screen.getByRole("radio", { name: "Activé" }));
-    expect(fake.calls.find((c) => c.method === "PATCH")?.body).toEqual({
-      entitlements: { offline_capture: true },
-    });
-    expect(fake.count(`GET ${ONE}/access`)).toBe(2); // relu après le changement
   });
 
   it("délégation en cours : fin affichée ; fermer la boutique demande confirmation", async () => {
@@ -116,7 +107,8 @@ describe("Console plateforme (TR-23, UC-SOC-01)", () => {
       ...sheetRoutes(),
       [`PATCH ${ONE}`]: apiError(400, "VALIDATION_ERROR", "Saisie invalide", { fields: ["x"] }),
     });
-    await user.click(await screen.findByRole("radio", { name: "Désactivé" }));
+    await user.click(await screen.findByRole("button", { name: "Fermer la boutique" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fermer" }));
     expect(await screen.findByText(/Vérifiez la saisie/)).toBeVisible();
     expect(screen.getByRole("heading", { name: "Motos Garoua" })).toBeVisible();
   });

@@ -56,7 +56,8 @@ def test_invalid_alerts_are_refused(overrides: dict[str, object]) -> None:
         alert(**overrides)
 
 
-def test_free_plan_grants_no_premium_entitlement() -> None:
-    assert plan_grants(PlanCode.FREE, Entitlement.OFFLINE_CAPTURE) is False
+def test_free_plan_is_the_full_version() -> None:
+    """Décision du 2026-12-16 : version complète, sans paiement — l'offre ouvre tout."""
+    assert all(plan_grants(PlanCode.FREE, entitlement) for entitlement in Entitlement)
     with pytest.raises(TypeError):
         plan_grants(PlanCode.FREE, "offline_capture")  # type: ignore[arg-type]

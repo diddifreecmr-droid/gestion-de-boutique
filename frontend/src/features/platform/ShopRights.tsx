@@ -1,70 +1,14 @@
-import type { EntitlementState, ShopAccess } from "../../core/gateways/platformContract";
+import type { ShopAccess } from "../../core/gateways/platformContract";
 import { formatDate, formatTime } from "../../shared/format";
-import { Badge, ChoiceChips } from "../../shared/ui";
-
-type Choice = "plan" | "on" | "off";
-
-const CHOICES = [
-  { value: "plan", label: "Selon l'offre" },
-  { value: "on", label: "Activé" },
-  { value: "off", label: "Désactivé" },
-] as const;
-
-const ENTITLEMENT_LABELS: Readonly<Record<string, string>> = {
-  offline_capture: "Saisie hors connexion",
-};
-
-function choiceOf(state: EntitlementState): Choice {
-  if (state.override === null) return "plan";
-  return state.override ? "on" : "off";
-}
-
-/** Valeur envoyée au serveur : `null` retire la surcharge (l'offre du compte décide). */
-function overrideOf(choice: Choice): boolean | null {
-  if (choice === "plan") return null;
-  return choice === "on";
-}
 
 /**
- * Droits d'offre (TR-26) : valeur en vigueur et réglage de l'administrateur ; délégation du
- * propriétaire (24 h), qu'il est **seul** à pouvoir accorder (CDC § 4.1).
+ * Accès à la boutique : délégation du propriétaire (24 h), qu'il est **seul** à pouvoir accorder
+ * (CDC § 4.1). Les droits d'offre sont cachés (PlanRights.tsx, version complète du 2026-12-16).
  */
-export function ShopRights({
-  access,
-  busy,
-  onOverride,
-}: {
-  access: ShopAccess;
-  busy: boolean;
-  onOverride: (code: EntitlementState["code"], value: boolean | null) => void;
-}) {
+export function ShopRights({ access }: { access: ShopAccess }) {
   const until = access.admin_access_until;
   return (
     <>
-      <h2 className="m-0 text-title-sm font-bold text-text">Droits d'offre</h2>
-      {access.entitlements.map((state) => {
-        const label = ENTITLEMENT_LABELS[state.code] ?? state.code;
-        return (
-          <div key={state.code} className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-lead text-text">{label}</span>
-              {state.enabled ? (
-                <Badge status="success">Actif</Badge>
-              ) : (
-                <Badge status="offline">Inactif</Badge>
-              )}
-            </div>
-            <ChoiceChips
-              label={`Réglage : ${label}`}
-              options={CHOICES}
-              value={choiceOf(state)}
-              onChange={(choice) => {
-                if (!busy) onOverride(state.code, overrideOf(choice));
-              }}
-            />
-          </div>
-        );
-      })}
       <h2 className="m-0 text-title-sm font-bold text-text">Accès à la boutique</h2>
       <p className="m-0 text-body text-text">
         {until === null

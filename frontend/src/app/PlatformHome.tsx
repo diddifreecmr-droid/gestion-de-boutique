@@ -9,7 +9,7 @@ const PlatformConsole = lazy(() => import("../features/platform/PlatformConsole"
 
 /**
  * Console de l'administrateur plateforme (TR-23) : boutiques, ouverture d'une boutique et de
- * son propriétaire, statut, droits d'offre, délégation ; « Mon compte » sous la liste des
+ * son propriétaire, statut, délégation ; « Mon compte » sous la liste des
  * boutiques seulement (accueil de la console), jamais répété sous la fiche d'une boutique.
  */
 export function PlatformHome() {

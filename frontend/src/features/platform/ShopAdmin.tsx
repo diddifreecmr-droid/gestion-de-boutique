@@ -139,11 +139,8 @@ export function ShopAdmin({ shopId, nav }: { shopId: string; nav: PlatformNav })
         busy={busy}
         onSave={(modules) => void administer({ modules, ...versionOf(shop) })}
       />
-      <ShopRights
-        access={access}
-        busy={busy}
-        onOverride={(code, value) => void administer({ entitlements: { [code]: value } })}
-      />
+      {/* Version complète (2026-12-16) : droits d'offre cachés, voir PlanRights.tsx. */}
+      <ShopRights access={access} />
       <ConfirmDialog
         open={confirming}
         title={`Fermer ${shop.name} ?`}
