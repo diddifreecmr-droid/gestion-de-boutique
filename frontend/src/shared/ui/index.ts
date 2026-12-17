@@ -9,6 +9,8 @@ export { Field } from "./Field";
 export type { FieldControlProps, FieldProps } from "./Field";
 export { TextField } from "./TextField";
 export type { TextFieldProps } from "./TextField";
+export { SecretField } from "./SecretField";
+export type { SecretFieldProps } from "./SecretField";
 export { AmountField } from "./AmountField";
 export type { AmountFieldProps } from "./AmountField";
 export { MAX_AMOUNT_DIGITS } from "./amountInput";

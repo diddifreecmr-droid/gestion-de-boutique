@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { LogIn } from "lucide-react";
 import { ApiError } from "../../core/api/errors";
 import { useSession } from "../../core/services/servicesContext";
-import { Button, TextField } from "../../shared/ui";
+import { Button, SecretField, TextField } from "../../shared/ui";
 import { commonAuthError, fallbackMessage, validationField } from "./authErrors";
 import { FormAlert } from "./FormAlert";
 import { useSubmit } from "./useSubmit";
@@ -16,10 +16,11 @@ import {
 
 type Field = "phone" | "secret";
 
-const SECRET_LABELS: Record<SecretKind, { label: string; hint: string | undefined }> = {
-  pin: { label: "Code secret", hint: "6 chiffres" },
-  password: { label: "Mot de passe", hint: undefined },
-};
+const SECRET_LABELS: Record<SecretKind, { label: string; hint: string | undefined; name: string }> =
+  {
+    pin: { label: "Code secret", hint: "6 chiffres", name: "le code" },
+    password: { label: "Mot de passe", hint: undefined, name: "le mot de passe" },
+  };
 
 /**
  * Connexion par téléphone + code à 6 chiffres (UC-SOC-02) ou + mot de passe (administrateur
@@ -70,10 +71,10 @@ export function LoginForm({ kind }: { kind: SecretKind }) {
           setPhone(event.target.value);
         }}
       />
-      <TextField
+      <SecretField
         label={secretText.label}
         hint={secretText.hint}
-        type="password"
+        secretName={secretText.name}
         autoComplete="current-password"
         {...(kind === "pin" ? { inputMode: "numeric", maxLength: 6 } : {})}
         value={secret}

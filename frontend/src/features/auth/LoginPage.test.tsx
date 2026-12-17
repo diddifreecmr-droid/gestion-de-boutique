@@ -42,6 +42,7 @@ describe("écran de connexion (UC-SOC-02)", () => {
     expect(pin).toHaveAttribute("inputmode", "numeric");
     expect(pin).toHaveAttribute("maxlength", "6");
     expect(pin).toHaveAttribute("type", "password");
+    expect(screen.getByRole("button", { name: "Afficher le code" })).toBeVisible();
     expect(await axeViolations(container)).toEqual([]);
   });
 

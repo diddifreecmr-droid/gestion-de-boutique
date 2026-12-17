@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { KeyRound } from "lucide-react";
 import { useSession } from "../../core/services/servicesContext";
-import { Button, TextField } from "../../shared/ui";
+import { Button, SecretField } from "../../shared/ui";
 import { changePinError, type ChangePinField } from "./changePinErrors";
 import { FormAlert } from "./FormAlert";
 import { useSubmit } from "./useSubmit";
@@ -68,13 +68,13 @@ export function ChangePinForm({ kind, onDone }: ChangePinFormProps) {
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
       {fields.map((field) => (
-        <TextField
+        <SecretField
           key={field}
           label={LABELS[kind][field]}
           hint={
             field === "next" && kind === "pin" ? "6 chiffres, ni suite ni répétition" : undefined
           }
-          type="password"
+          secretName={kind === "pin" ? "le code" : "le mot de passe"}
           autoComplete={field === "current" ? "current-password" : "new-password"}
           {...(kind === "pin" ? { inputMode: "numeric", maxLength: 6 } : {})}
           value={values[field]}
